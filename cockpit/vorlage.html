@@ -368,7 +368,16 @@ h3 a.small:hover{text-decoration:underline}
       if(JSON.stringify(b[id]||null)===JSON.stringify(l[id]||null))return;
       if(!l[id]){out=out.filter(function(x){return x.id!==id;});return;}
       var i=out.findIndex(function(x){return x.id===id;});
-      if(i>=0)out[i]=l[id];else out.push(l[id]);
+      if(i<0){out.push(l[id]);return;}
+      if(!b[id]){out[i]=l[id];return;}
+      /* Feldweise: nur Felder übernehmen, die im Browser geändert wurden. Sonst überschreibt ein
+         veralteter Browser-Stand (z. B. Werkzeug „eval“) neuere Felder auf GitHub. */
+      var r=JSON.parse(JSON.stringify(out[i]));
+      Object.keys(Object.assign({},b[id],l[id])).forEach(function(k){
+        if(JSON.stringify(b[id][k])===JSON.stringify(l[id][k]))return;
+        if(l[id][k]===undefined)delete r[k];else r[k]=l[id][k];
+      });
+      out[i]=r;
     });
     return out;
   }
@@ -1664,7 +1673,7 @@ VIEWS.variantenauswahl=()=>{
   const attrs=e.attrs||[];const vs=e.variants||[];const mv=m.variants||[];
   const fReqs=S.data.reqs.filter(r=>r.art==="F").sort(byNr);
   const inp="font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel2);color:var(--ink)";
-  const cell=(v,vi,a)=>`<input data-evd="${esc(a.id)}" data-v="${vi}" value="${esc((v.desc&&v.desc[a.id])||"")}" ${ro?"readonly":""} aria-label="${esc(a.name)} für ${esc(v.name)}" style="width:100%;min-width:90px;${inp}">`;
+  const cell=(v,vi,a)=>`<textarea data-evd="${esc(a.id)}" data-v="${vi}" rows="2" ${ro?"readonly":""} aria-label="${esc(a.name)} für ${esc(v.name)}" style="width:100%;min-width:220px;resize:vertical;${inp}">${esc((v.desc&&v.desc[a.id])||"")}</textarea>`;
   const picked=k=>m.rows.filter(r=>(k.pick||{})[r.id]).length;
   const inEval=k=>vs.some(v=>v.name===k.name);
   const newOnes=mv.filter(k=>k.name&&!inEval(k)).length;
@@ -1676,15 +1685,14 @@ VIEWS.variantenauswahl=()=>{
   ${ro||!mv.length?"":`<div style="display:flex;gap:8px;flex-wrap:wrap">${addBtn}<button class="btn" id="ev_impv">${newOnes?`${newOnes} ${newOnes===1?"Konzept":"Konzepte"} in die Bewertung übernehmen`:"Konzepte in die Bewertung übernehmen"}</button></div>`}</div>
   ${lwBand("variantenauswahl")}
   <div class="panel"><h3>Konzepte zusammenstellen</h3><p class="note">Je Spalte ein Konzept. Gelb markierte Felder haben noch keine Lösung.</p>${konz}</div>
-  <div class="grid g2" style="margin-top:14px">
-  <div class="panel"><h3>Festanforderungen erfüllt?</h3><p class="note">Festanforderungen sind Pflicht. Eine Variante, die eine davon nicht erfüllt, scheidet aus und wird nicht bewertet.</p>
+  <div class="panel" style="margin-top:14px"><h3>Festanforderungen erfüllt?</h3><p class="note">Festanforderungen sind Pflicht. Eine Variante, die eine davon nicht erfüllt, scheidet aus und wird nicht bewertet.</p>
    ${fReqs.length?`<details ${keep("vafest",false)}><summary class="small">Festanforderungen anzeigen (${fReqs.length})</summary><ul class="small">${fReqs.map(r=>`<li>${esc(r.nr)} ${esc(r.text)}</li>`).join("")}</ul></details>`:""}
    ${vs.map((v,vi)=>`<div class="va-ok"><label class="chk"><input type="checkbox" data-ev="fok" data-v="${vi}" ${v.fOk!==false?"checked":""} ${ro?"disabled":""}><b>${esc(v.name)}</b></label>${v.fOk!==false?pill("erfüllt alle","p-ok"):pill("scheidet aus","p-bad")}${ro?"":`<button class="btn sm" data-evvdel="${vi}" aria-label="Variante ${esc(v.name)} löschen">×</button>`}</div>`).join("")||'<div class="empty">Noch keine Varianten. Sie entstehen, wenn du Konzepte in die Bewertung übernimmst.</div>'}
   </div>
-  <div class="panel"><h3>Varianten beschreiben</h3><p class="note">Eigenschaften, die beim Vergleichen helfen, z. B. Gewicht oder Anzahl der Achsen.</p>
+  <div class="panel" style="margin-top:14px"><h3>Varianten beschreiben</h3><p class="note">Eigenschaften, die beim Vergleichen helfen, z. B. Ablauf, bewegte Achsen oder offene Punkte.</p>
    ${vs.length&&attrs.length?`<div class="tbl"><table><thead><tr><th>Eigenschaft</th>${vs.map(v=>`<th>${esc(v.name)}</th>`).join("")}<th></th></tr></thead><tbody>${attrs.map((a,ai)=>`<tr><td>${esc(a.name)}</td>${vs.map((v,vi)=>`<td>${cell(v,vi,a)}</td>`).join("")}<td>${ro?"":`<button class="btn sm" data-evadel="${ai}" aria-label="Eigenschaft ${esc(a.name)} löschen">×</button>`}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">${vs.length?"Noch keine Eigenschaft. Unten die erste eintragen.":"Noch keine Varianten."}</div>`}
    ${ro?"":`<div class="toolbar" style="margin-top:10px"><input id="ev_newa" placeholder="Eigenschaft, z. B. Gewicht" aria-label="Neue Eigenschaft"><button class="btn sm" id="ev_adda">Hinzufügen</button></div>`}
-  </div></div>`;
+  </div>`;
 };
 VIEWS_after.variantenauswahl=()=>{
   const get=()=>getTool("eval",EVAL_DEF);const put=(e,re)=>{saveTool("eval",e);if(re)render();};
@@ -1698,6 +1706,7 @@ VIEWS_after.variantenauswahl=()=>{
   document.querySelectorAll("[data-mvpick]").forEach(el=>el.onchange=()=>{const m=getM();const k=m.variants[+el.dataset.mv];const r=m.rows[+el.dataset.mvpick];if(!k||!r)return;k.pick=k.pick||{};k.pick[r.id]=el.value;putM(m,0);});
   document.querySelectorAll("[data-evadel]").forEach(b=>b.onclick=()=>{const e=get();const [a]=(e.attrs||[]).splice(+b.dataset.evadel,1);if(a)e.variants.forEach(v=>{if(v.desc)delete v.desc[a.id];});put(e,1);});
   document.querySelectorAll("[data-evvdel]").forEach(b=>b.onclick=()=>{const e=get();e.variants.splice(+b.dataset.evvdel,1);put(e,1);});
+  document.querySelectorAll("textarea[data-evd]").forEach(el=>{const fit=()=>{el.style.height="auto";el.style.height=el.scrollHeight+2+"px";};fit();el.addEventListener("input",fit);});
   document.querySelectorAll("[data-evd]").forEach(el=>el.onchange=()=>{const e=get();const v=e.variants[+el.dataset.v];if(!v)return;v.desc=v.desc||{};v.desc[el.dataset.evd]=el.value;put(e);});
   document.querySelectorAll('[data-ev="fok"]').forEach(el=>el.onchange=()=>{const e=get();e.variants[+el.dataset.v].fOk=el.checked;put(e);});
 };
