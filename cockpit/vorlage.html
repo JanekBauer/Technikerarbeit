@@ -1601,6 +1601,15 @@ function weights(e){const n=e.criteria.length;if(!n)return[];const sc=e.criteria
   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const v=e.pair[e.criteria[i].id+"|"+e.criteria[j].id];if(v===undefined||v==="")continue;any=true;const p=Number(v);sc[i]+=p;sc[j]+=2-p;}
   const tot=sc.reduce((a,b)=>a+b,0);return !any||!tot?e.criteria.map(()=>1/n):sc.map(s=>s/tot);}
 function scoreVar(e,v,w){let s=0;e.criteria.forEach((c,i)=>{const g=Number(v.scores&&v.scores[c.id]);if(isFinite(g))s+=w[i]*g;});return s;}
+/* Abstufung 4…0 (VDI 2225) und Hinweis je Kriterium */
+const STUFEN=[4,3,2,1,0];
+const stufenText=c=>STUFEN.filter(x=>c.stufen&&c.stufen[x]).map(x=>x+": "+c.stufen[x]).join("\n");
+function stufenHtml(c,ci,ro){
+  const has=STUFEN.some(x=>c.stufen&&c.stufen[x]);
+  return `<details class="cstufe" style="margin:0 0 8px 30px"><summary class="small muted">Abstufung${has?"":" (leer)"}${c.hint?" · Hinweis":""}</summary>
+   ${STUFEN.map(x=>`<div class="toolbar" style="margin:2px 0"><span class="num small" style="width:22px">${x}</span><input data-ev="stufe" data-c="${ci}" data-s="${x}" value="${esc((c.stufen&&c.stufen[x])||"")}" ${ro?"readonly":""} aria-label="Stufe ${x}" style="flex:1;min-width:0"></div>`).join("")}
+   <div class="toolbar" style="margin:2px 0"><span class="small muted" style="width:56px">Hinweis</span><input data-ev="chint" data-c="${ci}" value="${esc(c.hint||"")}" ${ro?"readonly":""} aria-label="Hinweis zur Bewertung" style="flex:1;min-width:0"></div></details>`;
+}
 VIEWS.bewertung=()=>{
   const e=getTool("eval",EVAL_DEF);const ro=!S.canWrite||S.offline;const w=weights(e);
   const fReqs=S.data.reqs.filter(r=>r.art==="F").sort(byNr);
@@ -1614,15 +1623,16 @@ VIEWS.bewertung=()=>{
   let h=`<div class="head"><div><h1>Bewertung der Varianten</h1><p>1. Kriterien festlegen (ca. 5, höchstens 10, mehr Punkte = besser). 2. Gewichte vergleichen. 3. Punkte je Variante. Der Betrieb entscheidet.</p></div>
 </div>
   <div>
+  <div class="panel" style="margin-bottom:14px"><h3>K.-o.-Filter (nicht gewichtet)</h3><p class="note">Eine Variante, die eine dieser Anforderungen nicht erfüllt, wird nicht bewertet (Häkchen „erfüllt Festanforderungen“ bei der Variante).</p><textarea data-ev="ko" rows="3" ${ro?"readonly":""} aria-label="K.-o.-Filter" style="width:100%;font:inherit">${esc(e.ko||"")}</textarea></div>
   <div class="panel"><h3>1. Bewertungskriterien</h3>
    ${(()=>{const nrs=e.criteria.map(c=>critNr(c)||c.name);const dup=nrs.length-new Set(nrs).size;const unsorted=e.criteria.some((c,i,a)=>i>0&&critCmp(a[i-1],c)>0);const too=e.criteria.length>10;if(!dup&&!unsorted&&!too)return "";return `<div class="banner">${dup?dup+" Doppelung(en) mit gleicher Anforderungsnummer. ":""}${too?e.criteria.length+" Kriterien, Obergrenze 10. ":""}${unsorted?"Reihenfolge weicht vom Pflichtenheft ab. ":""}${ro?"":'<button class="btn sm" id="ev_clean">Bereinigen und nach Pflichtenheft sortieren</button>'}</div>`;})()}
-   ${e.criteria.map((c,ci)=>`<div class="toolbar"><span class="num" style="width:22px">K${ci+1}</span><input data-ev="cname" data-c="${ci}" value="${esc(c.name)}" ${ro?"readonly":""} aria-label="Kriterium" style="flex:1;min-width:0"><span class="num small">${f2((w[ci]||0)*100,1)} %</span>${ro?"":`<button class="btn sm" data-evdelc="${ci}" aria-label="Kriterium löschen">×</button>`}</div>`).join("")||'<div class="empty">Noch keine Kriterien.</div>'}
+   ${e.criteria.map((c,ci)=>`<div class="toolbar"><span class="num" style="width:22px">K${ci+1}</span><input data-ev="cname" data-c="${ci}" value="${esc(c.name)}" ${ro?"readonly":""} aria-label="Kriterium" style="flex:1;min-width:0"><span class="num small">${f2((w[ci]||0)*100,1)} %</span>${ro?"":`<button class="btn sm" data-evdelc="${ci}" aria-label="Kriterium löschen">×</button>`}</div>${stufenHtml(c,ci,ro)}`).join("")||'<div class="empty">Noch keine Kriterien.</div>'}
    ${ro?"":`<div class="toolbar"><input id="ev_newc" placeholder="Kriterium hinzufügen" aria-label="Neues Kriterium"><button class="btn sm" id="ev_addc">+</button></div>`}</div>
   </div>
   <div class="panel" style="margin-top:14px"><h3>2. Paarweiser Vergleich</h3><p class="note">Zeile gegenüber Spalte: 2 = Zeile wichtiger, 1 = gleich wichtig, 0 = Zeile weniger wichtig. Gewicht = Summe / Gesamtsumme. Ein Kriterium mit Gewicht 0 prüfen, ob es nötig ist.</p>
    ${n>1?`<div class="tbl"><table><thead><tr><th>Kriterium</th>${e.criteria.map((c,j)=>`<th title="${esc(c.name)}">K${j+1}</th>`).join("")}<th>Summe</th><th>Gewicht</th></tr></thead><tbody>${e.criteria.map((c,i)=>{const sum=e.criteria.reduce((a,_,j)=>{const v=pv(i,j);return a+(j===i||v===""?0:v);},0);return `<tr><td class="small">K${i+1} ${esc(c.name)}</td>${e.criteria.map((_,j)=>i===j?`<td style="background:var(--panel2)"></td>`:`<td><select data-pm="1" data-i="${i}" data-j="${j}" ${ro?"disabled":""} aria-label="K${i+1} gegenüber K${j+1}" style="width:58px"><option value="" ${pv(i,j)===""?"selected":""}>–</option>${[2,1,0].map(x=>`<option value="${x}" ${pv(i,j)===x?"selected":""}>${x}</option>`).join("")}</select></td>`).join("")}<td class="num">${sum}</td><td class="num">${f2(w[i]*100,1)} %</td></tr>`;}).join("")}</tbody></table></div>`:'<div class="empty">Mindestens zwei Kriterien anlegen.</div>'}</div>
   <div class="panel" style="margin-top:14px"><h3>3. Nutzwertanalyse (Punkte je Variante, 0 = unbefriedigend … 4 = ideal)</h3>
-   ${e.variants.length&&n?`<div class="tbl"><table><thead><tr><th rowspan="2">Kriterium</th><th rowspan="2">Gewicht</th>${e.variants.map(v=>`<th colspan="2">${esc(v.name)}</th>`).join("")}</tr><tr>${e.variants.map(()=>`<th>Punkte</th><th>gewichtet</th>`).join("")}</tr></thead><tbody>${e.criteria.map((c,ci)=>`<tr><td>K${ci+1} ${esc(c.name)}</td><td class="num">${f2(w[ci]*100,1)} %</td>${e.variants.map((v,vi)=>{const raw=v.scores&&v.scores[c.id];const ok=raw!==undefined&&raw!=="";const g=ok?Number(raw):0;return `<td><select data-ev="score" data-v="${vi}" data-c="${c.id}" ${ro?"disabled":""} aria-label="Punkte"><option value="">–</option>${[0,1,2,3,4].map(x=>`<option ${ok&&g===x?"selected":""}>${x}</option>`).join("")}</select></td><td class="num">${ok?f2(g*w[ci],2):"–"}</td>`;}).join("")}</tr>`).join("")}
+   ${e.variants.length&&n?`<div class="tbl"><table><thead><tr><th rowspan="2">Kriterium</th><th rowspan="2">Gewicht</th>${e.variants.map(v=>`<th colspan="2">${esc(v.name)}</th>`).join("")}</tr><tr>${e.variants.map(()=>`<th>Punkte</th><th>gewichtet</th>`).join("")}</tr></thead><tbody>${e.criteria.map((c,ci)=>`<tr><td>K${ci+1} ${esc(c.name)}</td><td class="num">${f2(w[ci]*100,1)} %</td>${e.variants.map((v,vi)=>{const raw=v.scores&&v.scores[c.id];const ok=raw!==undefined&&raw!=="";const g=ok?Number(raw):0;return `<td title="${esc(stufenText(c))}"><select data-ev="score" data-v="${vi}" data-c="${c.id}" ${ro?"disabled":""} aria-label="Punkte"><option value="">–</option>${[0,1,2,3,4].map(x=>`<option ${ok&&g===x?"selected":""}>${x}</option>`).join("")}</select></td><td class="num">${ok?f2(g*w[ci],2):"–"}</td>`;}).join("")}</tr>`).join("")}
    <tr><td><b>Summe</b></td><td></td>${e.variants.map((v)=>`<td></td><td class="num"><b>${f2(scoreVar(e,v,w),2)}</b></td>`).join("")}</tr>
    <tr><td><b>Prozentuale Erfüllung</b></td><td></td>${e.variants.map((v)=>`<td></td><td class="num"><b>${f2(scoreVar(e,v,w)/4*100,0)} %</b></td>`).join("")}</tr>
    <tr><td>Herstellkosten H (€)</td><td></td>${e.variants.map((v,vi)=>`<td colspan="2"><input data-ev="cost" data-v="${vi}" type="number" step="any" value="${esc(v.cost||"")}" ${ro?"readonly":""} style="width:100px" aria-label="Kosten"></td>`).join("")}</tr></tbody></table></div>
@@ -1652,8 +1662,11 @@ VIEWS_after.bewertung=()=>{
     else if(t==="score"){const v=e.variants[+el.dataset.v];v.scores=v.scores||{};v.scores[el.dataset.c]=el.value===""?"":Number(el.value);}
     else if(t==="cost")e.variants[+el.dataset.v].cost=el.value;
     else if(t==="hzul")e.hzul=el.value;
+    else if(t==="ko")e.ko=el.value;
+    else if(t==="stufe"){const c=e.criteria[+el.dataset.c];c.stufen=c.stufen||{};c.stufen[el.dataset.s]=el.value;}
+    else if(t==="chint")e.criteria[+el.dataset.c].hint=el.value;
     put(e,re);};
-    if(el.tagName==="SELECT"||el.type==="checkbox")el.onchange=()=>h(1);else{el.oninput=()=>h(0);el.onchange=()=>h(1);}});
+    if(el.tagName==="SELECT"||el.type==="checkbox")el.onchange=()=>h(1);else{const quiet=["stufe","chint","ko"].includes(el.dataset.ev);el.oninput=()=>h(0);el.onchange=()=>h(quiet?0:1);}});
 };
 
 /* ---------- Checklisten ---------- */
