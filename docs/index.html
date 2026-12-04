@@ -269,6 +269,20 @@ h3 a.small:hover{text-decoration:underline}
 .evpair{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
 .evpair>summary{color:var(--accent);font-size:14px}
 @media (max-width:700px){.evbar{grid-template-columns:22px 1fr 70px}.evb-track{grid-column:2/4;grid-row:2}.evc{grid-template-columns:30px 1fr auto}.evc-w{grid-column:2/4;grid-row:2}.cstufe{margin-left:0}}
+
+/* Variantenauswahl */
+.va-start{display:grid;justify-items:center;gap:10px}
+.va-start p{margin:0;max-width:52ch}
+.va th{vertical-align:top}
+.va-h{display:flex;gap:6px;align-items:center}
+.va-h input{flex:1;min-width:90px;font-weight:600}
+.va-st{font-size:12px;font-weight:400;color:var(--muted);margin-top:4px}
+.va td.va-need select{border-color:var(--warn);background:var(--warn-soft)}
+.va select{font:inherit;font-size:13.5px;padding:4px 6px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);width:100%;max-width:260px}
+.va td:first-child{min-width:200px}
+@media (max-width:700px){.va td:first-child{min-width:130px}}
+.va-ok{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.va-ok label{flex:1;display:flex;gap:8px;align-items:center}
 </style>
 </head><body>
 
@@ -1593,20 +1607,25 @@ VIEWS.variantenauswahl=()=>{
   const fReqs=S.data.reqs.filter(r=>r.art==="F").sort(byNr);
   const inp="font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel2);color:var(--ink)";
   const cell=(v,vi,a)=>`<input data-evd="${esc(a.id)}" data-v="${vi}" value="${esc((v.desc&&v.desc[a.id])||"")}" ${ro?"readonly":""} aria-label="${esc(a.name)} für ${esc(v.name)}" style="width:100%;min-width:90px;${inp}">`;
-  const konz=!m.rows.length?'<div class="empty">Noch keine Teilfunktionen im Morph. Kasten.</div>':
-    `<div class="tbl mk"><table><thead><tr><th>Teilfunktion</th>${mv.map((k,ki)=>`<th><div class="toolbar" style="margin:0"><input data-mvname="${ki}" value="${esc(k.name)}" ${ro?"readonly":""} aria-label="Konzeptname" style="flex:1;min-width:80px;font-weight:600;${inp}">${ro?"":`<button class="btn sm" data-mvdel="${ki}" aria-label="Konzept löschen">×</button>`}</div></th>`).join("")}</tr></thead><tbody>${m.rows.map((r,ri)=>`<tr><td class="small"><b>TF${ri+1}</b> ${esc(r.fn||"")}</td>${mv.map((k,ki)=>`<td><select data-mvpick="${ri}" data-mv="${ki}" ${ro?"disabled":""} aria-label="Lösung TF${ri+1} für ${esc(k.name)}" style="max-width:220px"><option value="">–</option>${(r.ideas||[]).filter(x=>String(x).trim()).map(x=>`<option value="${esc(x)}" ${(k.pick||{})[r.id]===x?"selected":""}>${esc(x)}</option>`).join("")}</select></td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  return `<div class="head"><div><h1>Variantenauswahl</h1><p>1. Konzepte zusammenstellen. 2. Festanforderungen prüfen. 3. Varianten für die Bewertung beschreiben.</p></div>
-  ${ro?"":`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="mk_addvar">Konzept +</button><button class="btn" id="ev_impv">Konzepte in Bewertung übernehmen</button></div>`}</div>
-  <div class="panel"><h3>1. Konzepte zusammenstellen</h3><p class="note">Pro Konzept je Teilfunktion eine Lösung aus dem Morph. Kasten wählen. Die Konzepte werden über „Konzepte in Bewertung übernehmen“ zu Varianten.</p>
-   ${mv.length?"":'<p class="note">Noch keine Konzepte. Mit „Konzept +“ anlegen.</p>'}${konz}</div>
+  const picked=k=>m.rows.filter(r=>(k.pick||{})[r.id]).length;
+  const inEval=k=>vs.some(v=>v.name===k.name);
+  const newOnes=mv.filter(k=>k.name&&!inEval(k)).length;
+  const addBtn=ro?"":`<button class="btn pri" id="mk_addvar">Konzept anlegen</button>`;
+  const konz=!m.rows.length?'<div class="empty">Im Morph. Kasten stehen noch keine Teilfunktionen. Dort zuerst Lösungen sammeln.</div>'
+   :!mv.length?`<div class="empty va-start"><p>Noch kein Konzept. Ein Konzept wählt für jede der ${m.rows.length} Teilfunktionen eine Lösung aus dem Morph. Kasten.</p>${addBtn}</div>`
+   :`<div class="tbl mk va"><table><thead><tr><th>Teilfunktion</th>${mv.map((k,ki)=>`<th><div class="va-h"><input data-mvname="${ki}" value="${esc(k.name)}" ${ro?"readonly":""} aria-label="Name von Konzept ${ki+1}" style="${inp}">${ro?"":`<button class="btn sm" data-mvdel="${ki}" aria-label="Konzept ${esc(k.name)} löschen">×</button>`}</div><div class="va-st"><span class="num">${picked(k)}/${m.rows.length}</span> gewählt${inEval(k)?' · <span class="pill p-ok">in der Bewertung</span>':""}</div></th>`).join("")}</tr></thead><tbody>${m.rows.map((r,ri)=>`<tr><td class="small"><span class="num">TF${ri+1}</span> ${esc(r.fn||"")}</td>${mv.map((k,ki)=>{const cur=(k.pick||{})[r.id];return `<td class="${cur?"":"va-need"}"><select data-mvpick="${ri}" data-mv="${ki}" ${ro?"disabled":""} aria-label="Lösung für TF${ri+1} in ${esc(k.name)}"><option value="">– Lösung wählen –</option>${(r.ideas||[]).filter(x=>String(x).trim()).map(x=>`<option value="${esc(x)}" ${cur===x?"selected":""}>${esc(x)}</option>`).join("")}</select></td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
+  return `<div class="head"><div><h1>Variantenauswahl</h1><p>Ein Konzept ist eine Kombination: für jede Teilfunktion eine Lösung aus dem Morph. Kasten. Hier stellst du Konzepte zusammen, prüfst die Festanforderungen und beschreibst die Varianten für die Bewertung.</p></div>
+  ${ro||!mv.length?"":`<div style="display:flex;gap:8px;flex-wrap:wrap">${addBtn}<button class="btn" id="ev_impv">${newOnes?`${newOnes} ${newOnes===1?"Konzept":"Konzepte"} in die Bewertung übernehmen`:"Konzepte in die Bewertung übernehmen"}</button></div>`}</div>
+  ${lwBand("variantenauswahl")}
+  <div class="panel"><h3>Konzepte zusammenstellen</h3><p class="note">Je Spalte ein Konzept. Gelb markierte Felder haben noch keine Lösung.</p>${konz}</div>
   <div class="grid g2" style="margin-top:14px">
-  <div class="panel"><h3>2. Festanforderungen je Variante</h3><p class="note">Eine Variante, die eine Festanforderung verletzt, scheidet aus und wird nicht bewertet. Festanforderungen werden nicht gewichtet.</p>
-   ${fReqs.length?`<details><summary class="small">Festanforderungen anzeigen (${fReqs.length})</summary><ul class="small">${fReqs.map(r=>`<li>${esc(r.nr)} ${esc(r.text)}</li>`).join("")}</ul></details>`:""}
-   ${vs.map((v,vi)=>`<div class="toolbar" style="margin-top:6px"><label class="chk small" style="display:flex;gap:8px;align-items:center;flex:1"><input type="checkbox" data-ev="fok" data-v="${vi}" ${v.fOk!==false?"checked":""} ${ro?"disabled":""}>${esc(v.name)} erfüllt alle Festanforderungen</label>${ro?"":`<button class="btn sm" data-evvdel="${vi}" aria-label="Variante löschen">×</button>`}</div>`).join("")||'<div class="empty">Noch keine Varianten. Mit „Konzepte in Bewertung übernehmen“ anlegen.</div>'}
+  <div class="panel"><h3>Festanforderungen erfüllt?</h3><p class="note">Festanforderungen sind Pflicht. Eine Variante, die eine davon nicht erfüllt, scheidet aus und wird nicht bewertet.</p>
+   ${fReqs.length?`<details ${keep("vafest",false)}><summary class="small">Festanforderungen anzeigen (${fReqs.length})</summary><ul class="small">${fReqs.map(r=>`<li>${esc(r.nr)} ${esc(r.text)}</li>`).join("")}</ul></details>`:""}
+   ${vs.map((v,vi)=>`<div class="va-ok"><label class="chk"><input type="checkbox" data-ev="fok" data-v="${vi}" ${v.fOk!==false?"checked":""} ${ro?"disabled":""}><b>${esc(v.name)}</b></label>${v.fOk!==false?pill("erfüllt alle","p-ok"):pill("scheidet aus","p-bad")}${ro?"":`<button class="btn sm" data-evvdel="${vi}" aria-label="Variante ${esc(v.name)} löschen">×</button>`}</div>`).join("")||'<div class="empty">Noch keine Varianten. Sie entstehen, wenn du Konzepte in die Bewertung übernimmst.</div>'}
   </div>
-  <div class="panel"><h3>3. Varianten beschreiben</h3><p class="note">Eigenschaften je Variante, z. B. Leistung, Gewicht, Schnittbreite. Die Eigenschaften legst du hier fest.</p>
-   ${vs.length&&attrs.length?`<div class="tbl"><table><thead><tr><th>Eigenschaft</th>${vs.map(v=>`<th>${esc(v.name)}</th>`).join("")}<th></th></tr></thead><tbody>${attrs.map((a,ai)=>`<tr><td>${esc(a.name)}</td>${vs.map((v,vi)=>`<td>${cell(v,vi,a)}</td>`).join("")}<td>${ro?"":`<button class="btn sm" data-evadel="${ai}" aria-label="Eigenschaft löschen">×</button>`}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">Noch keine Eigenschaften oder Varianten.</div>'}
-   ${ro?"":`<div class="toolbar" style="margin-top:10px"><input id="ev_newa" placeholder="Eigenschaft hinzufügen (z. B. Gewicht)" aria-label="Neue Eigenschaft"><button class="btn sm" id="ev_adda">+</button></div>`}
+  <div class="panel"><h3>Varianten beschreiben</h3><p class="note">Eigenschaften, die beim Vergleichen helfen, z. B. Gewicht oder Anzahl der Achsen.</p>
+   ${vs.length&&attrs.length?`<div class="tbl"><table><thead><tr><th>Eigenschaft</th>${vs.map(v=>`<th>${esc(v.name)}</th>`).join("")}<th></th></tr></thead><tbody>${attrs.map((a,ai)=>`<tr><td>${esc(a.name)}</td>${vs.map((v,vi)=>`<td>${cell(v,vi,a)}</td>`).join("")}<td>${ro?"":`<button class="btn sm" data-evadel="${ai}" aria-label="Eigenschaft ${esc(a.name)} löschen">×</button>`}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">${vs.length?"Noch keine Eigenschaft. Unten die erste eintragen.":"Noch keine Varianten."}</div>`}
+   ${ro?"":`<div class="toolbar" style="margin-top:10px"><input id="ev_newa" placeholder="Eigenschaft, z. B. Gewicht" aria-label="Neue Eigenschaft"><button class="btn sm" id="ev_adda">Hinzufügen</button></div>`}
   </div></div>`;
 };
 VIEWS_after.variantenauswahl=()=>{
