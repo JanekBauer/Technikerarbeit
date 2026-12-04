@@ -442,10 +442,10 @@ const WHO = ["Janek","Baidinger","Graudejus","FSL"];
 const WHO0 = ["",...WHO];
 const CHATS = ["","00 Cockpit","01 AS/Klärung","02 Pflichtenheft","03 Projektplan","04 Meilensteine","05 Messtechnik","06 Spann/Handhabung","07 Bewertung","08 CAD","09 Messprozess/Unterlagen","10 Doku","11 Präsentation"];
 
-const taskFields=(st,why)=>[["title","Titel","text"],["note","Inhalt (Frage bzw. Entscheidung)","area"],["bezug","Bezug (IDs mit Komma getrennt, z. B. r06, E-007, q3)","refs"],["topic","Bezug (alter Freitext)","text"],["who","Wer führt durch","select",WHO0,"r1"],["ask","Wen fragen","multi",WHO0,"r1"],["due","Fällig bis","date",null,"r2"],["prio","Priorität","select",["1","2","3"],"r2"],["status","Status","select",st,"r2"],["by","Entschieden von","select",WHO0,"r3"],["date","Datum","date",null,"r3"],["reason",why,"area"],["source","Quelle / Vorschlag von","text"]];
+const taskFields=(st,why)=>[["title","Titel","text"],["note","Inhalt (Frage bzw. Entscheidung)","area"],["bezug","Bezug (IDs mit Komma getrennt, z. B. r06, E-007, q3)","refs"],["topic","Bezug (alter Freitext)","text"],["who","Wer führt durch","select",WHO0,"r1"],["ask","Wen fragen","multi",WHO0,"r1"],["due","Fällig bis","date",null,"r2"],["prio","Priorität","select",["1","2","3"],"r2"],["status","Status","select",st,"r2"],["by","Entschieden von","select",WHO0,"r3"],["date","Datum","date",null,"r3"],why?["reason",why,"area"]:["antwort","Ergebnis","area"],["source","Quelle / Vorschlag von","text"]];
 const LISTS = {
   tasks:{coll:"tasks",title:"Aufgabe",
-    fields:[...taskFields(["offen","in Arbeit","erledigt","entfallen"],"Ergebnis"),["nr","Nummer","text"],["entscheidung","Gehört zu Entscheidung","dec"],["antwort","Antwort (Ergebnis der Frage)","area"]],
+    fields:[...taskFields(["offen","in Arbeit","erledigt","entfallen"],null),["nr","Nummer","text"],["entscheidung","Gehört zu Entscheidung","dec"]],
     def:{status:"offen",prio:"2",who:"Janek"}},
   deadlines:{coll:"deadlines",title:"Termine",
     fields:[["title","Termin","text"],["date","Datum","date"],["approx","Datum ungefähr (ca.)","bool"],["kind","Art","select",["schule","betrieb"]],["status","Status","select",["geplant","erledigt"]],["note","Notiz","area"]],
@@ -657,6 +657,8 @@ const PF_SHOW={
 function collectEdForm(){const o={};document.querySelectorAll("#edform [data-k]").forEach(el=>{o[el.dataset.k]=el.dataset.bool?el.checked:el.value;});return o;}
 function openEditor(key,id,preset){
   const L=LISTS[key];let rec=id?(S.data[L.coll].find(x=>x.id===id)||{}):Object.assign({},L.def,preset||{});
+  /* Aufgaben: ein Feld „Ergebnis“ (antwort); alter Text aus reason wird angezeigt und beim Speichern übernommen */
+  if(key==="tasks"&&isAufg(rec)&&!rec.antwort&&rec.reason)rec=Object.assign({},rec,{antwort:rec.reason});
   if(key==="postfach"&&S.pfDraft){rec=Object.assign({},rec,S.pfDraft);S.pfDraft=null;}
   S.modalOpen=true;
   const ro=!S.canWrite||S.offline;
@@ -706,6 +708,7 @@ function openEditor(key,id,preset){
     document.querySelectorAll("#edform [data-k]").forEach(el=>{const k=el.dataset.k;obj[k]=el.dataset.bool?el.checked:el.value;
       const fd_=L.fields.find(x=>x[0]===k);if(fd_&&fd_[2]==="num")obj[k]=el.value===""?"":Number(el.value);
       if(el.dataset.refs)obj[k]=el.value.split(/[,;]+/).map(x=>x.trim()).filter(Boolean);});
+    if(key==="tasks"&&isAufg(obj)&&obj.reason&&obj.antwort)delete obj.reason;
     if(key==="postfach"&&obj.status==="übernommen"&&rec.status!=="übernommen"){sb.disabled=true;await pfAccept(id,obj);closeModal();return;}
     if(key==="decisions"&&obj.status==="entschieden"&&(!obj.by||!obj.reason)){alert2("Für „entschieden“ bitte „Entschieden von“ und „Begründung“ eintragen.");return;}
     sb.disabled=true;const ok=await save(L.coll,id,obj);if(ok&&key==="deadlines"&&!id)await save("checks",nidFor("checks"),{title:obj.title||"",hint:obj.date?fd(obj.date):"",items:[]});if(ok)closeModal();else sb.disabled=false;};
@@ -1889,7 +1892,7 @@ async function syncLinks(id,obj){
     if(obj.status==="erledigt"&&obj.entscheidung){
       const d=all.find(x=>x.id===obj.entscheidung&&x.typ==="entscheidung");
       if(!d||d.status==="entschieden")return;
-      const reason=obj.antwort||d.reason||"";
+      const reason=obj.antwort||obj.reason||d.reason||"";
       if(!reason)return;
       await save("tasks",d.id,Object.assign({},d,{status:"entschieden",reason:reason,by:d.by||obj.ask||obj.who||"",date:d.date||obj.date||new Date().toISOString().slice(0,10)}));
     }
