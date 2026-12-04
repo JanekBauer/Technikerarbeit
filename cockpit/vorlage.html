@@ -1697,7 +1697,7 @@ VIEWS.variantenauswahl=()=>{
 VIEWS_after.variantenauswahl=()=>{
   const get=()=>getTool("eval",EVAL_DEF);const put=(e,re)=>{saveTool("eval",e);if(re)render();};
   const getM=()=>mkNorm(getTool("morph",MORPH_DEF));const putM=(m,re)=>{saveTool("morph",m);if(re)render();};
-  const nv=name=>({id:nid(),name,scores:{},fOk:true,cost:"",desc:{}});
+  const nv=name=>({id:nid(),name,scores:{},fOk:true,desc:{}});
   const am=$("#mk_addvar");if(am)am.onclick=()=>{const m=getM();const k=(m.variants||[]).length;m.variants=(m.variants||[]).concat([{id:nid(),name:"Konzept "+String.fromCharCode(65+k),pick:{}}]);putM(m,1);};
   const iv=$("#ev_impv");if(iv)iv.onclick=()=>{const m=getM();const e=get();(m.variants||[]).forEach(k=>{if(k.name&&!e.variants.some(x=>x.name===k.name))e.variants.push(nv(k.name));});put(e,1);};
   const aa=$("#ev_adda");if(aa)aa.onclick=()=>{const t=$("#ev_newa").value.trim();if(!t)return;const e=get();e.attrs=(e.attrs||[]).concat([{id:nid(),name:t}]);put(e,1);};
@@ -1734,7 +1734,7 @@ function lwBand(cur){
   return `<div class="lw" role="navigation" aria-label="Lösungsweg">${st.map(([k,t,x,done],i)=>`<a href="#${k}" class="${k===cur?"on":""}"${k===cur?' aria-current="step"':""}><span class="lw-n">${i+1}</span><span class="lw-t">${t}</span><span class="lw-s">${done?'<b class="lw-ok">✓</b> ':""}${esc(x)}</span></a>`).join("")}</div>${gap}`;
 }
 /* ---------- Bewertung ---------- */
-const EVAL_DEF={criteria:[],pair:{},variants:[],hzul:""};
+const EVAL_DEF={criteria:[],pair:{},variants:[]};
 /* Kriterien: Anforderungsnummer aus dem Namen, Sortierung nach Pflichtenheft, Doppelungen */
 /* Bewertungskriterien aus dem Pflichtenheft V1.2 (gewichtet) */
 const critNr=c=>{const m=/^\s*(\d+(?:\.\d+)*)/.exec((c&&c.name)||"");return m?m[1]:"";};
@@ -1759,7 +1759,8 @@ function stufenHtml(c,ci,ro){
 VIEWS.bewertung=()=>{
   const e=getTool("eval",EVAL_DEF);const ro=!S.canWrite||S.offline;const w=weights(e);
   const fReqs=S.data.reqs.filter(r=>r.art==="F").sort(byNr);
-  const res=e.variants.map(v=>{const nw=scoreVar(e,v,w);const x=nw/4;const H=num(v.cost),hz=num(e.hzul);const y=H>0&&hz>0?Math.min(1,0.7*hz/H):NaN;return {v,nw,x,y,ok:v.fOk!==false};});
+  const yAus=v=>{const sc=e.criteria.map(c=>v.scores&&v.scores[c.id]).filter(x=>x!==undefined&&x!=="");if(!e.criteria.length||sc.length<e.criteria.length)return NaN;return sc.filter(x=>Number(x)>=2).length/e.criteria.length;};
+  const res=e.variants.map(v=>{const nw=scoreVar(e,v,w);const x=nw/4;const y=yAus(v);return {v,nw,x,y,ok:v.fOk!==false};});
   const ranked=res.filter(r=>r.ok).sort((a,b)=>b.nw-a.nw);
   let sens="";if(ranked.length>1&&e.criteria.length>1){const top=ranked[0].v.id;const flips=[];
     e.criteria.forEach((c,i)=>{[1.2,0.8].forEach(fac=>{const w2=w.map((x,j)=>j===i?x*fac:x);const t=w2.reduce((a,b)=>a+b,0)||1;const wn=w2.map(x=>x/t);const best=res.filter(r=>r.ok).map(r=>({id:r.v.id,s:scoreVar(e,r.v,wn)})).sort((a,b)=>b.s-a.s)[0];if(best.id!==top)flips.push(`${c.name} ${fac>1?"+":"−"}20 %`);});});
@@ -1785,17 +1786,17 @@ VIEWS.bewertung=()=>{
    ${e.variants.length&&n?`<div class="tbl"><table><thead><tr><th rowspan="2">Kriterium</th><th rowspan="2">Gewicht</th>${e.variants.map(v=>`<th colspan="2">${esc(v.name)}</th>`).join("")}</tr><tr>${e.variants.map(()=>`<th>Punkte</th><th class="muted">gewichtet</th>`).join("")}</tr></thead><tbody>${e.criteria.map((c,ci)=>`<tr><td>K${ci+1} ${esc(c.name)}</td><td class="num">${f2(w[ci]*100,1)} %</td>${e.variants.map((v,vi)=>{const raw=v.scores&&v.scores[c.id];const ok=raw!==undefined&&raw!=="";const g=ok?Number(raw):0;return `<td title="${esc(stufenText(c))}"><select data-ev="score" data-v="${vi}" data-c="${c.id}" ${ro?"disabled":""} aria-label="Punkte"><option value="">–</option>${[4,3,2,1,0].map(x=>`<option value="${x}" ${ok&&g===x?"selected":""}>${x} – ${VDI[x]}</option>`).join("")}</select></td><td class="num">${ok?f2(g*w[ci],2):"–"}</td>`;}).join("")}</tr>`).join("")}
    <tr><td><b>Summe</b></td><td></td>${e.variants.map((v)=>`<td></td><td class="num"><b>${f2(scoreVar(e,v,w),2)}</b></td>`).join("")}</tr>
    <tr><td><b>Prozentuale Erfüllung</b></td><td></td>${e.variants.map((v)=>`<td></td><td class="num"><b>${f2(scoreVar(e,v,w)/4*100,0)} %</b></td>`).join("")}</tr>
-   <tr><td>Herstellkosten H (€)</td><td></td>${e.variants.map((v,vi)=>`<td colspan="2"><input data-ev="cost" data-v="${vi}" type="number" step="any" value="${esc(v.cost||"")}" ${ro?"readonly":""} style="width:100px" aria-label="Kosten"></td>`).join("")}</tr></tbody></table></div>
+   </tbody></table></div>
    <p class="note">Min. Punktzahl 0, Max. Punktzahl 4. Gewichtet = Punkte × Gewicht. Prozentuale Erfüllung = Summe / 4.</p>
-   <div class="toolbar" style="margin-top:8px"><label class="small muted" for="ev_hzul">Zulässige Herstellkosten H<sub>zul</sub> (€)</label><input id="ev_hzul" data-ev="hzul" type="number" step="any" value="${esc(e.hzul)}" ${ro?"readonly":""} style="width:120px"></div>`:'<div class="empty">Varianten und Kriterien anlegen.</div>'}</div>
+   `:'<div class="empty">Varianten und Kriterien anlegen.</div>'}</div>
   <div class="grid g2" style="margin-top:14px">
-   <div class="panel"><h3>Technische und wirtschaftliche Wertigkeit</h3>${res.length?`<div class="tbl"><table><thead><tr><th>Rang</th><th>Variante</th><th>Nutzwert</th><th>techn. Wertigkeit x</th><th>wirtsch. y</th></tr></thead><tbody>${res.slice().sort((a,b)=>(b.ok-a.ok)||(b.nw-a.nw)).map(r=>`<tr><td class="num">${r.ok?ranked.indexOf(r)+1:"–"}</td><td>${esc(r.v.name)} ${r.ok?"":pill("scheidet aus","p-bad")}</td><td class="num">${f2(r.nw,2)}</td><td class="num">${f2(r.x,2)}</td><td class="num">${f2(r.y,2)}</td></tr>`).join("")}</tbody></table></div>${sens}`:'<div class="empty">Noch nichts zu bewerten.</div>'}
-    <p class="note">Prozentuale Erfüllung = Nutzwert / max. Punkte (4). x = Nutzwert / 4. y nach VDI 2225: 0,7·H<sub>zul</sub>/H (höchstens 1). Ideale Lösung x = y = 1.</p></div>
-   <div class="panel"><h3>Stärkediagramm (VDI 2225)</h3>${(()=>{const pts=res.filter(r=>isFinite(r.x)&&isFinite(r.y));let s=`<svg viewBox="0 0 300 300" width="100%" style="max-width:340px" role="img" aria-label="Stärkediagramm technische gegen wirtschaftliche Wertigkeit"><rect x="40" y="10" width="250" height="250" fill="none" stroke="var(--line)"/><line x1="40" y1="260" x2="290" y2="10" stroke="var(--muted)" stroke-dasharray="4 3"/>`;
+   <div class="panel"><h3>Nutzwert und Kennzahlen</h3>${res.length?`<div class="tbl"><table><thead><tr><th>Rang</th><th>Variante</th><th>Nutzwert</th><th>x (Nutzwert / 4)</th><th>y (Anteil ≥ 2 Punkte)</th></tr></thead><tbody>${res.slice().sort((a,b)=>(b.ok-a.ok)||(b.nw-a.nw)).map(r=>`<tr><td class="num">${r.ok?ranked.indexOf(r)+1:"–"}</td><td>${esc(r.v.name)} ${r.ok?"":pill("scheidet aus","p-bad")}</td><td class="num">${f2(r.nw,2)}</td><td class="num">${f2(r.x,2)}</td><td class="num">${isFinite(r.y)?f2(r.y,2):"offen"}</td></tr>`).join("")}</tbody></table></div>${sens}`:'<div class="empty">Noch nichts zu bewerten.</div>'}
+    <p class="note">Prozentuale Erfüllung = Nutzwert / max. Punkte (4). x = Nutzwert / 4. y = Anteil der Kriterien mit mindestens 2 Punkten („ausreichend“); y ist erst offen, wenn alle Kriterien bewertet sind. Ideale Lösung x = y = 1.</p></div>
+   <div class="panel"><h3>Stärkediagramm</h3>${(()=>{const pts=res.filter(r=>isFinite(r.x)&&isFinite(r.y));let s=`<svg viewBox="0 0 300 300" width="100%" style="max-width:340px" role="img" aria-label="Stärkediagramm: Nutzwert gegen Anteil ausreichender Kriterien"><rect x="40" y="10" width="250" height="250" fill="none" stroke="var(--line)"/><line x1="40" y1="260" x2="290" y2="10" stroke="var(--muted)" stroke-dasharray="4 3"/>`;
      [0,0.5,1].forEach(t=>{s+=`<text x="${40+t*250}" y="276" font-size="11" text-anchor="middle" fill="var(--muted)">${f2(t,1)}</text><text x="34" y="${264-t*250}" font-size="11" text-anchor="end" fill="var(--muted)">${f2(t,1)}</text>`;});
-     s+=`<text x="165" y="295" font-size="11" text-anchor="middle" fill="var(--muted)">technische Wertigkeit x</text><text x="10" y="135" font-size="11" text-anchor="middle" fill="var(--muted)" transform="rotate(-90 10 135)">wirtschaftliche Wertigkeit y</text>`;
+     s+=`<text x="165" y="295" font-size="11" text-anchor="middle" fill="var(--muted)">Nutzwert x</text><text x="10" y="135" font-size="11" text-anchor="middle" fill="var(--muted)" transform="rotate(-90 10 135)">Anteil ausreichender Kriterien y</text>`;
      pts.forEach(r=>{const cx=40+r.x*250,cy=260-r.y*250;s+=`<circle cx="${cx}" cy="${cy}" r="6" fill="${r.ok?"var(--accent)":"var(--off)"}"/><text x="${Math.min(cx+8,250)}" y="${Math.max(cy-8,22)}" font-size="11" fill="var(--ink)">${esc(r.v.name)}</text>`;});
-     return s+`</svg>`+(pts.length?"":'<p class="note">Erscheint, sobald Punkte, Kosten und H<sub>zul</sub> eingetragen sind.</p>');})()}</div>
+     return s+`</svg>`+(pts.length?"":'<p class="note">Erscheint, sobald alle Kriterien einer Variante bewertet sind.</p>');})()}</div>
   </div>`;
 };
 VIEWS_after.bewertung=()=>{
@@ -1809,8 +1810,6 @@ VIEWS_after.bewertung=()=>{
     else if(t==="cname")e.criteria[+el.dataset.c].name=el.value;
     else if(t==="pair")e.pair[el.dataset.k]=el.value===""?"":Number(el.value);
     else if(t==="score"){const v=e.variants[+el.dataset.v];v.scores=v.scores||{};v.scores[el.dataset.c]=el.value===""?"":Number(el.value);}
-    else if(t==="cost")e.variants[+el.dataset.v].cost=el.value;
-    else if(t==="hzul")e.hzul=el.value;
     else if(t==="ko")e.ko=el.value;
     else if(t==="stufe"){const c=e.criteria[+el.dataset.c];c.stufen=c.stufen||{};c.stufen[el.dataset.s]=el.value;}
     else if(t==="chint")e.criteria[+el.dataset.c].hint=el.value;
