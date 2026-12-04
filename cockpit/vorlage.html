@@ -1,11 +1,11 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}.frow>div{min-width:0}.mfield{margin:8px 0}.mlab{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}.mchecks{display:flex;flex-wrap:wrap;gap:6px 14px}.mdrop summary{cursor:pointer;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);list-style:none;min-height:20px}.mdrop[open] summary{margin-bottom:6px}.mdrop .mchecks{padding:6px 2px}
-.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.tgrid>.tsec,.tgrid>div>.tsec{margin-top:0;padding-top:0;border-top:none}@media(max-width:700px){.tgrid{grid-template-columns:1fr}}.tfrow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.tfrow>span:first-child{min-width:0;overflow-wrap:anywhere}
-</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TA-Cockpit Messanlage</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}.frow>div{min-width:0}.mfield{margin:8px 0}.mlab{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}.mchecks{display:flex;flex-wrap:wrap;gap:6px 14px}.mdrop summary{cursor:pointer;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);list-style:none;min-height:20px}.mdrop[open] summary{margin-bottom:6px}.mdrop .mchecks{padding:6px 2px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.tgrid>.tsec,.tgrid>div>.tsec{margin-top:0;padding-top:0;border-top:none}@media(max-width:700px){.tgrid{grid-template-columns:1fr}}.tfrow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.tfrow>span:first-child{min-width:0;overflow-wrap:anywhere}
 /* Layout: Prüfprotokoll-Optik – linke Navigationsleiste (oben auf dem Handy), rechts Arbeitsfläche mit Tabellen und Karten */
 :root{
   --bg:#f2f1ec; --panel:#fbfbf8; --panel2:#f3f3ee; --ink:#171b1f; --muted:#5d646c; --line:#d6d7d0;
@@ -222,10 +222,7 @@ svg text{font-family:var(--f-body)}
 .vnode .vk{font-family:var(--f-mono);font-size:12.5px;font-weight:600;min-width:64px;display:inline-block}
 .vnode.miss{opacity:.75}
 .vnode .vtxt{min-width:0;flex:1 1 240px}
-</style>
-
-<style>#zipall,#zipallv,[data-zip]{display:none!important}@media(max-width:760px){#ghbtn{top:auto!important;bottom:10px}}</style>
-<style>
+@media(max-width:760px){#ghbtn{top:auto!important;bottom:10px}}
 #palette{position:fixed;inset:0;background:rgba(10,15,20,.45);display:none;align-items:flex-start;justify-content:center;padding:12vh 12px 12px;z-index:70}
 #palette.on{display:flex}
 #palette .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
@@ -248,6 +245,8 @@ svg text{font-family:var(--f-body)}
 h3 a.small{color:var(--accent);font-weight:400;margin-left:8px;font-size:13px;text-decoration:none}
 h3 a.small:hover{text-decoration:underline}
 </style>
+</head><body>
+
 <div class="app">
   <nav id="nav" aria-label="Bereiche"></nav>
   <main id="main"><div class="empty">Cockpit wird geladen …</div></main>
@@ -264,7 +263,6 @@ h3 a.small:hover{text-decoration:underline}
   var DATA=JSON.parse(document.getElementById("cockpit-data").textContent);
   var listeners={};
   function tok(){try{return localStorage.getItem("ta_gh_token")||"";}catch(e){return "";}}
-  function toB64(s){return btoa(unescape(encodeURIComponent(s)));}
   function fromB64(s){return decodeURIComponent(escape(atob(s.replace(/\s/g,""))));}
   function api(path,opt){
     opt=opt||{};
@@ -336,7 +334,6 @@ h3 a.small:hover{text-decoration:underline}
         throw e;
       });
   }
-  function discard(){Object.keys(PEND).forEach(function(c){DATA[c]=PEND[c].base;emit(c);});PEND={};savePend();showBar();}
   function fail(e){
     alert("Speichern bei GitHub hat nicht geklappt:\n"+(e&&e.message||e)+"\n\nPrüfe das Zugriffstoken (Knopf oben rechts).");
     throw {code:"write_failed"};
@@ -1574,7 +1571,6 @@ function mkPrune(m){const n=Math.max(0,...m.rows.map(r=>r.ideas.length));const k
   m.rows.forEach(r=>{r.ideas=keep.map(i=>r.ideas[i]||"");});return true;}
 VIEWS.morpho=()=>{
   const m=mkNorm(getTool("morph",MORPH_DEF));const ro=!S.canWrite||S.offline;
-  const nrOf=id=>m.rows.findIndex(o=>o.id===id)+1;
   const cols=Math.max(3,...m.rows.map(r=>r.ideas.length));
   let h=`<div class="head"><div><h1>Morphologischer Kasten</h1><p>Zeilen = Teilfunktionen, Spalten = Lösungen. Eine Lösung je Teilfunktion ergibt ein Konzept. Mit „Gemeinsam entscheiden mit“ verknüpfst du Teilfunktionen, die nur zusammen entschieden werden. Speichert automatisch.</p></div>
   ${ro?"":`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mk_addcol">Ideen-Spalte +</button><button class="btn pri" id="mk_addrow">Teilfunktion +</button></div>`}</div>
@@ -1831,16 +1827,6 @@ async function dlFile(f,btn){const o=btn?btn.textContent:"";if(btn){btn.disabled
 let zipLib=null;
 function loadZip(){if(window.JSZip)return Promise.resolve(window.JSZip);if(zipLib)return zipLib;
   zipLib=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";sc.onload=()=>res(window.JSZip);sc.onerror=()=>{zipLib=null;rej(new Error("ZIP-Funktion konnte nicht geladen werden"));};document.head.appendChild(sc);});return zipLib;}
-async function dlZip(folders,all,btn){const o=btn.textContent;btn.disabled=true;
-  try{const JSZip=await loadZip();const zip=new JSZip();const t=archTree();let n=0,tot=0;
-    const jobs=[];folders.forEach(fo=>{const fams=t[fo]||{};Object.keys(fams).forEach(fam=>{const vs=fams[fam].filter(v=>!v.missing);vs.forEach((v,i)=>{if(i>0&&!all)return;jobs.push([i===0?fo+"/"+v.name:fo+"/_ältere Versionen/"+fam+"/"+(v.ver||"")+"_"+v.name,v]);});});});
-    tot=jobs.length;if(!tot){alert2("In diesem Ordner liegen noch keine Dateien.");btn.disabled=false;return;}
-    for(const [path,v] of jobs){btn.textContent=`Packt ${++n}/${tot} …`;try{zip.file(path.replace(/[\\:*?"<>|]/g,"_"),await getBlob(v));}catch(e){}}
-    btn.textContent="Erzeugt ZIP …";const blob=await zip.generateAsync({type:"blob"});
-    const name=(folders.length===1?folders[0].replace(/^\d+\s*/,"").replace(/[^\wäöüÄÖÜß-]+/g,"_"):"TA_Archiv"+(all?"_alle_Versionen":""))+"_"+new Date().toISOString().slice(0,10)+".zip";
-    await saveBlob(name,blob);}
-  catch(e){alert2("ZIP hat nicht geklappt: "+(e&&e.message||""));}
-  btn.disabled=false;btn.textContent=o;}
 
 function fileBtns(f,small){if(!f||f.missing)return "";const sm=small?" sm":"";
   if(!fileUrl(f))return (S.canWrite&&!S.offline)?`<button class="btn${sm}" data-upslot="${esc(f.id)}">Datei hinzufügen</button>`:`<span class="small muted">noch nicht im Web-Archiv</span>`;
@@ -1851,12 +1837,12 @@ VIEWS.dateien=()=>{
   let nDoc=0,nFile=0,nMiss=0;folders.forEach(fo=>Object.values(t[fo]).forEach(v=>{nDoc++;v.forEach(x=>x.missing?nMiss++:nFile++);}));
   const openF=lsGet("archOpen",null);S.archVer=S.archVer||{};
   let h=`<div class="head"><div><h1>Archiv</h1><p>Neueste Version oben, ältere über „Verlauf“. Hochgeladene Dateien liegen öffentlich im Repo unter docs/archiv.</p></div>
-   <div class="facts">${can?`<button class="btn pri" id="archup">Datei hochladen</button>`:""}<button class="btn" id="zipall">Alles als ZIP</button><button class="btn" id="zipallv">ZIP mit allen Versionen</button></div></div>
+   <div class="facts">${can?`<button class="btn pri" id="archup">Datei hochladen</button>`:""}</div></div>
    
    <div class="toolbar">${pill(nDoc+" Dokumente","p-acc")} ${pill(nFile+" Dateien","p-ok")} ${nMiss?pill(nMiss+" Versionen fehlen","p-warn"):""} <input id="archq" type="search" placeholder="Suchen …" aria-label="Archiv durchsuchen" style="flex:1 1 180px;max-width:320px"></div>`;
   if(!folders.length)h+=`<div class="empty">Noch keine Dateien im Archiv.</div>`;
   folders.forEach(fo=>{const fams=t[fo];const ks=famOrder(fams);const isOpen=openF?openF.includes(fo):/Aufgabenstellung|Pflichtenheft/.test(fo);
-    h+=`<details class="afold" data-fold="${esc(fo)}" ${isOpen?"open":""}><summary><span class="fi">${esc(fo)} <span class="small muted">(${ks.length})</span></span><button class="btn sm" data-zip="${esc(fo)}">Ordner als ZIP</button></summary><div class="fbody">`;
+    h+=`<details class="afold" data-fold="${esc(fo)}" ${isOpen?"open":""}><summary><span class="fi">${esc(fo)} <span class="small muted">(${ks.length})</span></span></summary><div class="fbody">`;
     ks.forEach(fam=>{const vs=fams[fam];const nw=newest(vs);const top=vs[0];const key=fo+"|"+fam;const vOpen=!!S.archVer[key];
       const s_=(fam+" "+vs.map(v=>(v.name||"")+" "+(v.ver||"")+" "+(v.note||"")).join(" ")).toLowerCase();
       h+=`<div class="fam" data-s="${esc(s_)}"><div class="famrow"><div class="fn"><b>${esc(fam)}</b> ${nw?pill(nw.ver||"aktuell","p-ok"):pill("Datei fehlt","p-warn")} ${top.missing&&nw?pill((top.ver||"neuere Version")+" fehlt noch","p-warn"):""}
@@ -1870,8 +1856,6 @@ VIEWS.dateien=()=>{
 };
 VIEWS_after.dateien=()=>{
   document.querySelectorAll("[data-fold]").forEach(d=>d.addEventListener("toggle",()=>{lsSet("archOpen",[...document.querySelectorAll("[data-fold]")].filter(x=>x.open).map(x=>x.dataset.fold));}));
-  document.querySelectorAll("[data-zip]").forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();dlZip([b.dataset.zip],false,b);});
-  const all=Object.keys(archTree());const za=$("#zipall");if(za)za.onclick=()=>dlZip(all,false,za);const zv=$("#zipallv");if(zv)zv.onclick=()=>dlZip(all,true,zv);
   document.querySelectorAll("[data-vtog]").forEach(b=>b.onclick=()=>{const k=b.dataset.vtog;S.archVer[k]=!S.archVer[k];const tr=b.closest(".fam").querySelector(".vtree");tr.hidden=!S.archVer[k];b.setAttribute("aria-expanded",S.archVer[k]);});
   const up=$("#archup");if(up)up.onclick=()=>openUpload({});
   document.querySelectorAll("[data-upnew]").forEach(b=>b.onclick=()=>{const [fo,fam]=b.dataset.upnew.split("|");openUpload({folder:fo,family:fam});});
@@ -1930,17 +1914,6 @@ function pickHtml(files){
   const by={};files.forEach(f=>{const fo=f.folder||"9 Sonstiges";const fam=f.family||f.name||"Datei";((by[fo]=by[fo]||{})[fam]=by[fo][fam]||[]).push(f);});
   if(!files.length)return '<p class="muted small">Keine Dateien im Archiv.</p>';
   return Object.keys(by).sort((a,b)=>a.localeCompare(b,"de")).map(fo=>`<details style="margin:4px 0"><summary style="cursor:pointer">${esc(fo)} <span class="small muted">(${Object.keys(by[fo]).length})</span></summary>${Object.keys(by[fo]).sort((a,b)=>a.localeCompare(b,"de")).map(fam=>`<details style="margin:4px 0 4px 12px"><summary style="cursor:pointer">${esc(fam)} <span class="small muted">(${by[fo][fam].length})</span></summary>${by[fo][fam].sort((a,b)=>verSort(b)-verSort(a)).map(f=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0 4px 24px;flex-wrap:wrap"><span class="small" style="min-width:0;overflow-wrap:anywhere">${esc(f.ver||"")} · ${esc(f.name)}</span><button class="btn sm" data-tfadd="${esc(f.id)}">Zum Termin legen</button></div>`).join("")}</details>`).join("")}</details>`).join("");
-}
-function latestFor(d){
-  const fams=String(d.unterlagen||"").split(",").map(x=>x.trim()).filter(Boolean);
-  if(!fams.length)return "";
-  const rows=archRows().filter(f=>!f.missing&&fams.includes(f.family));
-  const pick={};rows.forEach(f=>{const cur=pick[f.family];const better=!cur||(!!f.gilt>!!cur.gilt)||((!!f.gilt===!!cur.gilt)&&f.seq>cur.seq);if(better)pick[f.family]=f;});
-  const list=fams.map(k=>pick[k]).filter(Boolean);
-  const missing=fams.filter(k=>!pick[k]);
-  return `<h4 style="margin:12px 0 4px">Vorgeschlagene Unterlagen (gültige Version)</h4>`+
-    (list.length?`<div class="tbl"><table><tbody>${list.map(f=>`<tr><td>${esc(f.family)} <span class="small muted">${esc(f.ver||"")}</span></td><td class="small">${esc(f.name)}</td><td>${fileBtns(f,true)}</td></tr>`).join("")}</tbody></table></div>`:"")+
-    (missing.length?`<p class="small muted">Noch nicht im Archiv: ${esc(missing.join(", "))}</p>`:"");
 }
 /* Offene Aufgaben und Entscheidungen als Punkte in eine Checkliste übernehmen */
 function ckTaskOpts(){return S.data.tasks.filter(t=>colOf(t)!=="erledigt").sort(sortDue).map(t=>`<option value="${esc(t.id)}">${t.typ==="entscheidung"?"Entscheidung: ":""}${esc(t.title)}</option>`).join("");}
@@ -2002,14 +1975,6 @@ function prepHtml(d){
   return `<div class="tsec"><h3>Checkliste <span class="small muted">${n} von ${items.length} erledigt</span></h3>
     <p class="note" style="margin:0 0 6px">Checkliste „${esc(ck.title)}“. Abhaken geht direkt hier.</p>
     <ul class="clean">${items.map((it,i)=>`<li style="padding:4px 0"><label style="display:flex;gap:8px;align-items:flex-start;cursor:${ro?"default":"pointer"}"><input type="checkbox" data-chk="${esc(ck.id)}|${i}" ${it.done?"checked":""} ${ro?"disabled":""} style="margin-top:4px"><span class="${it.done?"muted":""}" style="${it.done?"text-decoration:line-through":""}">${esc(it.t)}</span></label></li>`).join("")}</ul>${ro?"":`<div style="margin-top:8px;min-width:0"><select data-ckaddtask="${esc(ck.id)}" aria-label="Aufgabe oder Entscheidung hinzufügen" style="width:100%;max-width:100%;box-sizing:border-box"><option value="">+ offene Aufgabe oder Entscheidung hinzufügen …</option>${ckTaskOpts()}</select></div>`}</div>`;
-}
-/* neueste Version der Kerndokumente (Aufgabenstellung, Pflichtenheft, Projektplan) */
-function latestDocsHtml(){
-  const keep=S.data.files.filter(f=>!f.missing&&/^(2 Aufgabenstellung|3 Pflichtenheft|4 Projektplan)$/.test(f.folder||""));
-  const fam={};keep.forEach(f=>{const k=f.family||f.name;if(!fam[k]||(+f.seq||0)>(+fam[k].seq||0))fam[k]=f;});
-  const list=Object.values(fam);
-  if(!list.length)return "";
-  return `<h4 style="margin:12px 0 4px">Aktuelle Unterlagen (neueste Version)</h4><div class="tbl"><table><tbody>${list.map(f=>`<tr><td>${esc(f.family||f.name)} <span class="small muted">${esc(f.ver||"")}</span></td><td class="small">${esc(f.name)}</td><td>${fileBtns(f,true)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function frDeadline(id){const rec=(S.data.freitage||[]).find(x=>x.id===id)||{};return Object.assign({id,title:"Freitag, "+fd(String(id).slice(3)),date:String(id).slice(3),kind:"betrieb",status:"geplant",note:"",approx:false,log:[]},rec,{id});}
 function renderTermin(first){
