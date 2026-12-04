@@ -1167,10 +1167,10 @@ VIEWS_after.rechner=()=>{
 
 /* ---------- Messhelix 3D (übernommen aus dem Artefakt „Messhelix 3D: Steigung, Drehzahl und Abstände“) ---------- */
 const MH={P:2,Lmm:3000,Dmm:6.5,V:50,khz:16,ov:100,idx:0,mode:"all",showM:false,playing:false,zoom:1,panX:0,panY:0,raf:0,meas:[],measPts:0,measOn:false,keyH:null};
-(()=>{const v=lsGet("messhelix",null);if(v&&isFinite(v.P)){MH.P=v.P;MH.Lmm=v.Lmm;MH.Dmm=v.Dmm;MH.V=v.V;MH.khz=v.khz||16;MH.ov=v.ov||100;MH.meas=Array.isArray(v.meas)?v.meas:[];MH.measPts=v.pts||0;}})();
+(()=>{const v=lsGet("messhelix",null);if(v&&isFinite(v.P)){MH.P=v.P;MH.Lmm=v.Lmm;MH.Dmm=v.Dmm;MH.V=v.V;MH.khz=v.khz||16;MH.ov=v.ov||100;MH.meas=(v.ver===2&&Array.isArray(v.meas))?v.meas:[];MH.measPts=v.pts||0;}})();
 VIEWS.messhelix=()=>{
   const num=(id,lab,min,max,step,val)=>`<label for="mh_${id}">${lab}<input id="mh_${id}" type="number" min="${min}" max="${max}" step="${step}" value="${val}" inputmode="decimal"></label>`;
-  return `<div class="head"><div><h1>Messhelix 3D</h1><p>Steigung, Drehzahl und Abstände der Messpunkte auf einer Helix. Vorschub 3 m/min (50 mm/s), Steigung P ≤ 2 mm. Je Steigung gibt es P ÷ 0,003125 mm Messpunkte (50 mm/s ÷ 16 kHz), jeweils um 360° ÷ Anzahl weitergedreht und um P ÷ Anzahl axial verfahren. Punkt A (0001/01) liegt am linken Rohrende.</p></div></div>
+  return `<div class="head"><div><h1>Messhelix 3D</h1><p>Steigung, Drehzahl und Abstände der Messpunkte auf einer Helix. Vorschub 3 m/min (50 mm/s), Steigung P ≤ 2 mm. Je Abtastung (50 mm/s ÷ 16 kHz = 0,003125 mm axial) misst der Sensor zwei Punkte gleichzeitig, um 180° versetzt und auf gleicher Höhe. Punkt A (0001/01) liegt am linken Rohrende.</p></div></div>
   <div class="panel calc">
    <div class="in">
     ${num("len","Länge L (m)",1,3,0.1,MH.Lmm/1000)}
@@ -1204,7 +1204,7 @@ VIEWS.messhelix=()=>{
    <div class="small" id="mh_mstat" style="color:var(--warn)"></div>
    <div id="mh_mlist"></div>
    <div class="grid g3" id="mh_cards"></div>
-   <p class="note small muted">Benennung: Steigung/Messpunkt, z. B. 0001/20 ist der 20. Messpunkt der ersten Steigung. Die Steigungsnummer hat so viele Stellen, wie das Rohr Steigungen hat. Dreieck: X = πD/Anzahl (Umfangsweg), Y = P/Anzahl (axialer Abstand), ΔL = √(X² + Y²) (Helixlänge zwischen zwei Messpunkten). Der Durchmesser ist schematisch. Isometrische Ansicht, X : Y : Z = 1 : 1 : 1. Zoomen mit Mausrad oder zwei Fingern, Verschieben mit gedrücktem Mausrad, Doppelklick setzt Zoom und Verschiebung zurück. Messen: „Messen“ wählen, dann zwei Messpunkte anklicken (der Zeiger rastet auf den nächsten Messpunkt ein); Esc oder Rechtsklick bricht ab. Die Werte rechnen mit der echten Geometrie, nicht mit der schematischen Zeichnung.</p>
+   <p class="note small muted">Benennung: Steigung/Messpunkt, z. B. 0001/20 ist der 20. Messpunkt der ersten Steigung. Die Steigungsnummer hat so viele Stellen, wie das Rohr Steigungen hat. Dreieck: X = πD/Anzahl (Umfangsweg), Y = P/Anzahl (axialer Abstand), ΔL = √(X² + Y²) (Helixlänge zwischen zwei Messpunkten). Die zwei Punkte jeder Abtastung liegen auf zwei gegenüberliegenden Helices. Der Durchmesser ist schematisch. Isometrische Ansicht, X : Y : Z = 1 : 1 : 1. Zoomen mit Mausrad oder zwei Fingern, Verschieben mit gedrücktem Mausrad, Doppelklick setzt Zoom und Verschiebung zurück. Messen: „Messen“ wählen, dann zwei Messpunkte anklicken (der Zeiger rastet auf den nächsten Messpunkt ein); Esc oder Rechtsklick bricht ab. Die Werte rechnen mit der echten Geometrie, nicht mit der schematischen Zeichnung.</p>
    </div></div>
   </div>`;
 };
@@ -1223,19 +1223,19 @@ VIEWS_after.messhelix=()=>{
   const ptrs=new Map();let pinch0=null;
   let view=null,hoverK=null,cursor=null,pendA=null,down=null;
   if(MH.measPts!==PTS){MH.meas=[];}
-  const save=()=>{MH.measPts=PTS;lsSet("messhelix",{P:MH.P,Lmm:MH.Lmm,Dmm:MH.Dmm,V:MH.V,meas:MH.meas,pts:PTS});};
-  const N=()=>Math.floor(MH.Lmm*PTS/MH.P)+1;
-  const secs=()=>Math.ceil(N()/PTS);
+  const save=()=>{MH.measPts=PTS;lsSet("messhelix",{P:MH.P,Lmm:MH.Lmm,Dmm:MH.Dmm,V:MH.V,meas:MH.meas,pts:PTS,ver:2});};
+  const N=()=>2*(Math.floor(MH.Lmm*PTS/MH.P)+1);
+  const secs=()=>Math.ceil(N()/(2*PTS));
   const dig=()=>Math.max(3,String(secs()).length);
-  const lab=k=>String(Math.floor(k/PTS)+1).padStart(dig(),"0")+"/"+String(k%PTS+1).padStart(2,"0");
-  const zOf=k=>k*MH.P/PTS, thOf=k=>2*Math.PI*k/PTS, pps=()=>veff()*PTS/MH.P;
+  const lab=k=>String(Math.floor(k/(2*PTS))+1).padStart(dig(),"0")+"/"+String(k%(2*PTS)+1).padStart(String(2*PTS).length,"0");
+  const zOf=k=>(k>>1)*MH.P/PTS, thOf=k=>2*Math.PI*(k>>1)/PTS+(k&1)*Math.PI, pps=()=>2*veff()*PTS/MH.P;
   const geom=()=>{const X=Math.PI*MH.Dmm/PTS,Y=MH.P/PTS;return {X,Y,dL:Math.hypot(X,Y),rpm:60*veff()/MH.P};};
   const Rd=()=>0.5+0.5*(MH.Dmm-1)/5.5;
   const yOf=z=>MH.mode==="all"?-LD/2+z/MH.Lmm*LD:(z-zcView)/MH.P*DY;
   function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}up.pop();lo.pop();return lo.concat(up);}
   function metr(a,b){
-    const R0=MH.Dmm/2,dz=Math.abs(zOf(b)-zOf(a));let dth=((b-a)%PTS+PTS)%PTS*2*Math.PI/PTS;if(dth>Math.PI)dth=2*Math.PI-dth;
-    return {dz,deg:dth*180/Math.PI,d3:Math.hypot(dz,2*R0*Math.sin(dth/2)),mantel:Math.hypot(dz,R0*dth),helix:Math.abs(b-a)*geom().dL};
+    const R0=MH.Dmm/2,dz=Math.abs(zOf(b)-zOf(a));let dth=((thOf(b)-thOf(a))%(2*Math.PI)+2*Math.PI)%(2*Math.PI);if(dth>Math.PI)dth=2*Math.PI-dth;
+    return {dz,deg:dth*180/Math.PI,d3:Math.hypot(dz,2*R0*Math.sin(dth/2)),mantel:Math.hypot(dz,R0*dth),helix:Math.abs((b>>1)-(a>>1))*geom().dL};
   }
   const prim=mm=>MH.mode==="unroll"?mm.mantel:mm.d3;
   function tag(x,y,txt,col){cx.font=FONT(12);const w=cx.measureText(txt).width+10;const bx=clamp(x-w/2,2,cv.clientWidth-w-2),by=clamp(y-22,2,cv.clientHeight-20);
@@ -1270,8 +1270,8 @@ VIEWS_after.messhelix=()=>{
   }
   function setMode(m){if(MH.mode!==m){MH.panX=0;MH.panY=0;}MH.mode=m;[["vAll","all"],["vFollow","follow"],["vUnroll","unroll"]].forEach(([id,k])=>g$(id).classList.toggle("pri",k===m));draw();}
   function cards(){
-    const g=geom(),n=N(),S2=secs(),k=MH.idx,sec=Math.floor(k/PTS)+1,d=dig(),dist=k*g.dL;
-    const rows=[["Aktueller Messpunkt",lab(k)],["Steigung Nr.",String(sec).padStart(d,"0")+" von "+String(S2).padStart(d,"0")],["Punkt in dieser Steigung",(k%PTS+1)+" von "+PTS],["Drehwinkel",fmt((k%PTS)*360/PTS,3)+"°"],["Axialweg z",fmt(zOf(k),3)+" mm"],["Drehzahl U = 60·V/P",fmt(g.rpm,1)+" U/min"],["Steigung P",fmt(MH.P,2)+" mm"],["Helix bisher",dist>=1000?fmt(dist/1000,3)+" m":fmt(dist,1)+" mm"]];
+    const g=geom(),n=N(),S2=secs(),k=MH.idx,sec=Math.floor(k/(2*PTS))+1,d=dig(),dist=(k>>1)*g.dL;
+    const rows=[["Aktueller Messpunkt",lab(k)],["Steigung Nr.",String(sec).padStart(d,"0")+" von "+String(S2).padStart(d,"0")],["Punkt in dieser Steigung",(k%(2*PTS)+1)+" von "+(2*PTS)],["Drehwinkel",fmt((thOf(k)*180/Math.PI)%360,3)+"°"],["Axialweg z",fmt(zOf(k),3)+" mm"],["Drehzahl U = 60·V/P",fmt(g.rpm,1)+" U/min"],["Steigung P",fmt(MH.P,2)+" mm"],["Helix bisher",dist>=1000?fmt(dist/1000,3)+" m":fmt(dist,1)+" mm"]];
     if(MH.showM)rows.push(["Umfangsweg X",fmt(g.X,3)+" mm"],["Axialabstand Y",fmt(g.Y,3)+" mm"],["Helixlänge ΔL",fmt(g.dL,3)+" mm"]);
     g$("cards").innerHTML=rows.map(([l,v])=>`<div class="res"><div class="small muted">${l}</div><div class="v">${v}</div></div>`).join("");
     g$("status").textContent=k>=n-1?"Rohr vollständig gemessen: "+fmt(n,0)+" Messpunkte.":"";
@@ -1286,7 +1286,7 @@ VIEWS_after.messhelix=()=>{
     const fg=css("--ink")||"#222",mute=css("--muted")||"#666",tube=css("--line")||"#999",blue=css("--accent")||"#1f4e79",coral=css("--bad")||"#b33a2e";
     if(MH.mode==="unroll"){drawUnroll(CW,CH,fg,mute,blue,coral);return;}
     const n=N();let kA=0,kB=n-1;const idx=MH.idx;
-    if(MH.mode==="follow"){zcView=zOf(idx);kA=Math.max(0,idx-2*PTS);kB=Math.min(n-1,idx+2*PTS);}else zcView=0;
+    if(MH.mode==="follow"){zcView=zOf(idx);kA=Math.max(0,idx-4*PTS);kB=Math.min(n-1,idx+4*PTS);}else zcView=0;
     const ext=MH.mode==="all"?LD:4.4,ylo=MH.mode==="all"?-LD/2:-2.2,yhi=MH.mode==="all"?LD/2:2.2,r=Rd();
     const sc=Math.min(CW*0.84/(ext*C30+2*r*C30+0.3),CH*0.8/(ext*0.5+2*r+0.3))*MH.zoom;
     const Pj=(a,y,z)=>[CW/2+MH.panX+(a-y)*C30*sc,CH/2+MH.panY-((a+y)*0.5+z)*sc];
@@ -1296,23 +1296,23 @@ VIEWS_after.messhelix=()=>{
     cx.beginPath();H.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();
     cx.fillStyle=css("--panel2")||"#eee";cx.fill();cx.strokeStyle=tube;cx.lineWidth=1.2;cx.stroke();
     [endA,endB].forEach(E=>{cx.beginPath();E.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.stroke();});
-    const path=(a,b,col,al,lw)=>{if(b<=a)return;const st=Math.max(1,Math.ceil((b-a)/2000));cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=lw;cx.beginPath();let p=P3(a);cx.moveTo(p[0],p[1]);for(let k=a+st;k<b;k+=st){p=P3(k);cx.lineTo(p[0],p[1]);}p=P3(b);cx.lineTo(p[0],p[1]);cx.stroke();cx.globalAlpha=1;};
-    if(idx>=kA)path(Math.max(kA,idx-16*PTS),Math.min(idx,kB),blue,0.95,1.8);
-    const dA=Math.max(kA,idx-PTS+1),dB=Math.min(idx,kB);
+    const path=(a,b,col,al,lw)=>{if(b<=a)return;const st=2*Math.max(1,Math.ceil((b-a)/4000));cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=lw;for(let s=0;s<2;s++){const a0=a+((a&1)===s?0:1);if(a0>b)continue;cx.beginPath();let p=P3(a0);cx.moveTo(p[0],p[1]);for(let k=a0+st;k<=b;k+=st){p=P3(k);cx.lineTo(p[0],p[1]);}cx.stroke();}cx.globalAlpha=1;};
+    if(idx>=kA)path(Math.max(kA,idx-32*PTS),Math.min(idx,kB),blue,0.95,1.8);
+    const dA=Math.max(kA,idx-2*PTS+1),dB=Math.min(idx,kB);
     for(let k=dA;k<=dB;k++){const p=P3(k);cx.fillStyle=blue;cx.fillRect(p[0]-2,p[1]-2,4,4);}
     if(idx>=kA&&idx<=kB){const p=P3(idx);cx.fillStyle=coral;cx.beginPath();cx.arc(p[0],p[1],5.5,0,2*Math.PI);cx.fill();cx.font=FONT(12);cx.fillStyle=fg;cx.fillText(lab(idx),p[0]+8,p[1]-6);}
     cx.font=FONT(13);cx.fillStyle=mute;cx.fillText((MH.mode==="follow"?"Folgt dem Punkt":"Gesamtes Rohr")+" · isometrisch",10,20);
     cx.fillStyle=fg;cx.font=FONT(15);cx.fillText("Aktuell: "+lab(idx),10,40);
-    view={pos:P3,lo:Math.max(kA,idx-16*PTS),hi:Math.min(idx,kB)};drawMeas();
+    view={pos:P3,lo:Math.max(kA,idx-32*PTS),hi:Math.min(idx,kB)};drawMeas();
   }
   function drawUnroll(CW,CH,fg,mute,blue,coral){
     const n=N(),W=Math.PI*MH.Dmm,span=4*MH.P,idx=MH.idx,zc=zOf(idx);
     const sc=Math.min(CW*0.55/W,CH*0.8/span)*MH.zoom,x0=CW/2-W*sc/2+MH.panX,yc=CH/2+MH.panY;
-    const yOfK=k=>yc-(zOf(k)-zc)*sc,xOfK=k=>x0+((k%PTS)/PTS)*W*sc,segW=W/PTS*sc;
-    const kA=Math.max(0,idx-2*PTS),kB=Math.min(n-1,idx+PTS);
+    const yOfK=k=>yc-(zOf(k)-zc)*sc,xOfK=k=>x0+((((thOf(k)/(2*Math.PI))%1)+1)%1)*W*sc,segW=W/PTS*sc;
+    const kA=Math.max(0,idx-4*PTS),kB=Math.min(n-1,idx+2*PTS);
     cx.save();cx.beginPath();cx.rect(x0,0,W*sc,CH);cx.clip();
-    for(let k=kA;k<kB;k++){const done=k+1<=idx;cx.strokeStyle=done?blue:mute;cx.globalAlpha=done?0.95:0.35;cx.lineWidth=done?2:1;
-      for(const m of [-1,0,1]){cx.beginPath();cx.moveTo(xOfK(k)+m*W*sc,yOfK(k));cx.lineTo(xOfK(k)+segW+m*W*sc,yOfK(k+1));cx.stroke();}}
+    for(let k=kA;k<kB-2;k++){const done=k+2<=idx;cx.strokeStyle=done?blue:mute;cx.globalAlpha=done?0.95:0.35;cx.lineWidth=done?2:1;
+      const xa=xOfK(k),ya=yOfK(k),yb=yOfK(k+2);for(const m of [-1,0,1]){cx.beginPath();cx.moveTo(xa+m*W*sc,ya);cx.lineTo(xa+segW+m*W*sc,yb);cx.stroke();}}
     cx.globalAlpha=1;
     for(let k=kA;k<=Math.min(idx,kB);k++){cx.fillStyle=blue;cx.fillRect(xOfK(k)-2,yOfK(k)-2,4,4);}
     cx.restore();
@@ -1331,8 +1331,8 @@ VIEWS_after.messhelix=()=>{
     cx.textAlign="center";cx.fillText("Umfang πD = "+fmt(W,2)+" mm",x0+W*sc/2,yUb-6);cx.textAlign="left";
     // Maßlinien X und Y nur, wenn sie groß genug zum Lesen sind; Beschriftung immer im Kasten neben dem Punkt
     const xk0=xOfK(idx),yk0=yOfK(idx);
-    if(idx>0){
-      const kp=idx-1,xA=xOfK(kp),xB=xA+segW,yA=yOfK(kp),yB=yOfK(idx);
+    if(idx>1){
+      const kp=idx-2,xA=xOfK(kp),xB=xA+segW,yA=yOfK(kp),yB=yOfK(idx);
       if(segW>=24){const yBase=Math.max(yA,yB)+18;
         cx.beginPath();cx.moveTo(xA,yA+4);cx.lineTo(xA,yBase+4);cx.moveTo(xB,yB+4);cx.lineTo(xB,yBase+4);cx.stroke();
         cx.beginPath();cx.moveTo(xA,yBase);cx.lineTo(xB,yBase);cx.stroke();arrow(xA,yBase,-1,0);arrow(xB,yBase,1,0);}
@@ -1353,8 +1353,8 @@ VIEWS_after.messhelix=()=>{
     cx.strokeStyle=css("--line")||"#999";cx.strokeRect(bx+.5,by+.5,bw-1,bh-1);
     lines.forEach((t,i)=>{cx.fillStyle=i?fg:css("--bad")||fg;cx.fillText(t,bx+8,by+19+i*17);});
     cx.strokeStyle=fg;cx.fillStyle=fg;
-    if(idx>=PTS){
-      const xR=x0+W*sc+22,xk=xOfK(idx),yk=yOfK(idx),yp=yOfK(idx-PTS);
+    if(idx>=2*PTS){
+      const xR=x0+W*sc+22,xk=xOfK(idx),yk=yOfK(idx),yp=yOfK(idx-2*PTS);
       cx.beginPath();cx.moveTo(xk,yk);cx.lineTo(xR+6,yk);cx.moveTo(xk,yp);cx.lineTo(xR+6,yp);cx.stroke();
       cx.beginPath();cx.moveTo(xR,yp);cx.lineTo(xR,yk);cx.stroke();arrow(xR,yp,0,1);arrow(xR,yk,0,-1);
       cx.fillText("P (360°) = "+fmt(MH.P,2)+" mm",xR+6,(yp+yk)/2+4);
