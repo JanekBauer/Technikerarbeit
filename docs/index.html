@@ -230,6 +230,7 @@ svg text{font-family:var(--f-body)}
 .bcard.drag{opacity:.4}
 h3 a.small{color:var(--accent);font-weight:400;margin-left:8px;font-size:13px;text-decoration:none}
 h3 a.small:hover{text-decoration:underline}
+.tsec a[data-lk]{color:var(--accent);text-decoration:none}.tsec a[data-lk]:hover{text-decoration:underline}
 </style>
 </head><body>
 
@@ -441,10 +442,10 @@ const WHO = ["Janek","Baidinger","Graudejus","FSL"];
 const WHO0 = ["",...WHO];
 const CHATS = ["","00 Cockpit","01 AS/Klärung","02 Pflichtenheft","03 Projektplan","04 Meilensteine","05 Messtechnik","06 Spann/Handhabung","07 Bewertung","08 CAD","09 Messprozess/Unterlagen","10 Doku","11 Präsentation"];
 
-const taskFields=st=>[["title","Titel","text"],["note","Inhalt (Frage bzw. Entscheidung)","area"],["topic","Bezug (z. B. Anf. 2.1)","text"],["who","Wer führt durch","select",WHO0,"r1"],["ask","Wen fragen","multi",WHO0,"r1"],["due","Fällig bis","date",null,"r2"],["prio","Priorität","select",["1","2","3"],"r2"],["status","Status","select",st,"r2"],["by","Entschieden von","select",WHO0,"r3"],["date","Datum","date",null,"r3"],["reason","Begründung (warum)","area"],["source","Quelle / Vorschlag von","text"]];
+const taskFields=(st,why)=>[["title","Titel","text"],["note","Inhalt (Frage bzw. Entscheidung)","area"],["bezug","Bezug (IDs mit Komma getrennt, z. B. r06, E-007, q3)","refs"],["topic","Bezug (alter Freitext)","text"],["who","Wer führt durch","select",WHO0,"r1"],["ask","Wen fragen","multi",WHO0,"r1"],["due","Fällig bis","date",null,"r2"],["prio","Priorität","select",["1","2","3"],"r2"],["status","Status","select",st,"r2"],["by","Entschieden von","select",WHO0,"r3"],["date","Datum","date",null,"r3"],["reason",why,"area"],["source","Quelle / Vorschlag von","text"]];
 const LISTS = {
   tasks:{coll:"tasks",title:"Aufgabe",
-    fields:[...taskFields(["offen","in Arbeit","erledigt","entfallen"]),["nr","Nummer","text"],["entscheidung","Gehört zu Entscheidung","dec"],["antwort","Antwort (Ergebnis der Frage)","area"]],
+    fields:[...taskFields(["offen","in Arbeit","erledigt","entfallen"],"Ergebnis"),["nr","Nummer","text"],["entscheidung","Gehört zu Entscheidung","dec"],["antwort","Antwort (Ergebnis der Frage)","area"]],
     def:{status:"offen",prio:"2",who:"Janek"}},
   deadlines:{coll:"deadlines",title:"Termine",
     fields:[["title","Termin","text"],["date","Datum","date"],["approx","Datum ungefähr (ca.)","bool"],["kind","Art","select",["schule","betrieb"]],["status","Status","select",["geplant","erledigt"]],["note","Notiz","area"]],
@@ -456,7 +457,7 @@ const LISTS = {
     fields:[["nr","Nr.","text"],["group","Hauptmerkmal","text"],["art","Art","select",["F","M","W","–"]],["text","Anforderung","area"],["sym","Symbol","text"],["min","min.","text"],["exact","exakt","text"],["max","max.","text"],["unit","Einheit","text"],["status","Status","select",["offen","bestätigt"]],["source","Quelle","text"],["date","Datum","date"],["note","Bemerkung","area"]],
     def:{art:"F",status:"offen"}},
   decisions:{coll:"tasks",title:"Entscheidung",
-    fields:[["nr","Nummer","text"],...taskFields(["offen","entschieden","entfallen"]),["antwort","Antwort (Ergebnis der Frage)","area"],["optionen","Betrachtete Optionen","area"],["konsequenzen","Konsequenzen","area"],["ersetzt","Ersetzt (ID der aufgehobenen Entscheidung)","text"],["ersetzt_durch","Ersetzt durch (ID der neuen Entscheidung)","text"],["grund_entfallen","Grund, wenn ohne Nachfolger entfallen","area"]],def:{typ:"entscheidung",status:"offen",prio:"2"}},
+    fields:[["nr","Nummer","text"],...taskFields(["offen","entschieden","entfallen"],"Begründung (warum)"),["antwort","Antwort (Ergebnis der Frage)","area"],["optionen","Betrachtete Optionen","area"],["konsequenzen","Konsequenzen","area"],["ersetzt","Ersetzt (ID der aufgehobenen Entscheidung)","text"],["ersetzt_durch","Ersetzt durch (ID der neuen Entscheidung)","text"],["grund_entfallen","Grund, wenn ohne Nachfolger entfallen","area"]],def:{typ:"entscheidung",status:"offen",prio:"2"}},
   changes:{coll:"changes",title:"Änderungsdoku Pflichtenheft (Kap. 6)",
     fields:[["ver","Version","text"],["date","Datum","date"],["chap","Kapitel","text"],["change","Änderung","area"],["reason","Grund","area"],["by","Entschieden von","text"]],def:{}},
   postfach:{coll:"postfach",title:"Postfach-Eintrag",
@@ -669,12 +670,13 @@ function openEditor(key,id,preset){
     if(type==="dec"){const ds=(S.data.tasks||[]).filter(t=>t.typ==="entscheidung").sort((a,b)=>String(a.title).localeCompare(String(b.title),"de"));return `<label for="${fid}">${lab}<select id="${fid}" data-k="${k}"><option value="">– keine –</option>${ds.map(d=>`<option value="${esc(d.id)}" ${String(v)===d.id?"selected":""}>${esc(shortT(d.title||"(ohne Titel)"))}</option>`).join("")}</select></label>`;}
     if(type==="select")return `<label for="${fid}">${lab}<select id="${fid}" data-k="${k}">${optsFor(grp,opts).map(o=>`<option ${String(v)===o?"selected":""} value="${esc(o)}">${esc(OPT_LAB[o]||CAP(o)||"–")}</option>`).join("")}</select></label>`+
         (addBtn?`<button type="button" class="btn sm" data-addopt="${fid}" data-group="${grp}" style="margin:4px 0 8px">+ neue Option</button>`:"");
+    if(type==="refs")return `<label for="${fid}">${lab}<input id="${fid}" data-k="${k}" data-refs="1" type="text" value="${esc([].concat(v||[]).join(", "))}"></label>`;
     if(type==="bool")return `<label class="chk" for="${fid}"><input type="checkbox" id="${fid}" data-k="${k}" data-bool="1" ${v?"checked":""}>${lab}</label>`;
     return `<label for="${fid}">${lab}<input id="${fid}" data-k="${k}" type="${type==="date"?"date":type==="num"?"number":"text"}" ${type==="num"?'step="any"':""} value="${esc(v)}"></label>`;
   };
   let f="";let buf="";let rowKey=null;
   const flush=()=>{if(buf){f+=`<div class="frow">${buf}</div>`;buf="";}};
-  const FL=key==="postfach"?L.fields.filter(([k])=>(PF_SHOW[rec.kind||"aufgabe"]||PF_SHOW.aufgabe).includes(k)):L.fields;
+  const FL=(key==="postfach"?L.fields.filter(([k])=>(PF_SHOW[rec.kind||"aufgabe"]||PF_SHOW.aufgabe).includes(k)):L.fields).filter(([k])=>k!=="topic"||rec.topic);
   FL.forEach(([k,lab,type,opts,row])=>{
     const h=fieldHtml(k,lab,type,opts);
     if(row){if(rowKey!==row){flush();rowKey=row;}buf+=`<div>${h}</div>`;}
@@ -698,11 +700,12 @@ function openEditor(key,id,preset){
     else{const sel=document.getElementById(b.dataset.addopt);if(!sel)return;if(![...sel.options].some(o=>o.value===v)){const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o);}sel.value=v;}
     await save("optionen",nidFor("optionen"),{feld:b.dataset.group,wert:v});});
   if(key==="postfach"){const ks=$("#f_postfach_kind");if(ks)ks.onchange=()=>{S.pfDraft=collectEdForm();openEditor(key,id,preset);};}
-  if(key==="decisions"&&id){const lk=(S.data.tasks||[]).filter(t=>isAufg(t)&&t.entscheidung===id);const box=document.createElement("div");box.className="tsec";box.innerHTML=`<h3>Verknüpfte Aufgaben (${lk.length})</h3>`+(lk.length?lk.map(t=>`<div class="small" style="padding:3px 0">${stPill(t.status)} ${esc(t.title||"")}${t.antwort?`<div class="muted">Antwort: ${esc(t.antwort)}</div>`:""}</div>`).join(""):`<p class="small muted">Noch keine Aufgabe verknüpft. Die Aufgabe trägst du unter „Gehört zu Entscheidung“ ein.</p>`);const fe=$("#edform");if(fe)fe.appendChild(box);}
+  if(id){const fe=$("#edform");if(fe)fe.insertAdjacentHTML("beforeend",linksHtml(L.coll,rec));}
   const sb=$("#savebtn");if(sb)sb.onclick=async()=>{
     const obj=Object.assign({},rec);
     document.querySelectorAll("#edform [data-k]").forEach(el=>{const k=el.dataset.k;obj[k]=el.dataset.bool?el.checked:el.value;
-      const fd_=L.fields.find(x=>x[0]===k);if(fd_&&fd_[2]==="num")obj[k]=el.value===""?"":Number(el.value);});
+      const fd_=L.fields.find(x=>x[0]===k);if(fd_&&fd_[2]==="num")obj[k]=el.value===""?"":Number(el.value);
+      if(el.dataset.refs)obj[k]=el.value.split(/[,;]+/).map(x=>x.trim()).filter(Boolean);});
     if(key==="postfach"&&obj.status==="übernommen"&&rec.status!=="übernommen"){sb.disabled=true;await pfAccept(id,obj);closeModal();return;}
     if(key==="decisions"&&obj.status==="entschieden"&&(!obj.by||!obj.reason)){alert2("Für „entschieden“ bitte „Entschieden von“ und „Begründung“ eintragen.");return;}
     sb.disabled=true;const ok=await save(L.coll,id,obj);if(ok&&key==="deadlines"&&!id)await save("checks",nidFor("checks"),{title:obj.title||"",hint:obj.date?fd(obj.date):"",items:[]});if(ok)closeModal();else sb.disabled=false;};
@@ -826,7 +829,7 @@ VIEWS.start=()=>{
   const doku=S.data.deadlines.find(d=>/Abgabe Dokumentation/i.test(d.title||""));
   const nxt=dl.find(d=>days(d.date)>=0)||dl[0];
   const fri=(()=>{const d=new Date();d.setDate(d.getDate()+(5-d.getDay()+7)%7);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
-  const nt=(!nxt||!nxt.date||nxt.date>fri)?{id:null,title:"Freitag (Platzhalter)",date:fri,fri:true}:nxt;
+  const nt=(!nxt||!nxt.date||nxt.date>fri)?{id:null,title:"Nächster Freitag",date:fri,fri:true}:nxt;
   const open=S.data.tasks.filter(t=>isAufg(t)&&colOf(t)!=="erledigt");
   const over=open.filter(t=>t.due&&days(t.due)<0);
   const dk=S.data.doku.slice();const pPlan=dk.reduce((a,r)=>a+(num(r.pagesPlan)||0),0),pDone=dk.reduce((a,r)=>a+(num(r.pagesDone)||0),0);
@@ -1968,20 +1971,57 @@ function renderTermin(first){
 
 
 /* ---------- Offener Punkt: Was muss ich tun? ---------- */
+/* ---------- Verknüpfungen: eine Anzeige „Verknüpft mit“ für alle Formulare ---------- */
+/* Quellen: entscheidung, ersetzt/ersetzt_durch, due (Termin), bezug (IDs oder Nummern), ziel/docId im Postfach – jeweils in beide Richtungen */
+function findRef(tok){
+  const t=String(tok).trim().replace(/^Anf\.\s*/i,"");if(!t)return null;
+  for(const c of COLLS){if(c==="postfach")continue;const r=(S.data[c]||[]).find(x=>x.id===t||(x.nr!=null&&String(x.nr)===t));if(r)return [c,r];}
+  return null;
+}
+function recLabel(c,r){return String(r.title||r.text||r.name||r.purpose||[r.maker,r.model].filter(Boolean).join(" ")||r.id).split("\n")[0].slice(0,110);}
+const LK_KIND={tasks:"Aufgabe",deadlines:"Termin",reqs:"Anforderung",sources:"Quelle",files:"Datei",doku:"Kapitel",sensors:"Sensor",packages:"Paket",kilog:"KI-Logbuch",changes:"Änderung",postfach:"Postfach"};
+function linksOf(coll,r){
+  const out=[],seen=new Set(),T=S.data.tasks||[];
+  const add=(why,c,x)=>{if(!x)return;const k=c+"|"+x.id;if(seen.has(k)||(c===coll&&x.id===r.id))return;seen.add(k);out.push({why,c,x});};
+  const kind=(c,x)=>c==="tasks"&&x.typ==="entscheidung"?"Entscheidung":LK_KIND[c]||c;
+  if(coll==="tasks"){
+    if(r.entscheidung){const d=T.find(x=>x.id===r.entscheidung);if(d)add("gehört zu",coll,d);}
+    if(r.typ==="entscheidung")T.filter(x=>isAufg(x)&&x.entscheidung===r.id).forEach(x=>add("löst aus","tasks",x));
+    [["ersetzt","ersetzt"],["ersetzt_durch","ersetzt durch"]].forEach(([f,w])=>{const x=r[f]&&findRef(r[f]);if(x)add(w,x[0],x[1]);});
+    const dl=r.due?terminFor(r.due):null;if(dl)add("vor Termin","deadlines",dl);
+  }
+  if(coll==="deadlines")T.filter(x=>x.due&&colOf(x)!=="erledigt"&&(terminFor(x.due)||{}).id===r.id).forEach(x=>add("vorzubereiten","tasks",x));
+  [].concat(r.bezug||[]).forEach(b=>{const x=findRef(b);if(x)add("Bezug",x[0],x[1]);});
+  const keys=[r.id,r.nr].filter(v=>v!=null&&v!=="").map(String);
+  T.forEach(x=>{if([].concat(x.bezug||[]).some(b=>keys.includes(String(b).replace(/^Anf\.\s*/i,""))))add("genannt in","tasks",x);});
+  const pf=(S.data.postfach||[]).filter(p=>p.ziel===coll+"/"+r.id||(p.docId===r.id&&(!p.coll||p.coll===coll))).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+  pf.slice(0,3).forEach(p=>add(p.status,"postfach",p));
+  return {list:out.map(o=>Object.assign(o,{kind:kind(o.c,o.x)})),more:Math.max(0,pf.length-3)};
+}
+function linksHtml(coll,r){
+  const {list,more}=linksOf(coll,r);
+  return `<div class="tsec"><h3>Verknüpft mit (${list.length+more})</h3>${list.length?`<ul class="clean">${list.map(o=>`<li class="small" style="padding:3px 0"><span class="muted">${esc(o.why)} · ${esc(o.kind)}</span> <a href="#" data-lk="${esc(o.c)}|${esc(o.x.id)}"><span class="num">${esc(o.x.nr!=null&&o.x.nr!==""?o.x.nr:o.c==="postfach"?o.x.id:"")}</span> ${esc(recLabel(o.c,o.x))}</a>${o.c==="tasks"?" "+stPill(o.x.status):""}</li>`).join("")}</ul>`:'<p class="small muted">Keine Verknüpfung. Aufgaben verknüpfst du über „Gehört zu Entscheidung“ oder „Bezug“.</p>'}${more?`<p class="small muted">und ${more} ältere Postfach-Einträge</p>`:""}</div>`;
+}
+function openLink(c,id){
+  S.taskId=null;S.terminId=null;
+  const r=(S.data[c]||[]).find(x=>x.id===id);if(!r)return;
+  if(c==="tasks"){if(r.typ==="entscheidung")openEditor("decisions",id);else openTask(id);return;}
+  if(c==="deadlines"){openTermin(id);return;}
+  if(LISTS[c])openEditor(c,id);
+}
 function openTask(id){S.taskId=id;S.modalOpen=true;renderTask(true);}
 function renderTask(first){
   const t=S.data.tasks.find(x=>x.id===S.taskId);if(!t){closeModal();return;}
   const ro=!S.canWrite||S.offline;
-  const dl=t.due?terminFor(t.due):null;
   $("#modal").innerHTML=`<div class="modal-bg" data-close="1"><div class="modal wide" role="dialog" aria-modal="true" aria-label="${esc(t.title)}">
    <div class="toolbar" style="justify-content:space-between;align-items:flex-start"><div><span class="tag">${t.nr?esc(t.nr)+" · ":""}Offener Punkt${t.prio?" · Prio "+esc(t.prio):""}</span><h2>${esc(t.title)}</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap">${ro?"":`<button class="btn sm" id="kedit">Bearbeiten</button>`}<button class="btn" data-close="1">Schließen</button></div></div>
-   <p class="small muted" style="margin:4px 0">${esc(t.who||"")}${t.chat?" · Chat "+esc(t.chat):""} · ${dueCell(t.due,false)} · ${stPill(t.status)}${dl?` · vor Termin „<a href="#" id="dllink">${esc(dl.title)}</a>“`:""}</p>
+   <p class="small muted" style="margin:4px 0">${esc(t.who||"")}${t.chat?" · Chat "+esc(t.chat):""} · ${dueCell(t.due,false)} · ${stPill(t.status)}</p>
    ${t.note?`<p>${nl(t.note)}</p>`:""}
+   ${linksHtml("tasks",t)}
    ${ro?"":`<div class="tsec"><h3>Status</h3><div class="toolbar" style="margin:0">${["offen","in Arbeit","erledigt"].filter(s=>s!==t.status).map(s=>`<button class="btn sm" data-kstat="${s}">auf „${s}“</button>`).join("")}</div></div>`}
   </div></div>`;
   if(first){const c=$("#modal [data-close]:not(.modal-bg)");if(c)c.focus();}
   const ke=$("#kedit");if(ke)ke.onclick=()=>{S.taskId=null;openEditor("tasks",t.id);};
-  const dll=$("#dllink");if(dll)dll.onclick=ev=>{ev.preventDefault();S.taskId=null;openTermin(dl.id);};
 
   document.querySelectorAll("[data-kstat]").forEach(b=>b.onclick=async()=>{const cur=S.data.tasks.find(x=>x.id===t.id)||t;await save("tasks",t.id,Object.assign({},cur,{status:b.dataset.kstat}));if(b.dataset.kstat==="erledigt")closeModal();});
 }
@@ -1989,6 +2029,7 @@ function renderTask(first){
 /* ---------- Events ---------- */
 document.addEventListener("click",ev=>{
   if(ev.target.closest("#srchbtn")){palOpenUi();return;}
+  const lk=ev.target.closest("[data-lk]");if(lk){ev.preventDefault();const [c,id]=lk.dataset.lk.split("|");openLink(c,id);return;}
   const wi=ev.target.closest("[data-wpitem]");if(wi){ev.preventDefault();const [c,id,view]=wi.dataset.wpitem.split("|");closeModal();palOpen(c,view,id);return;}
   const dl=ev.target.closest("[data-dl]");if(dl){ev.preventDefault();ev.stopPropagation();const f=S.data.files.find(x=>x.id===dl.dataset.dl);if(f)dlFile(f,dl);return;}
   if(ev.target.closest("[data-noedit],.fchip a"))return;
