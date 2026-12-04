@@ -420,7 +420,7 @@ const NAV = [
   ["Steuerung",[["start","Übersicht"],["zeitleiste","Terminleiste","deadlines"],["postfach","Postfach","postfach"],["offen","Aufgaben","tasks"],["entscheidungen","Entscheidungen","decisions"]]],
   ["Ablage",[["dateien","Archiv","files"]]],
   ["Pflichtenheft",[["anforderungen","Anforderungen","reqs"],["aenderungsdoku","Änderungsdoku","changes"]]],
-  ["Lösungsphase",[["sensoren","Sensorvergleich","sensors"],["morpho","Morph. Kasten"],["variantenauswahl","Variantenauswahl"],["bewertung","Bewertung"],["rechner","Rechner"]]],
+  ["Lösungsphase",[["sensoren","Sensorvergleich","sensors"],["morpho","Morph. Kasten"],["variantenauswahl","Variantenauswahl"],["bewertung","Bewertung"],["rechner","Rechner"],["messhelix","Messhelix 3D"]]],
   ["Schule",[["meilensteine","Checklisten"],["doku","Doku-Speicher","doku"],["quellen","Quellen","sources"],["ki-logbuch","KI-Logbuch","kilog"]]],
   ["Einstellungen",[["einstellungen","Optionen"]]]
 ];
@@ -1160,6 +1160,178 @@ VIEWS_after.rechner=()=>{
       return `<tr><td>${esc(x.maker)} ${esc(x.model)}</td><td class="num">${x.rmin!==""&&x.rmin!=null?f2(x.rmin)+"–"+f2(x.rmax)+" mm":"–"}</td><td>${rok}</td><td>${aok}</td></tr>`;}).join("")}</tbody></table></div>`:`<div class="empty">Noch keine Sensoren angelegt.</div>`;
   };
   ids.forEach(k=>{const el=$("#c_"+k);if(el){el.oninput=run;el.onchange=run;}});run();
+};
+
+/* ---------- Messhelix 3D (übernommen aus dem Artefakt „Messhelix 3D: Steigung, Drehzahl und Abstände“) ---------- */
+const MH={P:2,Lmm:3000,Dmm:6.5,V:50,idx:0,mode:"all",showM:false,playing:false,zoom:1,raf:0};
+VIEWS.messhelix=()=>{
+  const num=(id,lab,min,max,step,val)=>`<label for="mh_${id}">${lab}<input id="mh_${id}" type="number" min="${min}" max="${max}" step="${step}" value="${val}" inputmode="decimal"></label>`;
+  return `<div class="head"><div><h1>Messhelix 3D</h1><p>Steigung, Drehzahl und Abstände der Messpunkte auf einer Helix. Vorschub 3 m/min (50 mm/s), Steigung P ≤ 2 mm. Je Steigung gibt es P ÷ 0,003125 mm Messpunkte (50 mm/s ÷ 16 kHz), jeweils um 360° ÷ Anzahl weitergedreht und um P ÷ Anzahl axial verfahren. Punkt A (0001/01) liegt am linken Rohrende.</p></div></div>
+  <div class="panel calc">
+   <div class="in">
+    ${num("len","Länge L (m)",1,3,0.1,MH.Lmm/1000)}
+    ${num("dia","Durchmesser Ø (mm)",1,6.5,0.1,MH.Dmm)}
+    ${num("pin","Steigung P (mm), max. 2",0.1,2,0.1,MH.P)}
+    ${num("vor","Vorschub v (m/min)",0.1,30,0.1,+(MH.V*60/1000).toFixed(2))}
+   </div>
+   <div class="toolbar">
+    <span class="tag">Ansicht</span>
+    <button class="btn" id="mh_vAll">Gesamtes Rohr</button>
+    <button class="btn" id="mh_vFollow">Folgt dem Punkt</button>
+    <button class="btn" id="mh_vUnroll">Mantel aufgeklappt</button>
+    <button class="btn" id="mh_meas">Maße anzeigen</button>
+   </div>
+   <div class="toolbar">
+    <button class="btn pri" id="mh_play">Start</button>
+    <button class="btn" id="mh_back">Vorheriger Punkt</button>
+    <button class="btn" id="mh_step">Nächster Punkt</button>
+    <button class="btn" id="mh_reset">Messpunkte zurücksetzen</button>
+    <button class="btn" id="mh_rt">Vorschub 3 m/min (Echtzeit)</button>
+    <span class="small muted mono" id="mh_pps"></span>
+   </div>
+   <canvas id="mh_c" style="display:block;width:100%;height:min(62vh,520px);min-height:340px;touch-action:none;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)"></canvas>
+   <div style="height:6px;background:var(--line);border-radius:var(--r);overflow:hidden"><div id="mh_bar" style="height:6px;width:0;background:var(--accent)"></div></div>
+   <div class="small muted" id="mh_status"></div>
+   <div class="grid g3" id="mh_cards"></div>
+   <p class="note small muted">Benennung: Steigung/Messpunkt, z. B. 0001/20 ist der 20. Messpunkt der ersten Steigung. Die Steigungsnummer hat so viele Stellen, wie das Rohr Steigungen hat. Dreieck: X = πD/Anzahl (Umfangsweg), Y = P/Anzahl (axialer Abstand), ΔL = √(X² + Y²) (Helixlänge zwischen zwei Messpunkten). Der Durchmesser ist schematisch. Isometrische Ansicht, X : Y : Z = 1 : 1 : 1. Zoomen mit Mausrad oder zwei Fingern.</p>
+  </div>`;
+};
+VIEWS_after.messhelix=()=>{
+  if(MH.raf)cancelAnimationFrame(MH.raf);
+  const LD=10,DY=0.8,C30=Math.cos(Math.PI/6),FHZ=16000;
+  const cv=$("#mh_c");if(!cv)return;const cx=cv.getContext("2d");
+  const g$=id=>document.getElementById("mh_"+id);
+  const fmt=(x,d)=>Number(x).toLocaleString("de-DE",{maximumFractionDigits:d});
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+  const FONT=(px)=>px+'px "IBM Plex Sans","Segoe UI",Arial,sans-serif';
+  const ptsFor=()=>Math.max(2,Math.round(MH.P/(MH.V/FHZ)));
+  let PTS=ptsFor(),acc=0,last=performance.now(),zcView=0,lastIdx=-1;
+  const ptrs=new Map();let pinch0=null;
+  const N=()=>Math.floor(MH.Lmm*PTS/MH.P)+1;
+  const secs=()=>Math.ceil(N()/PTS);
+  const dig=()=>Math.max(3,String(secs()).length);
+  const lab=k=>String(Math.floor(k/PTS)+1).padStart(dig(),"0")+"/"+String(k%PTS+1).padStart(2,"0");
+  const zOf=k=>k*MH.P/PTS, thOf=k=>2*Math.PI*k/PTS, pps=()=>MH.V*PTS/MH.P;
+  const geom=()=>{const X=Math.PI*MH.Dmm/PTS,Y=MH.P/PTS;return {X,Y,dL:Math.hypot(X,Y),rpm:60*MH.V/MH.P};};
+  const Rd=()=>0.5+0.5*(MH.Dmm-1)/5.5;
+  const yOf=z=>MH.mode==="all"?-LD/2+z/MH.Lmm*LD:(z-zcView)/MH.P*DY;
+  function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}up.pop();lo.pop();return lo.concat(up);}
+  function setMode(m){MH.mode=m;[["vAll","all"],["vFollow","follow"],["vUnroll","unroll"]].forEach(([id,k])=>g$(id).classList.toggle("pri",k===m));draw();}
+  function cards(){
+    const g=geom(),n=N(),S2=secs(),k=MH.idx,sec=Math.floor(k/PTS)+1,d=dig(),dist=k*g.dL;
+    const rows=[["Aktueller Messpunkt",lab(k)],["Steigung Nr.",String(sec).padStart(d,"0")+" von "+String(S2).padStart(d,"0")],["Punkt in dieser Steigung",(k%PTS+1)+" von "+PTS],["Drehwinkel",fmt((k%PTS)*360/PTS,3)+"°"],["Axialweg z",fmt(zOf(k),3)+" mm"],["Drehzahl U = 60·V/P",fmt(g.rpm,1)+" U/min"],["Steigung P",fmt(MH.P,2)+" mm"],["Helix bisher",dist>=1000?fmt(dist/1000,3)+" m":fmt(dist,1)+" mm"]];
+    if(MH.showM)rows.push(["Umfangsweg X",fmt(g.X,3)+" mm"],["Axialabstand Y",fmt(g.Y,3)+" mm"],["Helixlänge ΔL",fmt(g.dL,3)+" mm"]);
+    g$("cards").innerHTML=rows.map(([l,v])=>`<div class="res"><div class="small muted">${l}</div><div class="v">${v}</div></div>`).join("");
+    g$("status").textContent=k>=n-1?"Rohr vollständig gemessen: "+fmt(n,0)+" Messpunkte.":"";
+    g$("bar").style.width=(100*k/Math.max(1,n-1))+"%";
+    lastIdx=MH.idx;
+  }
+  function drawInset(CW,CH,fg,mute){
+    const g=geom(),bw=Math.min(160,CW*0.35),bh=Math.max(8,bw*g.Y/g.X),ox=12,oy=CH-bh-44;
+    cx.strokeStyle=fg;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(ox,oy+bh);cx.lineTo(ox+bw,oy+bh);cx.lineTo(ox+bw,oy);cx.closePath();cx.stroke();
+    cx.font=FONT(12);cx.fillStyle=mute;cx.fillText("X Umfang "+fmt(g.X,3)+" mm",ox,oy+bh+16);
+    cx.fillText("Y axial "+fmt(g.Y,3)+" mm",ox+bw+6,oy+bh/2+4);
+    cx.fillStyle=fg;cx.fillText("ΔL "+fmt(g.dL,3)+" mm",ox+bw*0.3,oy+bh*0.5-6);
+  }
+  function draw(){
+    const dpr=window.devicePixelRatio||1,CW=cv.clientWidth,CH=cv.clientHeight;
+    if(!CW||!CH)return;
+    if(cv.width!==Math.round(CW*dpr)||cv.height!==Math.round(CH*dpr)){cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr);}
+    cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,CW,CH);
+    const fg=css("--ink")||"#222",mute=css("--muted")||"#666",tube=css("--line")||"#999",blue=css("--accent")||"#1f4e79",coral=css("--bad")||"#b33a2e";
+    if(MH.mode==="unroll"){drawUnroll(CW,CH,fg,mute,blue,coral);return;}
+    const n=N();let kA=0,kB=n-1;const idx=MH.idx;
+    if(MH.mode==="follow"){zcView=zOf(idx);kA=Math.max(0,idx-2*PTS);kB=Math.min(n-1,idx+2*PTS);}else zcView=0;
+    const ext=MH.mode==="all"?LD:4.4,ylo=MH.mode==="all"?-LD/2:-2.2,yhi=MH.mode==="all"?LD/2:2.2,r=Rd();
+    const sc=Math.min(CW*0.84/(ext*C30+2*r*C30+0.3),CH*0.8/(ext*0.5+2*r+0.3))*MH.zoom;
+    const Pj=(a,y,z)=>[CW/2+(a-y)*C30*sc,CH/2-((a+y)*0.5+z)*sc];
+    const P3=k=>{const t=thOf(k);return Pj(yOf(zOf(k)),r*Math.cos(t),r*Math.sin(t));};
+    const ring=aa=>{const out=[];for(let i=0;i<72;i++){const t=i/72*2*Math.PI;out.push(Pj(aa,r*Math.cos(t),r*Math.sin(t)));}return out;};
+    const endA=ring(yhi),endB=ring(ylo),H=hull(endA.concat(endB));
+    cx.beginPath();H.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();
+    cx.fillStyle=css("--panel2")||"#eee";cx.fill();cx.strokeStyle=tube;cx.lineWidth=1.2;cx.stroke();
+    [endA,endB].forEach(E=>{cx.beginPath();E.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.stroke();});
+    const path=(a,b,col,al,lw)=>{if(b<=a)return;const st=Math.max(1,Math.ceil((b-a)/2000));cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=lw;cx.beginPath();let p=P3(a);cx.moveTo(p[0],p[1]);for(let k=a+st;k<b;k+=st){p=P3(k);cx.lineTo(p[0],p[1]);}p=P3(b);cx.lineTo(p[0],p[1]);cx.stroke();cx.globalAlpha=1;};
+    if(idx>=kA)path(Math.max(kA,idx-16*PTS),Math.min(idx,kB),blue,0.95,1.8);
+    const dA=Math.max(kA,idx-PTS+1),dB=Math.min(idx,kB);
+    for(let k=dA;k<=dB;k++){const p=P3(k);cx.fillStyle=blue;cx.fillRect(p[0]-2,p[1]-2,4,4);}
+    if(idx>=kA&&idx<=kB){const p=P3(idx);cx.fillStyle=coral;cx.beginPath();cx.arc(p[0],p[1],5.5,0,2*Math.PI);cx.fill();cx.font=FONT(12);cx.fillStyle=fg;cx.fillText(lab(idx),p[0]+8,p[1]-6);}
+    cx.font=FONT(13);cx.fillStyle=mute;cx.fillText((MH.mode==="follow"?"Folgt dem Punkt":"Gesamtes Rohr")+" · isometrisch",10,20);
+    cx.fillStyle=fg;cx.font=FONT(15);cx.fillText("Aktuell: "+lab(idx),10,40);
+    if(MH.showM&&idx>0)drawInset(CW,CH,fg,mute);
+  }
+  function drawUnroll(CW,CH,fg,mute,blue,coral){
+    const n=N(),W=Math.PI*MH.Dmm,span=4*MH.P,idx=MH.idx,zc=zOf(idx);
+    const sc=Math.min(CW*0.55/W,CH*0.8/span)*MH.zoom,x0=CW/2-W*sc/2;
+    const yOfK=k=>CH/2-(zOf(k)-zc)*sc,xOfK=k=>x0+((k%PTS)/PTS)*W*sc,segW=W/PTS*sc;
+    const kA=Math.max(0,idx-2*PTS),kB=Math.min(n-1,idx+PTS);
+    cx.save();cx.beginPath();cx.rect(x0,0,W*sc,CH);cx.clip();
+    for(let k=kA;k<kB;k++){const done=k+1<=idx;cx.strokeStyle=done?blue:mute;cx.globalAlpha=done?0.95:0.35;cx.lineWidth=done?2:1;
+      for(const m of [-1,0,1]){cx.beginPath();cx.moveTo(xOfK(k)+m*W*sc,yOfK(k));cx.lineTo(xOfK(k)+segW+m*W*sc,yOfK(k+1));cx.stroke();}}
+    cx.globalAlpha=1;
+    for(let k=kA;k<=Math.min(idx,kB);k++){cx.fillStyle=blue;cx.fillRect(xOfK(k)-2,yOfK(k)-2,4,4);}
+    cx.restore();
+    cx.strokeStyle=mute;cx.lineWidth=1;cx.strokeRect(x0,CH/2-span/2*sc,W*sc,span*sc);
+    cx.fillStyle=coral;cx.beginPath();cx.arc(xOfK(idx),yOfK(idx),5.5,0,2*Math.PI);cx.fill();
+    cx.font=FONT(12);cx.fillStyle=fg;cx.fillText(lab(idx),xOfK(idx)+7,yOfK(idx)-6);
+    cx.fillStyle=mute;cx.font=FONT(13);cx.fillText("Mantel aufgeklappt · Breite = Umfang πD = "+fmt(W,2)+" mm",10,20);
+    cx.fillStyle=fg;cx.font=FONT(15);cx.fillText("Aktuell: "+lab(idx)+" · z = "+fmt(zc,3)+" mm",10,40);
+    if(!MH.showM)return;
+    const g=geom();cx.strokeStyle=fg;cx.fillStyle=fg;cx.lineWidth=1;cx.font=FONT(12);
+    const arrow=(x,y,dx,dy)=>{const L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,bx=-ux,by=-uy;[0.45,-0.45].forEach(s=>{const c=Math.cos(s),sn=Math.sin(s);const rx=bx*c-by*sn,ry=bx*sn+by*c;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+7*rx,y+7*ry);cx.stroke();});};
+    const top=CH/2-span/2*sc,yUb=top-22;
+    cx.beginPath();cx.moveTo(x0,top);cx.lineTo(x0,yUb-6);cx.moveTo(x0+W*sc,top);cx.lineTo(x0+W*sc,yUb-6);cx.stroke();
+    cx.beginPath();cx.moveTo(x0,yUb);cx.lineTo(x0+W*sc,yUb);cx.stroke();arrow(x0,yUb,-1,0);arrow(x0+W*sc,yUb,1,0);
+    cx.textAlign="center";cx.fillText("Umfang πD = "+fmt(W,2)+" mm",x0+W*sc/2,yUb-6);cx.textAlign="left";
+    if(idx>0){
+      const kp=idx-1,xA=xOfK(kp),xB=xA+segW,yA=yOfK(kp),yB=yOfK(idx),yBase=Math.max(yA,yB)+26,xLeft=Math.min(xA,xB)-30;
+      cx.beginPath();cx.moveTo(xA,yA+6);cx.lineTo(xA,yBase+6);cx.moveTo(xB,yB+6);cx.lineTo(xB,yBase+6);cx.stroke();
+      cx.beginPath();cx.moveTo(xA,yBase);cx.lineTo(xB,yBase);cx.stroke();arrow(xA,yBase,-1,0);arrow(xB,yBase,1,0);
+      cx.textAlign="center";cx.fillText("X "+fmt(g.X,3)+" mm",(xA+xB)/2,yBase+16);cx.textAlign="left";
+      cx.beginPath();cx.moveTo(xA,yA);cx.lineTo(xLeft-6,yA);cx.moveTo(xB,yB);cx.lineTo(xLeft-6,yB);cx.stroke();
+      cx.beginPath();cx.moveTo(xLeft,yA);cx.lineTo(xLeft,yB);cx.stroke();arrow(xLeft,yA,0,1);arrow(xLeft,yB,0,-1);
+      cx.textAlign="right";cx.fillText("Y "+fmt(g.Y,3)+" mm",xLeft-6,(yA+yB)/2+4);cx.textAlign="left";
+      cx.fillText("ΔL "+fmt(g.dL,3)+" mm",(xA+xB)/2+8,Math.min(yA,yB)-8);
+    }
+    if(idx>=PTS){
+      const xR=x0+W*sc+22,xk=xOfK(idx),yk=yOfK(idx),yp=yOfK(idx-PTS);
+      cx.beginPath();cx.moveTo(xk,yk);cx.lineTo(xR+6,yk);cx.moveTo(xk,yp);cx.lineTo(xR+6,yp);cx.stroke();
+      cx.beginPath();cx.moveTo(xR,yp);cx.lineTo(xR,yk);cx.stroke();arrow(xR,yp,0,1);arrow(xR,yk,0,-1);
+      cx.fillText("P (360°) = "+fmt(MH.P,2)+" mm",xR+6,(yp+yk)/2+4);
+    }
+  }
+  const stopPlay=()=>{MH.playing=false;g$("play").textContent="Start";};
+  const goto=k=>{MH.idx=clamp(k,0,N()-1);cards();draw();};
+  const fit=()=>{MH.idx=Math.min(MH.idx,N()-1);cards();draw();};
+  g$("len").oninput=function(){const v=parseFloat(this.value);if(v>=1&&v<=3){MH.Lmm=v*1000;fit();}};
+  g$("dia").oninput=function(){const v=parseFloat(this.value);if(v>=1&&v<=6.5){MH.Dmm=v;PTS=ptsFor();fit();}};
+  g$("pin").onchange=function(){const v=Math.min(2,Math.max(0.1,parseFloat(this.value)||2));MH.P=v;this.value=v;PTS=ptsFor();fit();};
+  g$("pin").oninput=function(){const v=parseFloat(this.value);if(v>=0.1&&v<=2){MH.P=v;PTS=ptsFor();fit();}};
+  g$("vor").oninput=function(){const v=parseFloat(this.value);if(v>=0.1&&v<=30)MH.V=v*1000/60;};
+  g$("vAll").onclick=()=>setMode("all");g$("vFollow").onclick=()=>setMode("follow");g$("vUnroll").onclick=()=>setMode("unroll");
+  g$("play").onclick=function(){if(MH.idx>=N()-1)MH.idx=0;MH.playing=!MH.playing;this.textContent=MH.playing?"Pause":"Start";cards();};
+  g$("step").onclick=()=>{stopPlay();goto(MH.idx+1);};
+  g$("back").onclick=()=>{stopPlay();goto(MH.idx-1);};
+  g$("reset").onclick=()=>{stopPlay();goto(0);};
+  g$("rt").onclick=()=>{MH.V=50;g$("vor").value=3;};
+  g$("meas").onclick=function(){MH.showM=!MH.showM;this.classList.toggle("pri",MH.showM);cards();draw();};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),z:MH.zoom};}};
+  cv.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);p.x=e.clientX;p.y=e.clientY;
+    if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()];MH.zoom=clamp(pinch0.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch0.d,0.3,400);draw();}};
+  cv.onpointerup=cv.onpointercancel=e=>{ptrs.delete(e.pointerId);pinch0=null;if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),z:MH.zoom};}};
+  cv.addEventListener("wheel",e=>{e.preventDefault();MH.zoom=clamp(MH.zoom*(e.deltaY<0?1.1:1/1.1),0.3,400);draw();},{passive:false});
+  function loop(t){
+    if(!cv.isConnected){MH.raf=0;return;}
+    const dt=Math.min(0.1,(t-last)/1000);last=t;
+    if(MH.playing){acc+=dt*pps();while(acc>=1&&MH.idx<N()-1){MH.idx++;acc-=1;}if(MH.idx>=N()-1)stopPlay();}
+    g$("pps").textContent="= "+fmt(pps(),0)+" Punkte/s";
+    if(MH.idx!==lastIdx)cards();
+    draw();
+    MH.raf=requestAnimationFrame(loop);
+  }
+  g$("play").textContent=MH.playing?"Pause":"Start";g$("meas").classList.toggle("pri",MH.showM);
+  setMode(MH.mode);cards();MH.raf=requestAnimationFrame(loop);
 };
 
 function xlsxCol(i){let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
