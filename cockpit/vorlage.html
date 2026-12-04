@@ -170,6 +170,10 @@ ul.clean{list-style:none;margin:0;padding:0}
 .mh-row b{font-family:var(--f-mono);font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink);text-align:right}
 .mh-head{justify-content:space-between;font-size:13px;color:var(--muted)}
 .mh-right #mh_mlist .tbl{margin-top:8px}
+.mh-row > span{display:flex;flex-direction:column;gap:2px}
+.mh-f{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.mh-formel{margin-top:10px;display:grid;gap:4px;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.mh-formel b{font-family:var(--f-body);font-weight:600;color:var(--ink)}
 .note{font-size:12.5px;color:var(--muted)}
 .mk td input,.mk th input,.mk td textarea{font:inherit;font-size:13.5px;line-height:1.35;width:100%;min-width:160px;border:1px solid transparent;background:transparent;color:var(--ink);padding:3px 4px;border-radius:4px}
 .mk td textarea{display:block;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;field-sizing:content;min-height:1.9em}
@@ -1290,18 +1294,30 @@ VIEWS_after.messhelix=()=>{
     if(!MH.meas.length){el.innerHTML="";return;}
     el.innerHTML=`<div class="mh-bar mh-head"><span>Messungen</span><button class="btn sm" id="mh_mclear">Alle löschen</button></div>
     <div class="tbl"><table><thead><tr><th>Nr.</th><th>Von</th><th>Bis</th><th>Direkt</th><th>Δz</th><th>Δφ</th><th>Mantel</th><th>Helix</th><th></th></tr></thead><tbody>${MH.meas.map((mm,i)=>{const r=metr(mm.a,mm.b);
-      return `<tr><td class="mono">M${i+1}</td><td class="mono">${lab(mm.a)}</td><td class="mono">${lab(mm.b)}</td><td class="num">${fmt(r.d3,3)} mm</td><td class="num">${fmt(r.dz,3)} mm</td><td class="num">${fmt(r.deg,2)}°</td><td class="num">${fmt(r.mantel,3)} mm</td><td class="num">${r.helix>=1000?fmt(r.helix/1000,3)+" m":fmt(r.helix,3)+" mm"}</td><td><button class="btn sm" data-mdel="${i}" aria-label="M${i+1} löschen">Löschen</button></td></tr>`;}).join("")}</tbody></table></div>`;
+      return `<tr><td class="mono">M${i+1}</td><td class="mono">${lab(mm.a)}</td><td class="mono">${lab(mm.b)}</td><td class="num">${fmt(r.d3,3)} mm</td><td class="num">${fmt(r.dz,3)} mm</td><td class="num">${fmt(r.deg,2)}°</td><td class="num">${fmt(r.mantel,3)} mm</td><td class="num">${r.helix>=1000?fmt(r.helix/1000,3)+" m":fmt(r.helix,3)+" mm"}</td><td><button class="btn sm" data-mdel="${i}" aria-label="M${i+1} löschen">Löschen</button></td></tr>`;}).join("")}</tbody></table></div><div class="mh-formel"><div><b>Direkt</b> d = √(Δz² + (D · sin(Δφ/2))²)</div><div><b>Mantel</b> = √(Δz² + (D/2 · Δφ)²)</div><div><b>Helix</b> = |Schritte₂ − Schritte₁| · ΔL</div><div><b>Δz</b> = |z₂ − z₁|, <b>Δφ</b> = kleinerer Winkel zwischen beiden Punkten</div></div>`;
     el.querySelectorAll("[data-mdel]").forEach(bt=>bt.onclick=()=>{MH.meas.splice(+bt.dataset.mdel,1);save();mlist();});
     g$("mclear").onclick=()=>{MH.meas=[];pendA=null;save();mlist();mstat();};
   }
   function setMode(m){if(MH.mode!==m){MH.panX=0;MH.panY=0;}MH.mode=m;[["vAll","all"],["vFollow","follow"],["vUnroll","unroll"]].forEach(([id,k])=>g$(id).classList.toggle("on",k===m));draw();}
   function readout(){
-    const g=geom(),k=MH.idx,s=k>>1,n=N(),SS=secs(),d=dig();
-    const row=(l,v)=>`<div class="mh-row"><span>${l}</span><b>${v}</b></div>`;
+    const g=geom(),k=MH.idx,s=k>>1,n=N(),SS=secs(),d=dig(),i1=s%PTS+1;
+    const row=(l,v,f)=>`<div class="mh-row"><span>${l}${f?`<small class="mh-f">${f}</small>`:""}</span><b>${v}</b></div>`;
     const a0=(thOf(k)*180/Math.PI)%360,b0=(thOf(k+1)*180/Math.PI)%360;
-    let h=`<div><h3>Position</h3>`+row("Punkt",labS(k)+" α·β")+row("Steigung",String(Math.floor(s/PTS)+1).padStart(d,"0")+" von "+String(SS).padStart(d,"0"))+row("In Steigung",(s%PTS+1)+" von "+PTS)+row("Drehwinkel α / β",fmt(a0,1)+"° / "+fmt(b0,1)+"°")+row("Axialweg z",fmt(zOf(k),3)+" mm")+`</div>`;
-    h+=`<div><h3>Antrieb</h3>`+row("Drehzahl",fmt(g.rpm,0)+" U/min")+row("Steigung P",fmt(MH.P,2)+" mm")+row("Helixweg",s*g.dL>=1000?fmt(s*g.dL/1000,3)+" m":fmt(s*g.dL,1)+" mm")+`</div>`;
-    if(MH.showM)h+=`<div><h3>Schritt</h3>`+row("Umfangsweg X",fmt(g.X,3)+" mm")+row("Axialabstand Y",fmt(g.Y,3)+" mm")+row("Helixlänge ΔL",fmt(g.dL,3)+" mm")+`</div>`;
+    let h=`<div><h3>Position</h3>`
+      +row("Punkt",labS(k)+" α·β")
+      +row("Steigung",String(Math.floor(s/PTS)+1).padStart(d,"0")+" von "+String(SS).padStart(d,"0"))
+      +row("Abtastung in Steigung",i1+" von "+PTS,"n = P · f / v<sub>eff</sub>")
+      +row("Drehwinkel α / β",fmt(a0,1)+"° / "+fmt(b0,1)+"°","φ = 360° · (i − 1) / n")
+      +row("Axialweg z",fmt(zOf(k),3)+" mm","z = (i − 1) · P / n")
+      +`</div>`;
+    h+=`<div><h3>Antrieb</h3>`
+      +row("Effektiver Vorschub",fmt(veff()*60/1000,2)+" m/min","v<sub>eff</sub> = v · Override")
+      +row("Drehzahl",fmt(g.rpm,0)+" U/min","U = 60 · v<sub>eff</sub> / P")
+      +row("Messpunkte",fmt(pps(),0)+" /s","2 · v<sub>eff</sub> · n / P")
+      +row("Steigung P",fmt(MH.P,2)+" mm")
+      +row("Helixweg",s*g.dL>=1000?fmt(s*g.dL/1000,3)+" m":fmt(s*g.dL,1)+" mm","s = ΔL · Schritte")
+      +`</div>`;
+    if(MH.showM)h+=`<div><h3>Schritt</h3>`+row("Umfangsweg X",fmt(g.X,3)+" mm","X = π · D / n")+row("Axialabstand Y",fmt(g.Y,3)+" mm","Y = P / n")+row("Helixlänge ΔL",fmt(g.dL,3)+" mm","ΔL = √(X² + Y²)")+`</div>`;
     if(k>=n-2)h+=`<p class="small muted">Rohr vollständig gemessen: ${fmt(n,0)} Punkte.</p>`;
     g$("read").innerHTML=h;
     g$("bar").style.width=(100*k/Math.max(1,n-2))+"%";
@@ -1325,6 +1341,22 @@ VIEWS_after.messhelix=()=>{
     cx.beginPath();H.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();
     cx.fillStyle=css("--panel2")||"#eee";cx.fill();cx.strokeStyle=tube;cx.lineWidth=1.2;cx.stroke();
     [endA,endB].forEach(E=>{cx.beginPath();E.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.stroke();});
+    // Das Rohr dreht sich, der Sensor steht still: Markierung auf dem Mantel, Drehpfeil und fester Sensor
+    if(MH.mode==="all"){
+      const tm=thOf(idx);cx.save();cx.setLineDash([3,4]);cx.strokeStyle=mute;cx.lineWidth=1.5;cx.beginPath();
+      for(let i=0;i<=60;i++){const q=Pj(yOf(MH.Lmm*i/60),r*Math.cos(tm),r*Math.sin(tm));i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]);}
+      cx.stroke();cx.restore();
+      const arcP=(aa,rr,t0,t1)=>{const q=[];for(let i=0;i<=24;i++){const t=t0+(t1-t0)*i/24;q.push(Pj(aa,rr*Math.cos(t),rr*Math.sin(t)));}return q;};
+      const A=arcP(ylo,r*1.4,-0.2*Math.PI,1.0*Math.PI);
+      cx.strokeStyle=fg;cx.fillStyle=fg;cx.lineWidth=1.5;cx.beginPath();A.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();
+      const e=A[A.length-1],pv=A[A.length-3],ang=Math.atan2(e[1]-pv[1],e[0]-pv[0]);
+      cx.beginPath();cx.moveTo(e[0],e[1]);cx.lineTo(e[0]-8*Math.cos(ang-0.4),e[1]-8*Math.sin(ang-0.4));cx.moveTo(e[0],e[1]);cx.lineTo(e[0]-8*Math.cos(ang+0.4),e[1]-8*Math.sin(ang+0.4));cx.stroke();
+      const zc=zOf(idx),sp=Pj(yOf(zc),0,r*1.9),sb=Pj(yOf(zc),0,r*1.05),ta=Math.atan2(sb[1]-sp[1],sb[0]-sp[0]);
+      cx.lineWidth=1.5;cx.beginPath();cx.moveTo(sp[0],sp[1]);cx.lineTo(sb[0],sb[1]);cx.stroke();
+      cx.beginPath();cx.moveTo(sb[0],sb[1]);cx.lineTo(sb[0]-8*Math.cos(ta-0.4),sb[1]-8*Math.sin(ta-0.4));cx.lineTo(sb[0]-8*Math.cos(ta+0.4),sb[1]-8*Math.sin(ta+0.4));cx.closePath();cx.fill();
+      cx.font=FONT(12);cx.fillText("Sensor (fest)",sp[0]+8,sp[1]+4);
+    }
+    cx.font=FONT(13);cx.fillStyle=mute;cx.fillText("Das Rohr dreht sich, der Sensor steht still.",12,CH-14);
     // zwei parallele Helices: α- und β-Punkte getrennt verbunden
     const path=(a,b,col,al,lw)=>{if(b<=a)return;const st=2*Math.max(1,Math.ceil((b-a)/4000));cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=lw;for(let s=0;s<2;s++){const a0=a+((a&1)===s?0:1);if(a0>b)continue;cx.beginPath();let p=P3(a0);cx.moveTo(p[0],p[1]);for(let k=a0+st;k<=b;k+=st){p=P3(k);cx.lineTo(p[0],p[1]);}cx.stroke();}cx.globalAlpha=1;};
     if(idx>=kA)path(Math.max(kA,idx-32*PTS),Math.min(idx+1,kB),blue,0.95,1.8);
@@ -1346,6 +1378,9 @@ VIEWS_after.messhelix=()=>{
     for(let k=kA;k<=Math.min(idx+1,kB);k++){cx.fillStyle=blue;cx.fillRect(xOfK(k)-2,yOfK(k)-2,4,4);}
     cx.restore();
     cx.strokeStyle=mute;cx.lineWidth=1;cx.strokeRect(x0,yc-span/2*sc,W*sc,span*sc);
+    cx.save();cx.setLineDash([3,4]);cx.strokeStyle=fg;cx.lineWidth=1;cx.beginPath();cx.moveTo(x0-14,yc);cx.lineTo(x0+W*sc+14,yc);cx.stroke();cx.restore();
+    cx.fillStyle=fg;cx.font=FONT(12);cx.textAlign="right";cx.fillText("Sensor (fest)",x0-18,yc+4);cx.textAlign="left";
+    cx.fillStyle=mute;cx.font=FONT(13);cx.fillText("Das Rohr dreht sich, der Sensor steht still.",12,CH-14);
     [idx,idx+1].forEach(k=>{cx.fillStyle=coral;cx.beginPath();cx.arc(xOfK(k),yOfK(k),5.5,0,2*Math.PI);cx.fill();});
     cx.font=FONT(15);cx.fillStyle=fg;cx.fillText("Aktuell: "+labS(idx)+" α·β · z = "+fmt(zc,3)+" mm",12,26);
     view={pos:k=>[xOfK(k),yOfK(k)],lo:kA,hi:Math.min(idx+1,kB)};drawMeas();
