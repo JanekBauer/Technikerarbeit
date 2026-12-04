@@ -145,6 +145,9 @@ ul.clean{list-style:none;margin:0;padding:0}
 .calc input,.calc select{font:inherit;font-size:15px;padding:5px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel2);color:var(--ink);width:100%}
 .res{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:14px}
 .res .v{font-family:var(--f-mono);font-size:20px;font-weight:600}
+.mh-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.mh-left,.mh-right{min-width:0;display:grid;gap:10px;align-content:start}
+@media (max-width:800px){.mh-split{grid-template-columns:1fr}}
 .note{font-size:12.5px;color:var(--muted)}
 .mk td input,.mk th input,.mk td textarea{font:inherit;font-size:13.5px;line-height:1.35;width:100%;min-width:160px;border:1px solid transparent;background:transparent;color:var(--ink);padding:3px 4px;border-radius:4px}
 .mk td textarea{display:block;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;field-sizing:content;min-height:1.9em}
@@ -1191,13 +1194,16 @@ VIEWS.messhelix=()=>{
     <button class="btn" id="mh_rt">Vorschub 3 m/min (Echtzeit)</button>
     <span class="small muted mono" id="mh_pps"></span>
    </div>
+   <div class="mh-split"><div class="mh-left">
    <canvas id="mh_c" style="display:block;width:100%;height:min(62vh,520px);min-height:340px;touch-action:none;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)"></canvas>
    <div style="height:6px;background:var(--line);border-radius:var(--r);overflow:hidden"><div id="mh_bar" style="height:6px;width:0;background:var(--accent)"></div></div>
+   </div><div class="mh-right">
    <div class="small muted" id="mh_status"></div>
    <div class="small" id="mh_mstat" style="color:var(--warn)"></div>
    <div id="mh_mlist"></div>
    <div class="grid g3" id="mh_cards"></div>
    <p class="note small muted">Benennung: Steigung/Messpunkt, z. B. 0001/20 ist der 20. Messpunkt der ersten Steigung. Die Steigungsnummer hat so viele Stellen, wie das Rohr Steigungen hat. Dreieck: X = πD/Anzahl (Umfangsweg), Y = P/Anzahl (axialer Abstand), ΔL = √(X² + Y²) (Helixlänge zwischen zwei Messpunkten). Der Durchmesser ist schematisch. Isometrische Ansicht, X : Y : Z = 1 : 1 : 1. Zoomen mit Mausrad oder zwei Fingern, Verschieben mit gedrücktem Mausrad, Doppelklick setzt Zoom und Verschiebung zurück. Messen: „Messen“ wählen, dann zwei Messpunkte anklicken (der Zeiger rastet auf den nächsten Messpunkt ein); Esc oder Rechtsklick bricht ab. Die Werte rechnen mit der echten Geometrie, nicht mit der schematischen Zeichnung.</p>
+   </div></div>
   </div>`;
 };
 VIEWS_after.messhelix=()=>{
