@@ -231,6 +231,44 @@ svg text{font-family:var(--f-body)}
 h3 a.small{color:var(--accent);font-weight:400;margin-left:8px;font-size:13px;text-decoration:none}
 h3 a.small:hover{text-decoration:underline}
 .tsec a[data-lk]{color:var(--accent);text-decoration:none}.tsec a[data-lk]:hover{text-decoration:underline}
+
+/* Lösungsweg und Bewertung */
+.lw{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin:0 0 14px;overflow:hidden}
+.lw a{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:baseline;padding:10px 16px 12px;color:inherit;text-decoration:none;border-top:3px solid transparent;border-left:1px solid var(--line)}
+.lw a:first-child{border-left:0}
+.lw a:hover{background:var(--panel2)}
+.lw a.on{border-top-color:var(--accent);background:var(--accent-soft)}
+.lw a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lw-n{grid-row:span 2;font-family:var(--f-mono);font-size:22px;line-height:1;color:var(--muted)}
+.lw a.on .lw-n{color:var(--accent)}
+.lw-t{font-weight:600}
+.lw-s{font-size:12.5px;color:var(--muted)}
+.lw-ok{color:var(--ok)}
+.lw-gap{margin:-6px 0 14px;font-size:12.5px;color:var(--muted)}
+.lw-gap::before{content:"Hinweis: ";color:var(--warn);font-weight:600}
+@media (max-width:700px){.lw{grid-template-columns:1fr}.lw a{border-left:3px solid transparent;border-top:0;border-bottom:1px solid var(--line)}.lw a:last-child{border-bottom:0}.lw a.on{border-left-color:var(--accent)}}
+.evbars{display:grid;gap:8px;margin:4px 0 6px}
+.evbar{display:grid;grid-template-columns:28px minmax(90px,180px) 1fr 90px;gap:12px;align-items:center}
+.evb-rank{color:var(--muted);font-size:18px}
+.evb-name{font-weight:600}
+.evb-track{height:14px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.evb-track>span{display:block;height:100%;background:var(--accent)}
+.evbar.out .evb-track>span{background:var(--off)}
+.evbar.out .evb-name{color:var(--muted);text-decoration:line-through}
+.evb-val{text-align:right}
+.evc{display:grid;grid-template-columns:34px 1fr minmax(120px,190px) auto;gap:10px;align-items:center;margin:10px 0 2px}
+.evc-id{color:var(--muted)}
+.evc input{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);min-width:0}
+.evc-w{display:grid;grid-template-columns:1fr 52px;gap:8px;align-items:center}
+.evc-bar{height:8px;background:var(--panel2);border-radius:var(--r);overflow:hidden}
+.evc-bar>span{display:block;height:100%;background:var(--accent)}
+.evc-w .num{text-align:right;font-size:12.5px}
+.cstufe{margin:0 0 6px 44px}
+.cstufe>summary,.evpair>summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.cstufe>summary:focus-visible,.evpair>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.evpair{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+.evpair>summary{color:var(--accent);font-size:14px}
+@media (max-width:700px){.evbar{grid-template-columns:22px 1fr 70px}.evb-track{grid-column:2/4;grid-row:2}.evc{grid-template-columns:30px 1fr auto}.evc-w{grid-column:2/4;grid-row:2}.cstufe{margin-left:0}}
 </style>
 </head><body>
 
@@ -1587,6 +1625,28 @@ VIEWS_after.variantenauswahl=()=>{
   document.querySelectorAll('[data-ev="fok"]').forEach(el=>el.onchange=()=>{const e=get();e.variants[+el.dataset.v].fOk=el.checked;put(e);});
 };
 
+/* ---------- Lösungsweg: Morph. Kasten → Variantenauswahl → Bewertung ---------- */
+/* Aufgeklappte Bereiche (data-keep) bleiben nach dem Neuzeichnen offen */
+const KEEP={};
+document.addEventListener("toggle",ev=>{const d=ev.target;if(d&&d.dataset&&d.dataset.keep)KEEP[d.dataset.keep]=d.open;},true);
+const keep=(k,def)=>`data-keep="${k}" ${(k in KEEP?KEEP[k]:def)?"open":""}`;
+const VDI=["unbefriedigend","gerade noch tragbar","ausreichend","gut","sehr gut"];
+function lwStats(){
+  const m=mkNorm(getTool("morph",MORPH_DEF)),e=getTool("eval",EVAL_DEF);
+  const kz=m.variants||[],vs=e.variants||[],okV=vs.filter(v=>v.fOk!==false);
+  return {rows:m.rows.length,ideas:m.rows.reduce((a,r)=>a+(r.ideas||[]).filter(x=>String(x).trim()).length,0),
+    kz:kz.length,full:kz.filter(k=>m.rows.length&&m.rows.every(r=>(k.pick||{})[r.id])).length,
+    vs:vs.length,inM:vs.filter(v=>kz.some(k=>k.name===v.name)).length,
+    cells:okV.length*e.criteria.length,set:okV.reduce((a,v)=>a+e.criteria.filter(c=>v.scores&&v.scores[c.id]!==undefined&&v.scores[c.id]!=="").length,0)};
+}
+function lwBand(cur){
+  const s=lwStats();
+  const st=[["morpho","Lösungen sammeln",s.rows?`${s.rows} Teilfunktionen, ${s.ideas} Lösungsideen`:"Noch keine Teilfunktionen",s.rows>0&&s.ideas>0],
+   ["variantenauswahl","Konzepte bilden",s.kz?`${s.full} von ${s.kz} Konzepten vollständig`:"Noch kein Konzept zusammengestellt",s.kz>0&&s.full===s.kz],
+   ["bewertung","Varianten bewerten",s.cells?`${s.set} von ${s.cells} Punkten vergeben`:"Noch keine Variante zum Bewerten",s.cells>0&&s.set===s.cells]];
+  const gap=cur!=="morpho"&&s.vs&&s.inM<s.vs?`<p class="lw-gap">${s.vs} Varianten in der Bewertung, davon ${s.inM} in der Variantenauswahl als Konzept zusammengestellt.</p>`:"";
+  return `<div class="lw" role="navigation" aria-label="Lösungsweg">${st.map(([k,t,x,done],i)=>`<a href="#${k}" class="${k===cur?"on":""}"${k===cur?' aria-current="step"':""}><span class="lw-n">${i+1}</span><span class="lw-t">${t}</span><span class="lw-s">${done?'<b class="lw-ok">✓</b> ':""}${esc(x)}</span></a>`).join("")}</div>${gap}`;
+}
 /* ---------- Bewertung ---------- */
 const EVAL_DEF={criteria:[],pair:{},variants:[],hzul:""};
 /* Kriterien: Anforderungsnummer aus dem Namen, Sortierung nach Pflichtenheft, Doppelungen */
@@ -1606,7 +1666,7 @@ const STUFEN=[4,3,2,1,0];
 const stufenText=c=>STUFEN.filter(x=>c.stufen&&c.stufen[x]).map(x=>x+": "+c.stufen[x]).join("\n");
 function stufenHtml(c,ci,ro){
   const has=STUFEN.some(x=>c.stufen&&c.stufen[x]);
-  return `<details class="cstufe" style="margin:0 0 8px 30px"><summary class="small muted">Abstufung${has?"":" (leer)"}${c.hint?" · Hinweis":""}</summary>
+  return `<details class="cstufe" ${keep("st"+c.id,false)}><summary class="small muted">Abstufung${has?"":" (leer)"}${c.hint?" · Hinweis":""}</summary>
    ${STUFEN.map(x=>`<div class="toolbar" style="margin:2px 0"><span class="num small" style="width:22px">${x}</span><input data-ev="stufe" data-c="${ci}" data-s="${x}" value="${esc((c.stufen&&c.stufen[x])||"")}" ${ro?"readonly":""} aria-label="Stufe ${x}" style="flex:1;min-width:0"></div>`).join("")}
    <div class="toolbar" style="margin:2px 0"><span class="small muted" style="width:56px">Hinweis</span><input data-ev="chint" data-c="${ci}" value="${esc(c.hint||"")}" ${ro?"readonly":""} aria-label="Hinweis zur Bewertung" style="flex:1;min-width:0"></div></details>`;
 }
@@ -1620,26 +1680,30 @@ VIEWS.bewertung=()=>{
     sens=flips.length?`<div class="banner">Das Ergebnis kippt, wenn sich diese Gewichte ändern: ${esc(flips.join(", "))}. Gewichtung mit dem Betrieb absichern.</div>`:`<p>${pill("robust","p-ok")} Die beste Variante bleibt vorn, auch wenn jedes Gewicht um ±20 % schwankt.</p>`;}
   const n=e.criteria.length;
   const pv=(i,j)=>{const a=e.criteria[i].id,b=e.criteria[j].id;if(i<j){const v=e.pair[a+"|"+b];return v===undefined||v===""?"":Number(v);}const v=e.pair[b+"|"+a];return v===undefined||v===""?"":2-Number(v);};
-  let h=`<div class="head"><div><h1>Bewertung der Varianten</h1><p>1. Kriterien festlegen (ca. 5, höchstens 10, mehr Punkte = besser). 2. Gewichte vergleichen. 3. Punkte je Variante. Der Betrieb entscheidet.</p></div>
-</div>
-  <div>
-  <div class="panel" style="margin-bottom:14px"><h3>K.-o.-Filter (nicht gewichtet)</h3><p class="note">Eine Variante, die eine dieser Anforderungen nicht erfüllt, wird nicht bewertet (Häkchen „erfüllt Festanforderungen“ bei der Variante).</p><textarea data-ev="ko" rows="3" ${ro?"readonly":""} aria-label="K.-o.-Filter" style="width:100%;font:inherit">${esc(e.ko||"")}</textarea></div>
-  <div class="panel"><h3>1. Bewertungskriterien</h3>
+  const scored=res.some(r=>e.criteria.some(c=>r.v.scores&&r.v.scores[c.id]!==undefined&&r.v.scores[c.id]!==""));
+  const maxW=Math.max(0,...w)||1;
+  const bars=scored?`<div class="evbars">${res.slice().sort((a,b)=>(b.ok-a.ok)||(b.nw-a.nw)).map(r=>`<div class="evbar${r.ok?"":" out"}"><span class="evb-rank num">${r.ok?ranked.indexOf(r)+1:"–"}</span><span class="evb-name">${esc(r.v.name)}</span><span class="evb-track" aria-hidden="true"><span style="width:${Math.max(0,Math.min(100,r.nw/4*100)).toFixed(1)}%"></span></span><span class="evb-val num">${r.ok?f2(r.nw/4*100,0)+" %":"scheidet aus"}</span></div>`).join("")}</div>
+    <p class="note">Prozent = erreichter Anteil der Höchstpunktzahl (überall 4 Punkte = 100 %).</p>${sens}`
+    :`<div class="empty">Noch keine Punkte vergeben. Unter „Punkte vergeben“ je Variante und Kriterium 0 bis 4 wählen, dann steht hier die Rangfolge.</div>`;
+  return `<div class="head"><div><h1>Bewertung der Varianten</h1><p>Welches Konzept passt am besten? Jede Variante bekommt je Kriterium 0 bis 4 Punkte, wichtige Kriterien zählen mehr. Am Ende entscheidet der Betrieb.</p></div></div>
+  ${lwBand("bewertung")}
+  <div class="panel ev-result"><h3>Ergebnis</h3>${bars}</div>
+  <div class="panel" style="margin-top:14px"><h3>Ausschlusskriterien</h3><p class="note">Eine Variante, die eine dieser Anforderungen nicht erfüllt, scheidet aus und wird nicht bewertet. Das Häkchen dafür setzt du in der Variantenauswahl.</p><textarea data-ev="ko" rows="3" ${ro?"readonly":""} aria-label="Ausschlusskriterien" style="width:100%;font:inherit">${esc(e.ko||"")}</textarea></div>
+  <div class="panel" style="margin-top:14px"><h3>Worauf es ankommt</h3><p class="note">Der Balken zeigt, wie stark ein Kriterium zählt. Unter „Abstufung“ steht, wofür es 0 bis 4 Punkte gibt.</p>
    ${(()=>{const nrs=e.criteria.map(c=>critNr(c)||c.name);const dup=nrs.length-new Set(nrs).size;const unsorted=e.criteria.some((c,i,a)=>i>0&&critCmp(a[i-1],c)>0);const too=e.criteria.length>10;if(!dup&&!unsorted&&!too)return "";return `<div class="banner">${dup?dup+" Doppelung(en) mit gleicher Anforderungsnummer. ":""}${too?e.criteria.length+" Kriterien, Obergrenze 10. ":""}${unsorted?"Reihenfolge weicht vom Pflichtenheft ab. ":""}${ro?"":'<button class="btn sm" id="ev_clean">Bereinigen und nach Pflichtenheft sortieren</button>'}</div>`;})()}
-   ${e.criteria.map((c,ci)=>`<div class="toolbar"><span class="num" style="width:22px">K${ci+1}</span><input data-ev="cname" data-c="${ci}" value="${esc(c.name)}" ${ro?"readonly":""} aria-label="Kriterium" style="flex:1;min-width:0"><span class="num small">${f2((w[ci]||0)*100,1)} %</span>${ro?"":`<button class="btn sm" data-evdelc="${ci}" aria-label="Kriterium löschen">×</button>`}</div>${stufenHtml(c,ci,ro)}`).join("")||'<div class="empty">Noch keine Kriterien.</div>'}
-   ${ro?"":`<div class="toolbar"><input id="ev_newc" placeholder="Kriterium hinzufügen" aria-label="Neues Kriterium"><button class="btn sm" id="ev_addc">+</button></div>`}</div>
-  </div>
-  <div class="panel" style="margin-top:14px"><h3>2. Paarweiser Vergleich</h3><p class="note">Zeile gegenüber Spalte: 2 = Zeile wichtiger, 1 = gleich wichtig, 0 = Zeile weniger wichtig. Gewicht = Summe / Gesamtsumme. Ein Kriterium mit Gewicht 0 prüfen, ob es nötig ist.</p>
-   ${n>1?`<div class="tbl"><table><thead><tr><th>Kriterium</th>${e.criteria.map((c,j)=>`<th title="${esc(c.name)}">K${j+1}</th>`).join("")}<th>Summe</th><th>Gewicht</th></tr></thead><tbody>${e.criteria.map((c,i)=>{const sum=e.criteria.reduce((a,_,j)=>{const v=pv(i,j);return a+(j===i||v===""?0:v);},0);return `<tr><td class="small">K${i+1} ${esc(c.name)}</td>${e.criteria.map((_,j)=>i===j?`<td style="background:var(--panel2)"></td>`:`<td><select data-pm="1" data-i="${i}" data-j="${j}" ${ro?"disabled":""} aria-label="K${i+1} gegenüber K${j+1}" style="width:58px"><option value="" ${pv(i,j)===""?"selected":""}>–</option>${[2,1,0].map(x=>`<option value="${x}" ${pv(i,j)===x?"selected":""}>${x}</option>`).join("")}</select></td>`).join("")}<td class="num">${sum}</td><td class="num">${f2(w[i]*100,1)} %</td></tr>`;}).join("")}</tbody></table></div>`:'<div class="empty">Mindestens zwei Kriterien anlegen.</div>'}</div>
-  <div class="panel" style="margin-top:14px"><h3>3. Nutzwertanalyse (Punkte je Variante, 0 = unbefriedigend … 4 = ideal)</h3>
-   ${e.variants.length&&n?`<div class="tbl"><table><thead><tr><th rowspan="2">Kriterium</th><th rowspan="2">Gewicht</th>${e.variants.map(v=>`<th colspan="2">${esc(v.name)}</th>`).join("")}</tr><tr>${e.variants.map(()=>`<th>Punkte</th><th>gewichtet</th>`).join("")}</tr></thead><tbody>${e.criteria.map((c,ci)=>`<tr><td>K${ci+1} ${esc(c.name)}</td><td class="num">${f2(w[ci]*100,1)} %</td>${e.variants.map((v,vi)=>{const raw=v.scores&&v.scores[c.id];const ok=raw!==undefined&&raw!=="";const g=ok?Number(raw):0;return `<td title="${esc(stufenText(c))}"><select data-ev="score" data-v="${vi}" data-c="${c.id}" ${ro?"disabled":""} aria-label="Punkte"><option value="">–</option>${[0,1,2,3,4].map(x=>`<option ${ok&&g===x?"selected":""}>${x}</option>`).join("")}</select></td><td class="num">${ok?f2(g*w[ci],2):"–"}</td>`;}).join("")}</tr>`).join("")}
+   ${e.criteria.map((c,ci)=>`<div class="evc"><span class="num evc-id">K${ci+1}</span><input data-ev="cname" data-c="${ci}" value="${esc(c.name)}" ${ro?"readonly":""} aria-label="Kriterium K${ci+1}"><span class="evc-w" title="Gewicht ${f2((w[ci]||0)*100,1)} %"><span class="evc-bar" aria-hidden="true"><span style="width:${((w[ci]||0)/maxW*100).toFixed(1)}%"></span></span><span class="num">${f2((w[ci]||0)*100,1)} %</span></span>${ro?"":`<button class="btn sm" data-evdelc="${ci}" aria-label="Kriterium K${ci+1} löschen">×</button>`}</div>${stufenHtml(c,ci,ro)}`).join("")}
+   ${ro?"":`<div class="toolbar" style="margin-top:8px"><input id="ev_newc" placeholder="Kriterium hinzufügen" aria-label="Neues Kriterium"><button class="btn sm" id="ev_addc">Hinzufügen</button></div>`}
+   <details class="evpair" ${keep("evpair",false)}><summary>So sind die Gewichte entstanden (paarweiser Vergleich)</summary><p class="note">Zeile gegenüber Spalte: 2 = Zeile wichtiger, 1 = gleich wichtig, 0 = Zeile weniger wichtig. Gewicht = Summe / Gesamtsumme. Ein Kriterium mit Gewicht 0 prüfen, ob es nötig ist.</p>
+   ${n>1?`<div class="tbl"><table><thead><tr><th>Kriterium</th>${e.criteria.map((c,j)=>`<th title="${esc(c.name)}">K${j+1}</th>`).join("")}<th>Summe</th><th>Gewicht</th></tr></thead><tbody>${e.criteria.map((c,i)=>{const sum=e.criteria.reduce((a,_,j)=>{const v=pv(i,j);return a+(j===i||v===""?0:v);},0);return `<tr><td class="small">K${i+1} ${esc(c.name)}</td>${e.criteria.map((_,j)=>i===j?`<td style="background:var(--panel2)"></td>`:`<td><select data-pm="1" data-i="${i}" data-j="${j}" ${ro?"disabled":""} aria-label="K${i+1} gegenüber K${j+1}" style="width:58px"><option value="" ${pv(i,j)===""?"selected":""}>–</option>${[2,1,0].map(x=>`<option value="${x}" ${pv(i,j)===x?"selected":""}>${x}</option>`).join("")}</select></td>`).join("")}<td class="num">${sum}</td><td class="num">${f2(w[i]*100,1)} %</td></tr>`;}).join("")}</tbody></table></div>`:'<div class="empty">Mindestens zwei Kriterien anlegen.</div>'}</details></div>
+  <div class="panel" style="margin-top:14px"><h3>Punkte vergeben</h3><p class="note">Skala nach VDI 2225: 4 sehr gut, 3 gut, 2 ausreichend, 1 gerade noch tragbar, 0 unbefriedigend. Maus auf das Feld: Abstufung des Kriteriums.</p>
+   ${e.variants.length&&n?`<div class="tbl"><table><thead><tr><th rowspan="2">Kriterium</th><th rowspan="2">Gewicht</th>${e.variants.map(v=>`<th colspan="2">${esc(v.name)}</th>`).join("")}</tr><tr>${e.variants.map(()=>`<th>Punkte</th><th class="muted">gewichtet</th>`).join("")}</tr></thead><tbody>${e.criteria.map((c,ci)=>`<tr><td>K${ci+1} ${esc(c.name)}</td><td class="num">${f2(w[ci]*100,1)} %</td>${e.variants.map((v,vi)=>{const raw=v.scores&&v.scores[c.id];const ok=raw!==undefined&&raw!=="";const g=ok?Number(raw):0;return `<td title="${esc(stufenText(c))}"><select data-ev="score" data-v="${vi}" data-c="${c.id}" ${ro?"disabled":""} aria-label="Punkte"><option value="">–</option>${[4,3,2,1,0].map(x=>`<option value="${x}" ${ok&&g===x?"selected":""}>${x} – ${VDI[x]}</option>`).join("")}</select></td><td class="num">${ok?f2(g*w[ci],2):"–"}</td>`;}).join("")}</tr>`).join("")}
    <tr><td><b>Summe</b></td><td></td>${e.variants.map((v)=>`<td></td><td class="num"><b>${f2(scoreVar(e,v,w),2)}</b></td>`).join("")}</tr>
    <tr><td><b>Prozentuale Erfüllung</b></td><td></td>${e.variants.map((v)=>`<td></td><td class="num"><b>${f2(scoreVar(e,v,w)/4*100,0)} %</b></td>`).join("")}</tr>
    <tr><td>Herstellkosten H (€)</td><td></td>${e.variants.map((v,vi)=>`<td colspan="2"><input data-ev="cost" data-v="${vi}" type="number" step="any" value="${esc(v.cost||"")}" ${ro?"readonly":""} style="width:100px" aria-label="Kosten"></td>`).join("")}</tr></tbody></table></div>
    <p class="note">Min. Punktzahl 0, Max. Punktzahl 4. Gewichtet = Punkte × Gewicht. Prozentuale Erfüllung = Summe / 4.</p>
    <div class="toolbar" style="margin-top:8px"><label class="small muted" for="ev_hzul">Zulässige Herstellkosten H<sub>zul</sub> (€)</label><input id="ev_hzul" data-ev="hzul" type="number" step="any" value="${esc(e.hzul)}" ${ro?"readonly":""} style="width:120px"></div>`:'<div class="empty">Varianten und Kriterien anlegen.</div>'}</div>
   <div class="grid g2" style="margin-top:14px">
-   <div class="panel"><h3>4. Ergebnis</h3>${res.length?`<div class="tbl"><table><thead><tr><th>Rang</th><th>Variante</th><th>Nutzwert</th><th>techn. Wertigkeit x</th><th>wirtsch. y</th></tr></thead><tbody>${res.slice().sort((a,b)=>(b.ok-a.ok)||(b.nw-a.nw)).map(r=>`<tr><td class="num">${r.ok?ranked.indexOf(r)+1:"–"}</td><td>${esc(r.v.name)} ${r.ok?"":pill("scheidet aus","p-bad")}</td><td class="num">${f2(r.nw,2)}</td><td class="num">${f2(r.x,2)}</td><td class="num">${f2(r.y,2)}</td></tr>`).join("")}</tbody></table></div>${sens}`:'<div class="empty">Noch nichts zu bewerten.</div>'}
+   <div class="panel"><h3>Technische und wirtschaftliche Wertigkeit</h3>${res.length?`<div class="tbl"><table><thead><tr><th>Rang</th><th>Variante</th><th>Nutzwert</th><th>techn. Wertigkeit x</th><th>wirtsch. y</th></tr></thead><tbody>${res.slice().sort((a,b)=>(b.ok-a.ok)||(b.nw-a.nw)).map(r=>`<tr><td class="num">${r.ok?ranked.indexOf(r)+1:"–"}</td><td>${esc(r.v.name)} ${r.ok?"":pill("scheidet aus","p-bad")}</td><td class="num">${f2(r.nw,2)}</td><td class="num">${f2(r.x,2)}</td><td class="num">${f2(r.y,2)}</td></tr>`).join("")}</tbody></table></div>${sens}`:'<div class="empty">Noch nichts zu bewerten.</div>'}
     <p class="note">Prozentuale Erfüllung = Nutzwert / max. Punkte (4). x = Nutzwert / 4. y nach VDI 2225: 0,7·H<sub>zul</sub>/H (höchstens 1). Ideale Lösung x = y = 1.</p></div>
    <div class="panel"><h3>Stärkediagramm (VDI 2225)</h3>${(()=>{const pts=res.filter(r=>isFinite(r.x)&&isFinite(r.y));let s=`<svg viewBox="0 0 300 300" width="100%" style="max-width:340px" role="img" aria-label="Stärkediagramm technische gegen wirtschaftliche Wertigkeit"><rect x="40" y="10" width="250" height="250" fill="none" stroke="var(--line)"/><line x1="40" y1="260" x2="290" y2="10" stroke="var(--muted)" stroke-dasharray="4 3"/>`;
      [0,0.5,1].forEach(t=>{s+=`<text x="${40+t*250}" y="276" font-size="11" text-anchor="middle" fill="var(--muted)">${f2(t,1)}</text><text x="34" y="${264-t*250}" font-size="11" text-anchor="end" fill="var(--muted)">${f2(t,1)}</text>`;});
@@ -1647,7 +1711,6 @@ VIEWS.bewertung=()=>{
      pts.forEach(r=>{const cx=40+r.x*250,cy=260-r.y*250;s+=`<circle cx="${cx}" cy="${cy}" r="6" fill="${r.ok?"var(--accent)":"var(--off)"}"/><text x="${Math.min(cx+8,250)}" y="${Math.max(cy-8,22)}" font-size="11" fill="var(--ink)">${esc(r.v.name)}</text>`;});
      return s+`</svg>`+(pts.length?"":'<p class="note">Erscheint, sobald Punkte, Kosten und H<sub>zul</sub> eingetragen sind.</p>');})()}</div>
   </div>`;
-  return h;
 };
 VIEWS_after.bewertung=()=>{
   const get=()=>getTool("eval",EVAL_DEF);const put=(e,re)=>{saveTool("eval",e);if(re)render();};
