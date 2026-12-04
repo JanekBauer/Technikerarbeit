@@ -25,6 +25,8 @@ Im Rahmen einer Technikerarbeit wird eine Messanlage für den Wareneingang konzi
 **Einzelabtastung**
 1. Wie groß ist die Streuung (σ oder ±2σ) einer **einzelnen Abtastung ohne Mittelung** an Ø 1 mm, 3 mm und 6,5 mm? Ihre Datenblattwerte gelten nach Mittelung (Keyence 2048-fach, Mitutoyo 1024-fach).
 2. Ist das Rauschen der Einzelabtastungen unkorreliert (Abnahme mit √N)? Gibt es Messreihen dazu?
+2a. (Keyence, LS-9030) Wie ändert sich das Einzelabtastrauschen, wenn die Abtastrate statt 16 000 nur 4 000 Abtastungen/s beträgt (längere Belichtungszeit)? Ist 4 000/s einstellbar, und welche Belichtungszeit gehört dazu?
+   Hintergrund: Bei 4 000/s liefert der LS-9030 nur 160 Werte je 2 mm bei 50 mm/s. Ob eine Mittelung innerhalb einer Winkelklasse dann überhaupt reicht, hängt von diesem Wert ab (Rechnung: Chat 04.12.2026, Zielwert σ₁ ≤ 0,55 µm für 2 Punkte bei 5°-Klassen).
 3. Aeroel: Laut Datenblatt mitteln die 1500-Hz-Geräte fest über mindestens 12 Abtastungen. Lässt sich das abschalten, auch bei Auslösung über den Drehgeber?
 4. Gelten die Angaben auch für glänzende Oberflächen (NiTi, Edelstahl, Tantal, Ra < 0,4 µm)?
 
