@@ -456,7 +456,7 @@ const LISTS = {
     fields:[["nr","Nr.","text"],["group","Hauptmerkmal","text"],["art","Art","select",["F","M","W","–"]],["text","Anforderung","area"],["sym","Symbol","text"],["min","min.","text"],["exact","exakt","text"],["max","max.","text"],["unit","Einheit","text"],["status","Status","select",["offen","bestätigt"]],["source","Quelle","text"],["date","Datum","date"],["note","Bemerkung","area"]],
     def:{art:"F",status:"offen"}},
   decisions:{coll:"tasks",title:"Entscheidung",
-    fields:[["nr","Nummer","text"],...taskFields(["offen","entschieden","entfallen"]),["optionen","Betrachtete Optionen","area"],["konsequenzen","Konsequenzen","area"],["ersetzt","Ersetzt (ID der aufgehobenen Entscheidung)","text"],["ersetzt_durch","Ersetzt durch (ID der neuen Entscheidung)","text"],["grund_entfallen","Grund, wenn ohne Nachfolger entfallen","area"]],def:{typ:"entscheidung",status:"offen",prio:"2"}},
+    fields:[["nr","Nummer","text"],...taskFields(["offen","entschieden","entfallen"]),["antwort","Antwort (Ergebnis der Frage)","area"],["optionen","Betrachtete Optionen","area"],["konsequenzen","Konsequenzen","area"],["ersetzt","Ersetzt (ID der aufgehobenen Entscheidung)","text"],["ersetzt_durch","Ersetzt durch (ID der neuen Entscheidung)","text"],["grund_entfallen","Grund, wenn ohne Nachfolger entfallen","area"]],def:{typ:"entscheidung",status:"offen",prio:"2"}},
   changes:{coll:"changes",title:"Änderungsdoku Pflichtenheft (Kap. 6)",
     fields:[["ver","Version","text"],["date","Datum","date"],["chap","Kapitel","text"],["change","Änderung","area"],["reason","Grund","area"],["by","Entschieden von","text"]],def:{}},
   postfach:{coll:"postfach",title:"Postfach-Eintrag",
@@ -922,17 +922,14 @@ VIEWS_after.offen=()=>{
       await save("tasks",id,Object.assign({},t,{status:tgt}));});
 };
 
-/* Übernahme aus dem Eingang: Status, Datum, Inhalt und Vorschlag bleiben erhalten */
 /* Anzeigenamen für Optionen, deren Wert (z. B. aenderung) gespeichert bleibt */
 const OPT_LAB={aenderung:"Änderung",kilog:"KI-Log"};
+/* Übernahme aus dem Eingang: Status, Datum, Inhalt und Vorschlag bleiben erhalten */
 const PF_KIND_COLL={aufgabe:"tasks",entscheidung:"tasks",aenderung:"changes",abschluss:"tasks",kilog:"kilog"};
 const PF_STAT={"offen":"offen","entschieden":"entschieden","in Arbeit":"in Arbeit","erledigt":"erledigt","entfallen":"entfallen","bestätigt":"erledigt","beantwortet":"erledigt","abgesagt":"entfallen","geklärt":"erledigt"};
 function pfAltRecord(p){
   const a=p.alt||{};const c=p.altColl;const st=PF_STAT[p.stand]||PF_STAT[a.status]||"offen";const dt=p.date||a.date||a.resolved||"";
   if(c==="tasks")return {coll:"tasks",obj:Object.assign({},a,{status:st,date:dt})};
-  if(c==="decisions")return {coll:"tasks",obj:{typ:"entscheidung",title:a.text||"",note:"",who:"",due:"",prio:a.prio||"2",status:st,by:a.by||"",reason:a.reason||"",date:dt,source:a.source||"",docs:a.docs||"",refs:a.refs||"",topic:""}};
-  if(c==="questions")return {coll:"tasks",obj:{typ:"entscheidung",title:a.q||"",note:a.answer||"",who:a.entscheider||"",due:a.due||"",prio:a.prio||"1",status:st,by:"",reason:"",date:dt,source:"Frage an den Betrieb"+(a.source?" ("+a.source+")":""),docs:"",refs:a.refs||"",topic:a.topic||""}};
-  if(c==="conflicts")return {coll:"tasks",obj:{typ:"entscheidung",title:a.text||"",note:a.note||"",who:"",due:"",prio:"1",status:st,by:"",reason:"",date:dt,source:"Widerspruch",docs:a.between||"",refs:a.refs||"",topic:""}};
   return null;
 }
 async function pfClose(p){
