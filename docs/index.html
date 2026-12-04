@@ -283,6 +283,15 @@ h3 a.small:hover{text-decoration:underline}
 @media (max-width:700px){.va td:first-child{min-width:130px}}
 .va-ok{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .va-ok label{flex:1;display:flex;gap:8px;align-items:center}
+
+/* Morph. Kasten */
+.mk-dep{min-width:120px}
+.mk-dep .deps{display:flex;flex-wrap:wrap;gap:3px}
+.mk-dd{margin-top:4px}
+.mk-dd>summary{color:var(--accent)}
+.mk-dd>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mk-dd .fpop{max-width:260px;min-width:0}
+.mk-use{display:inline-block;margin:3px 4px 0 0;font-size:11.5px;font-weight:600;padding:0 6px;border-radius:var(--r);background:var(--accent-soft);color:var(--accent)}
 </style>
 </head><body>
 
@@ -1574,11 +1583,17 @@ function mkPrune(m){const n=Math.max(0,...m.rows.map(r=>r.ideas.length));const k
 VIEWS.morpho=()=>{
   const m=mkNorm(getTool("morph",MORPH_DEF));const ro=!S.canWrite||S.offline;
   const cols=Math.max(3,...m.rows.map(r=>r.ideas.length));
-  let h=`<div class="head"><div><h1>Morphologischer Kasten</h1><p>Zeilen = Teilfunktionen, Spalten = Lösungen. Eine Lösung je Teilfunktion ergibt ein Konzept. Mit „Gemeinsam entscheiden mit“ verknüpfst du Teilfunktionen, die nur zusammen entschieden werden. Speichert automatisch.</p></div>
-  ${ro?"":`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mk_addcol">Ideen-Spalte +</button><button class="btn pri" id="mk_addrow">Teilfunktion +</button></div>`}</div>
-  <div class="tbl mk"><table><thead><tr><th>Nr.</th><th>Teilfunktion</th><th>Gemeinsam entscheiden mit</th>${Array.from({length:cols},(_,i)=>`<th>Lösung ${i+1}</th>`).join("")}<th></th></tr></thead><tbody>`;
-  if(!m.rows.length)h+=`<tr><td colspan="${cols+4}" class="empty">Noch keine Teilfunktionen. Leg mit „Teilfunktion +“ die erste an.</td></tr>`;
-  m.rows.forEach((r,ri)=>{h+=`<tr><td class="nr">TF${ri+1}</td><td><textarea rows="1" data-mk="fn" data-r="${ri}" ${ro?"readonly":""} aria-label="Teilfunktion">${esc(r.fn)}</textarea></td><td><div class="deps" role="group" aria-label="Gemeinsam entscheiden mit">${m.rows.length<2?'<span class="small muted">–</span>':m.rows.map((o,oi)=>o===r?"":`<button type="button" class="depchip ${r.deps.includes(o.id)?"on":""}" data-mkdep="${ri}|${oi}" aria-pressed="${r.deps.includes(o.id)}" ${ro?"disabled":""} title="${esc(o.fn||"Teilfunktion "+(oi+1))}">TF${oi+1}</button>`).join("")}</div></td>${Array.from({length:cols},(_,i)=>`<td><textarea rows="1" data-mk="idea" data-r="${ri}" data-i="${i}" ${ro?"readonly":""} aria-label="Idee ${i+1}">${esc(r.ideas[i]||"")}</textarea></td>`).join("")}<td style="white-space:nowrap">${ro?"":`<button class="btn sm" data-mkmv="${ri}|-1" ${ri===0?"disabled":""} aria-label="Zeile nach oben" title="nach oben">↑</button> <button class="btn sm" data-mkmv="${ri}|1" ${ri===m.rows.length-1?"disabled":""} aria-label="Zeile nach unten" title="nach unten">↓</button> <button class="btn sm" data-mkins="${ri}" aria-label="Neue Zeile darunter einfügen" title="Zeile darunter einfügen">+</button> <button class="btn sm" data-mkdel="${ri}" aria-label="Zeile löschen" title="löschen">×</button>`}</td></tr>`;});
+  const mv=m.variants||[];
+  const usedBy=(r,x)=>String(x||"").trim()?mv.filter(k=>(k.pick||{})[r.id]===x):[];
+  let h=`<div class="head"><div><h1>Morphologischer Kasten</h1><p>Jede Zeile ist eine Aufgabe, die die Anlage lösen muss (Teilfunktion). Rechts daneben stehen mögliche Lösungen. Wer in jeder Zeile eine Lösung wählt, erhält ein Konzept. Änderungen speichern sich selbst.</p></div>
+  ${ro?"":`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mk_addcol">Lösungsspalte hinzufügen</button><button class="btn pri" id="mk_addrow">Teilfunktion hinzufügen</button></div>`}</div>
+  ${lwBand("morpho")}
+  <div class="tbl mk"><table><thead><tr><th>Nr.</th><th>Teilfunktion</th><th>Hängt zusammen mit</th>${Array.from({length:cols},(_,i)=>`<th>Lösung ${i+1}</th>`).join("")}<th></th></tr></thead><tbody>`;
+  if(!m.rows.length)h+=`<tr><td colspan="${cols+4}" class="empty">Noch keine Teilfunktionen. Mit „Teilfunktion hinzufügen“ die erste anlegen.</td></tr>`;
+  m.rows.forEach((r,ri)=>{h+=`<tr><td class="nr">TF${ri+1}</td><td><textarea rows="1" data-mk="fn" data-r="${ri}" ${ro?"readonly":""} aria-label="Teilfunktion">${esc(r.fn)}</textarea></td><td class="mk-dep">${(()=>{const on=m.rows.map((o,oi)=>[o,oi]).filter(([o])=>o!==r&&r.deps.includes(o.id));
+      const list=on.length?on.map(([o,oi])=>`<span class="depchip on" title="${esc(o.fn||"")}">TF${oi+1}</span>`).join(""):'<span class="small muted">keine</span>';
+      if(ro||m.rows.length<2)return `<div class="deps">${list}</div>`;
+      return `<div class="deps">${list}</div><details class="fmore mk-dd" ${keep("dep"+r.id,false)}><summary class="small">ändern</summary><div class="fpop"><p class="note" style="margin:0 0 4px">Zusammen mit TF${ri+1} entscheiden:</p><div class="deps" role="group" aria-label="Hängt zusammen mit">${m.rows.map((o,oi)=>o===r?"":`<button type="button" class="depchip ${r.deps.includes(o.id)?"on":""}" data-mkdep="${ri}|${oi}" aria-pressed="${r.deps.includes(o.id)}" title="${esc(o.fn||"Teilfunktion "+(oi+1))}">TF${oi+1}</button>`).join("")}</div></div></details>`;})()}</td>${Array.from({length:cols},(_,i)=>`<td><textarea rows="1" data-mk="idea" data-r="${ri}" data-i="${i}" ${ro?"readonly":""} aria-label="TF${ri+1}, Lösung ${i+1}">${esc(r.ideas[i]||"")}</textarea>${usedBy(r,r.ideas[i]).map(k=>`<span class="mk-use">${esc(k.name)}</span>`).join("")}</td>`).join("")}<td style="white-space:nowrap">${ro?"":`<button class="btn sm" data-mkmv="${ri}|-1" ${ri===0?"disabled":""} aria-label="Zeile nach oben" title="nach oben">↑</button> <button class="btn sm" data-mkmv="${ri}|1" ${ri===m.rows.length-1?"disabled":""} aria-label="Zeile nach unten" title="nach unten">↓</button> <button class="btn sm" data-mkins="${ri}" aria-label="Neue Zeile darunter einfügen" title="Zeile darunter einfügen">+</button> <button class="btn sm" data-mkdel="${ri}" aria-label="Zeile löschen" title="löschen">×</button>`}</td></tr>`;});
   h+=`</tbody></table></div>`;
   return h;
 };
