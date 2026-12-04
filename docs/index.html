@@ -443,7 +443,7 @@ h3 a.small:hover{text-decoration:underline}
 "use strict";
 /* ---------- Konfiguration ---------- */
 const NAV = [
-  ["Steuerung",[["start","Übersicht"],["zeitleiste","Terminleiste","deadlines"],["postfach","Postfach","postfach"],["offen","Aufgaben","tasks"],["entscheidungen","Entscheidungen","decisions"]]],
+  ["Steuerung",[["start","Übersicht"],["zeitleiste","Terminleiste","deadlines"],["postfach","Postfach","postfach"],["offen","Aufgaben","tasks"],["entscheidungen","Entscheidungen","tasks"]]],
   ["Ablage",[["dateien","Archiv","files"]]],
   ["Pflichtenheft",[["anforderungen","Anforderungen","reqs"],["aenderungsdoku","Änderungsdoku","changes"]]],
   ["Lösungsphase",[["sensoren","Sensorvergleich","sensors"],["morpho","Morph. Kasten"],["variantenauswahl","Variantenauswahl"],["bewertung","Bewertung"],["rechner","Rechner"],["messhelix","Messhelix 3D"]]],
@@ -452,11 +452,13 @@ const NAV = [
 ];
 const COLLS = ["deadlines","packages","tasks","reqs","changes","kilog","sensors","sources","doku","checks","tools","files","postfach","optionen","freitage"];
 const WHO = ["Janek","Baidinger","Graudejus","FSL"];
+const WHO0 = ["",...WHO];
 const CHATS = ["","00 Cockpit","01 AS/Klärung","02 Pflichtenheft","03 Projektplan","04 Meilensteine","05 Messtechnik","06 Spann/Handhabung","07 Bewertung","08 CAD","09 Messprozess/Unterlagen","10 Doku","11 Präsentation"];
 
+const taskFields=st=>[["title","Titel","text"],["note","Inhalt (Frage bzw. Entscheidung)","area"],["topic","Bezug (z. B. Anf. 2.1)","text"],["who","Wer führt durch","select",WHO0,"r1"],["ask","Wen fragen","multi",WHO0,"r1"],["due","Fällig bis","date",null,"r2"],["prio","Priorität","select",["1","2","3"],"r2"],["status","Status","select",st,"r2"],["by","Entschieden von","select",WHO0,"r3"],["date","Datum","date",null,"r3"],["reason","Begründung (warum)","area"],["source","Quelle / Vorschlag von","text"]];
 const LISTS = {
   tasks:{coll:"tasks",title:"Aufgabe",
-    fields:[["title","Titel","text"],["note","Inhalt (Frage bzw. Entscheidung)","area"],["topic","Bezug (z. B. Anf. 2.1)","text"],["who","Wer führt durch","select",["","Janek","Baidinger","Graudejus","FSL"],"r1"],["ask","Wen fragen","multi",["","Janek","Baidinger","Graudejus","FSL"],"r1"],["due","Fällig bis","date",null,"r2"],["prio","Priorität","select",["1","2","3"],"r2"],["status","Status","select",["offen","in Arbeit","erledigt","entfallen"],"r2"],["by","Entschieden von","select",["","Janek","Baidinger","Graudejus","FSL"],"r3"],["date","Datum","date",null,"r3"],["reason","Begründung (warum)","area"],["source","Quelle / Vorschlag von","text"],["nr","Nummer","text"],["entscheidung","Gehört zu Entscheidung","dec"],["antwort","Antwort (Ergebnis der Frage)","area"]],
+    fields:[...taskFields(["offen","in Arbeit","erledigt","entfallen"]),["nr","Nummer","text"],["entscheidung","Gehört zu Entscheidung","dec"],["antwort","Antwort (Ergebnis der Frage)","area"]],
     def:{status:"offen",prio:"2",who:"Janek"}},
   deadlines:{coll:"deadlines",title:"Termine",
     fields:[["title","Termin","text"],["date","Datum","date"],["approx","Datum ungefähr (ca.)","bool"],["kind","Art","select",["schule","betrieb"]],["status","Status","select",["geplant","erledigt"]],["note","Notiz","area"]],
@@ -468,11 +470,11 @@ const LISTS = {
     fields:[["nr","Nr.","text"],["group","Hauptmerkmal","text"],["art","Art","select",["F","M","W","–"]],["text","Anforderung","area"],["sym","Symbol","text"],["min","min.","text"],["exact","exakt","text"],["max","max.","text"],["unit","Einheit","text"],["status","Status","select",["offen","bestätigt"]],["source","Quelle","text"],["date","Datum","date"],["note","Bemerkung","area"]],
     def:{art:"F",status:"offen"}},
   decisions:{coll:"tasks",title:"Entscheidung",
-    fields:[["nr","Nummer","text"],["title","Titel","text"],["note","Inhalt (Frage bzw. Entscheidung)","area"],["topic","Bezug (z. B. Anf. 2.1)","text"],["who","Wer führt durch","select",["","Janek","Baidinger","Graudejus","FSL"],"r1"],["ask","Wen fragen","multi",["","Janek","Baidinger","Graudejus","FSL"],"r1"],["due","Fällig bis","date",null,"r2"],["prio","Priorität","select",["1","2","3"],"r2"],["status","Status","select",["offen","entschieden","entfallen"],"r2"],["by","Entschieden von","select",["","Janek","Baidinger","Graudejus","FSL"],"r3"],["date","Datum","date",null,"r3"],["reason","Begründung (warum)","area"],["source","Quelle / Vorschlag von","text"],["optionen","Betrachtete Optionen","area"],["konsequenzen","Konsequenzen","area"],["ersetzt","Ersetzt (ID der aufgehobenen Entscheidung)","text"],["ersetzt_durch","Ersetzt durch (ID der neuen Entscheidung)","text"],["grund_entfallen","Grund, wenn ohne Nachfolger entfallen","area"]],def:{typ:"entscheidung",status:"offen",prio:"2"}},
+    fields:[["nr","Nummer","text"],...taskFields(["offen","entschieden","entfallen"]),["optionen","Betrachtete Optionen","area"],["konsequenzen","Konsequenzen","area"],["ersetzt","Ersetzt (ID der aufgehobenen Entscheidung)","text"],["ersetzt_durch","Ersetzt durch (ID der neuen Entscheidung)","text"],["grund_entfallen","Grund, wenn ohne Nachfolger entfallen","area"]],def:{typ:"entscheidung",status:"offen",prio:"2"}},
   changes:{coll:"changes",title:"Änderungsdoku Pflichtenheft (Kap. 6)",
     fields:[["ver","Version","text"],["date","Datum","date"],["chap","Kapitel","text"],["change","Änderung","area"],["reason","Grund","area"],["by","Entschieden von","text"]],def:{}},
   postfach:{coll:"postfach",title:"Postfach-Eintrag",
-    fields:[["kind","Zielkategorie","select",["aufgabe","entscheidung","aenderung","abschluss","kilog","daten"]],["title","Titel","text"],["detail","Inhalt (bei KI-Logbuch: Art der Hilfe)","area"],["fach","Fachlicher Text durch KI (nur KI-Logbuch)","bool"],["who","Wer führt durch","select",["","Janek","Baidinger","Graudejus","FSL"],"r1"],["ask","Wen fragen","multi",["","Janek","Baidinger","Graudejus","FSL"],"r1"],["due","Bis","date",null,"r2"],["prio","Priorität","select",["1","2","3"],"r2"],["stand","Status","select",["offen","in Arbeit","erledigt","entfallen"],"r2"],["vorschlag","Quelle / Vorschlag von","text"],["beleg","Beleg (Dokument, nur bei Abschluss)","text"],["ziel","Betrifft Eintrag (ID, nur bei Abschluss)","text"],["coll","Sammlung im Cockpit (nur bei Daten)","text"],["docId","ID des Datensatzes zum Überschreiben (nur bei Daten, leer = neu)","text"],["date","Datum","date"],["status","Eingang","select",["neu","übernommen","verworfen"]]],
+    fields:[["kind","Zielkategorie","select",["aufgabe","entscheidung","aenderung","abschluss","kilog","daten"]],["title","Titel","text"],["detail","Inhalt (bei KI-Logbuch: Art der Hilfe)","area"],["fach","Fachlicher Text durch KI (nur KI-Logbuch)","bool"],["who","Wer führt durch","select",WHO0,"r1"],["ask","Wen fragen","multi",WHO0,"r1"],["due","Bis","date",null,"r2"],["prio","Priorität","select",["1","2","3"],"r2"],["stand","Status","select",["offen","in Arbeit","erledigt","entfallen"],"r2"],["vorschlag","Quelle / Vorschlag von","text"],["beleg","Beleg (Dokument, nur bei Abschluss)","text"],["ziel","Betrifft Eintrag (ID, nur bei Abschluss)","text"],["coll","Sammlung im Cockpit (nur bei Daten)","text"],["docId","ID des Datensatzes zum Überschreiben (nur bei Daten, leer = neu)","text"],["date","Datum","date"],["status","Eingang","select",["neu","übernommen","verworfen"]]],
     def:{kind:"aufgabe",status:"neu",stand:"offen",prio:"2",who:"Janek"}},
   kilog:{coll:"kilog",title:"KI-Logbuch",
     fields:[["date","Datum","date"],["help","Art der Hilfe","area"],["fach","Fachlicher Text durch KI","bool"]],def:{}},
@@ -615,12 +617,12 @@ function getTool(id,def){return S.tmp["tool_"+id]||(tool(id)?JSON.parse(JSON.str
 function navHtml(){
   let h=`<div style="padding:0 0 10px"><button class="btn" id="srchbtn" style="width:100%">Suchen</button><button class="btn pri" id="pendgo" style="width:100%;margin-top:8px">Aktualisieren</button></div>`;
   NAV.forEach(([g,items])=>{h+=`<div class="navgrp">${g}</div>`;items.forEach(([k,l,c])=>{
-    let cnt="";if(c){const arr=S.data[c]||[];let n=arr.length;
-      if(c==="tasks")n=arr.filter(x=>isAufg(x)&&colOf(x)!=="erledigt").length;
-      if(c==="postfach")n=arr.filter(x=>x.status==="neu").length;
-      if(k==="entscheidungen")n=S.data.tasks.filter(x=>x.typ==="entscheidung"&&(x.status||"offen")==="offen").length;
-      if(c==="reqs")n=new Set(reqWarnings().map(w=>w[0])).size;
-      cnt=`<span class="cnt">${n}</span>`;}
+    let cnt="";if(c){const arr=S.data[c]||[];let n=arr.length,tt="Einträge";
+      if(c==="tasks"){n=arr.filter(x=>isAufg(x)&&colOf(x)!=="erledigt").length;tt="offene Aufgaben";}
+      if(c==="postfach"){n=arr.filter(x=>x.status==="neu").length;tt="neue Vorschläge";}
+      if(k==="entscheidungen"){n=arr.filter(x=>x.typ==="entscheidung"&&(x.status||"offen")==="offen").length;tt="offene Entscheidungen";}
+      if(c==="reqs"){n=new Set(reqWarnings().map(w=>w[0])).size;tt="Anforderungen mit Hinweis";}
+      cnt=`<span class="cnt" title="${n} ${tt}">${n}</span>`;}
     h+=`<a href="#${k}" class="${S.view===k?"on":""}">${l}${cnt}</a>`;});});
   return h;
 }
