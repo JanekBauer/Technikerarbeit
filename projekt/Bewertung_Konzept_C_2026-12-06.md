@@ -2,7 +2,7 @@
 
 Stand 06.12.2026 · KI (Claude Code) · Vorschlag, keine Festlegung. Aufgabe T-012 („Konzept C mit Punkten bewerten“).
 
-Grundlagen: Kriterien, Stufen und Gewichte aus `projekt/Entwurf_Bewertungskriterien_PH-V0.7_2026-12-04.md` (eingetragen unter Werkzeuge, Bewertung). Beschreibung von Konzept C in `cockpit/daten/tools.json` (Variantenauswahl). Rauschschwellen aus dem Fragenkatalog für den Herstellertermin (f-010). Rauschwerte aus `projekt/Entscheidungsvorlage_E-014_E-015_2026-12-04.md`.
+Grundlagen: Kriterien, Stufen und Gewichte aus `projekt/Entwurf_Bewertungskriterien_PH-V0.7_2026-12-04.md` (eingetragen unter Werkzeuge, Bewertung). Beschreibung von Konzept C in `cockpit/daten/tools.json` (Variantenauswahl). Rauschschwellen aus dem Fragenkatalog für den Herstellertermin (V1 f-010 vom 04.12., V2 vom 06.12.2026 mit denselben Schwellen). Rauschwerte aus `projekt/Entscheidungsvorlage_E-014_E-015_2026-12-04.md`.
 
 Kennzeichnung: **[DB]** Datenblattwert, **[R]** eigene Rechnung, **[A]** Annahme.
 
@@ -36,7 +36,7 @@ Konzept C bleibt auch mit dem Vorschlag klar vor A und B. Den Ausschlag geben K3
 
 ### Schwellen
 
-Aus dem Fragenkatalog (f-010), Rechnung %GRR = 6 · σ / T für die Zylinderform:
+Aus dem Fragenkatalog, Rechnung %GRR = 6 · σ / T für die Zylinderform:
 
 | Grenze | Edelstahl (T = 25 µm) | NiTi (T = 10 µm) |
 |---|---|---|
@@ -51,7 +51,7 @@ Mit einem Mittelwert aus N Abtastungen je Winkelklasse (nur wenn E-015 Option b 
 
 - σ der Einzelabtastung bei 16 000/s: etwa 2,26 µm (±0,1 µm als ±2σ bei 2048-facher Mittelung [DB], mit √2048 zurückgerechnet [R]).
 - Bei 4 000/s: etwa 1,13 µm, wenn das Rauschen mit der vierfachen Belichtungszeit um √4 sinkt [A]. Ob das stimmt, ist Herstellerfrage 2a.
-- Konzept C dreht 180° je 2 mm, also 750 U/min bei 50 mm/s. Je 2 mm fallen 160 Abtastungen an, je 5°-Klasse etwa 4,4 [R]. (Der Fragenkatalog nennt „4 Werte je 10°“; das gilt für 360° je 2 mm.)
+- Konzept C dreht 180° je 2 mm, also 750 U/min bei 50 mm/s. Je 2 mm fallen 160 Abtastungen an, je 5°-Klasse etwa 4,4 [R]. (Der Fragenkatalog nennt „etwa 4 Werte je 10°-Klasse“; das gilt für 360° je 2 mm, bei 180° sind es etwa 9.)
 
 | Auswertung | σ des Werts | Edelstahl %GRR | NiTi %GRR | K1 |
 |---|---|---|---|---|
