@@ -58,7 +58,7 @@ Ergebnis: Nutzwert 2,02, Erfüllung 51 % [R]. B läge dann vor A, aber weiter kl
 
 ## 5. Offen
 
-1. Konzept B: Dreht das Rohr (Morph. Kasten) oder steht es (Punkte im Cockpit)? Davon hängen K2 und K3 ab.
+1. ~~Konzept B: Dreht das Rohr?~~ Geklärt: Das Rohr dreht (Janek, 08.12.2026). Abschnitt 4 gilt damit nicht.
 2. Stützen über die Länge bei A und B: in die Beschreibungen aufnehmen (Feld „Offene Punkte und Risiken“).
 3. K1 für alle Konzepte nach den Herstellerantworten am 11.12. neu setzen (Bewertung C, Abschn. 4).
 4. K9: Normal für A und B (Einstellmeister je Ø oder Stufendorn) festlegen.
