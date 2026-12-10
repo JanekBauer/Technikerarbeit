@@ -1210,14 +1210,14 @@ VIEWS.rechner=()=>{
 };
 /* GRR-Rechner (Konzept A, Mittelung je Winkelklasse). Formeln: projekt/ bzw. Kennwerte_Konzept_A_mit_Mittelung_2026-12-09 */
 const GRR_DEF={se:0.68,T:10,w2:"nein",f:16000,a:2,v:50,K:18,G:10,ant:100,L:3000};
-const GRR_SENS={ls9006:["Keyence LS-9006 (σ ≈ 0,68 µm, 16 000/s)",{se:0.68,f:16000}],ls9030:["Keyence LS-9030 (σ ≈ 2,3 µm, 16 000/s)",{se:2.3,f:16000}],ls9030a:["Keyence LS-9030 (σ ≈ 1,13 µm, Rechnung 07.12.)",{se:1.13,f:16000}],tmx5040:["Keyence TM-X5040 (σ ≈ 0,04 µm je Bild, ≈ 330/s)",{se:0.04,f:330}],lsm:["Mitutoyo LSM-50x (σ ≈ 0,48 µm, 3 200/s)",{se:0.48,f:3200}],xls:["Aeroel XLS (σ ≈ 0,38 µm, 1 500/s)",{se:0.38,f:1500}]};
+const GRR_SENS={ls9006:["Keyence LS-9006",{se:0.68,f:16000}],ls9030:["Keyence LS-9030",{se:2.3,f:16000}],tmx5040:["Keyence TM-X5040",{se:0.04,f:330}],lsm:["Mitutoyo LSM-50x",{se:0.48,f:3200}],xls:["Aeroel XLS",{se:0.38,f:1500}]};
 const GRR_MERK={niti:["Zylinderform NiTi (T = 10 µm)",{T:10}],ss:["Zylinderform Edelstahl (T = 25 µm)",{T:25}],dm:["Durchmesser ±13 µm (T = 26 µm, ohne √2)",{T:26,w2:"nein"}]};
 function grrPanel(){
   const g=Object.assign({},GRR_DEF,lsGet("grr",{}));
   const fld=(id,lab,val)=>`<label for="g_${id}">${lab}<input id="g_${id}" type="number" step="any" value="${esc(val)}"></label>`;
   const opt=(o)=>`<option value="">– Vorlage wählen –</option>`+Object.entries(o).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join("");
   return `<div class="panel calc" style="margin-top:14px"><h3>Reicht die Wiederholpräzision? (%GRR mit Mittelung)</h3>
-   <p class="small muted">Ein Messwert ist der Mittelwert aller Abtastungen einer Winkelklasse. Ob der Betrieb die Mittelung zulässt, ist offen (PH 2.7, E-015). σ-Werte der Vorlagen sind meist aus Datenblättern zurückgerechnet.</p>
+   <p class="small muted">Ein Messwert ist der Mittelwert aller Abtastungen einer Winkelklasse. Ob der Betrieb die Mittelung zulässt, ist offen (PH 2.7, E-015). Die Sensor-Vorlage setzt σ_e und Abtastrate aus Datenblättern ein (σ_e meist zurückgerechnet, z. B. LS-9030 2,3 µm; die Rechnung vom 07.12. hatte 1,13 µm). Beide Felder lassen sich überschreiben.</p>
    <div class="in"><label for="g_ps">Sensor-Vorlage<select id="g_ps">${opt(GRR_SENS)}</select></label><label for="g_pm">Merkmal-Vorlage<select id="g_pm">${opt(GRR_MERK)}</select></label></div>
    <fieldset><legend>Sensor und Merkmal</legend><div class="in">
     ${fld("se","σ_e Einzelabtastung (µm)",g.se)}${fld("T","Toleranz T (µm)",g.T)}
