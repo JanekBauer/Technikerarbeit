@@ -1185,7 +1185,7 @@ const CASES={ss:{n:"Zwei Stützen, gelenkig (Einfeldträger)",k:5/384},ff:{n:"Be
 VIEWS.rechner=()=>{
   const c=lsGet("calc",{mat:"nitinol",E:"",D:6.5,s:0.3,L:300,cs:"ss",fz:0.01,dmin:1.0,dmax:6.5,tol:10});
   const fld=(id,lab,val,extra="")=>`<label for="c_${id}">${lab}<input id="c_${id}" type="number" step="any" value="${esc(val)}" ${extra}></label>`;
-  return `<div class="head"><div><h1>Rechner</h1><p>Zwei schnelle Prüfungen: Wie stark hängt ein Rohr zwischen zwei Stützen durch? Welche Sensoren decken den Durchmesserbereich ab? Zum Kontrollieren eigener Rechnungen; Rechenweg und Quellen stehen in der Doku.</p></div></div>
+  return `<div class="head"><div><h1>Rechner</h1><p>Drei schnelle Prüfungen: Wie stark hängt ein Rohr zwischen zwei Stützen durch? Welche Sensoren decken den Durchmesserbereich ab? Reicht die Wiederholpräzision eines Sensors mit Mittelung für %GRR? Zum Kontrollieren eigener Rechnungen; Rechenweg und Quellen stehen in der Doku.</p></div></div>
   <div class="panel calc rc"><h3>Wie stark hängt das Rohr durch?</h3>
    <div class="rc-grid">
     <div class="rc-in">
@@ -1204,8 +1204,43 @@ VIEWS.rechner=()=>{
    <div class="in">${fld("dmin","Kleinster Rohrdurchmesser (mm)",c.dmin)}${fld("dmax","Größter Rohrdurchmesser (mm)",c.dmax)}${fld("tol","Toleranz T (µm)",c.tol)}</div>
    <div class="toolbar" style="margin:4px 0 0"><span id="r_sum" class="small"></span><label class="small rc-only"><input type="checkbox" id="c_only" ${lsGet("calcOnly",false)?"checked":""}> nur passende zeigen</label></div>
    <div id="r_sens"></div>
-   <p class="note">Faustregel (Goldene Regel der Messtechnik): Messunsicherheit höchstens T/10, kritisch bis T/5. Daten der Sensoren pflegst du unter „Sensorvergleich“.</p></div>`;
+   <p class="note">Faustregel (Goldene Regel der Messtechnik): Messunsicherheit höchstens T/10, kritisch bis T/5. Daten der Sensoren pflegst du unter „Sensorvergleich“.</p></div>
+  ${grrPanel()}`;
 };
+/* GRR-Rechner (Konzept A, Mittelung je Winkelklasse). Formeln: projekt/ bzw. Kennwerte_Konzept_A_mit_Mittelung_2026-12-09 */
+const GRR_DEF={se:0.68,T:10,w2:"nein",f:16000,a:2,v:50,K:18,G:10,ant:100,L:3000};
+const GRR_SENS={ls9006:["Keyence LS-9006 (σ ≈ 0,68 µm, 16 000/s)",{se:0.68,f:16000}],ls9030:["Keyence LS-9030 (σ ≈ 2,3 µm, 16 000/s)",{se:2.3,f:16000}],ls9030a:["Keyence LS-9030 (σ ≈ 1,13 µm, Rechnung 07.12.)",{se:1.13,f:16000}],tmx5040:["Keyence TM-X5040 (σ ≈ 0,04 µm je Bild, ≈ 330/s)",{se:0.04,f:330}],lsm:["Mitutoyo LSM-50x (σ ≈ 0,48 µm, 3 200/s)",{se:0.48,f:3200}],xls:["Aeroel XLS (σ ≈ 0,38 µm, 1 500/s)",{se:0.38,f:1500}]};
+const GRR_MERK={niti:["Zylinderform NiTi (T = 10 µm)",{T:10}],ss:["Zylinderform Edelstahl (T = 25 µm)",{T:25}],dm:["Durchmesser ±13 µm (T = 26 µm, ohne √2)",{T:26,w2:"nein"}]};
+function grrPanel(){
+  const g=Object.assign({},GRR_DEF,lsGet("grr",{}));
+  const fld=(id,lab,val)=>`<label for="g_${id}">${lab}<input id="g_${id}" type="number" step="any" value="${esc(val)}"></label>`;
+  const opt=(o)=>`<option value="">– Vorlage wählen –</option>`+Object.entries(o).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join("");
+  return `<div class="panel calc" style="margin-top:14px"><h3>Reicht die Wiederholpräzision? (%GRR mit Mittelung)</h3>
+   <p class="small muted">Ein Messwert ist der Mittelwert aller Abtastungen einer Winkelklasse. Ob der Betrieb die Mittelung zulässt, ist offen (PH 2.7, E-015). σ-Werte der Vorlagen sind meist aus Datenblättern zurückgerechnet.</p>
+   <div class="in"><label for="g_ps">Sensor-Vorlage<select id="g_ps">${opt(GRR_SENS)}</select></label><label for="g_pm">Merkmal-Vorlage<select id="g_pm">${opt(GRR_MERK)}</select></label></div>
+   <fieldset><legend>Sensor und Merkmal</legend><div class="in">
+    ${fld("se","σ_e Einzelabtastung (µm)",g.se)}${fld("T","Toleranz T (µm)",g.T)}
+    <label for="g_w2">Formdifferenz mit √2<select id="g_w2"><option value="nein" ${g.w2!=="ja"?"selected":""}>nein (c = 1)</option><option value="ja" ${g.w2==="ja"?"selected":""}>ja (c = √2)</option></select></label>
+    ${fld("f","Abtastrate f (1/s)",g.f)}</div></fieldset>
+   <fieldset><legend>Anlage und Budget</legend><div class="in">
+    ${fld("a","Messpunktabstand a (mm)",g.a)}${fld("v","Vorschub v (mm/s)",g.v)}${fld("K","Winkelklassen K je 180°",g.K)}
+    ${fld("G","Zulässiger %GRR G (%)",g.G)}${fld("ant","Sensor-Anteil an der Varianz (%)",g.ant)}${fld("L","Rohrlänge L (mm)",g.L)}</div></fieldset>
+   <div class="res" id="g_out" aria-live="polite"></div>
+   <details ${keep("grrWay",false)}><summary class="small">Rechenweg</summary><p class="note">k = f·a / (v·K) verfügbare Abtastungen je Winkelklasse · %GRR = 6·c·σ_e / (T·√k) · Grenze G_eff = G·√Anteil · k nötig = (6·c·σ_e / (G_eff·T))² · f min = k nötig·K·v / a · v max = f·a / (k nötig·K) · σ_e max = G_eff·T·√k / (6·c). Annahme: Rauschen unkorreliert. Ampel: grün bis 90 % von G_eff, gelb bis G_eff, rot darüber oder bei k &lt; 1. Prüfwert LS-9006 (0,68 µm, T 10, 16 000/s, 2 mm, 50 mm/s, K 18): k ≈ 35,6, 6,8 % ohne / 9,7 % mit √2. Dieselbe Rechnung liegt als Excel im Projektordner (GRR_Rechner_Konzept_A).</p></details></div>`;
+}
+function grrRun(){
+  const ids=["se","T","w2","f","a","v","K","G","ant","L"];const g={};ids.forEach(k=>{const el=$("#g_"+k);if(el)g[k]=el.value;});lsSet("grr",g);
+  const se=num(g.se),T=num(g.T),f=num(g.f),a=num(g.a),v=num(g.v),K=num(g.K),G=num(g.G)/100,ant=num(g.ant)/100,L=num(g.L);const c=g.w2==="ja"?Math.SQRT2:1;
+  const out=$("#g_out");if(!out)return;
+  if(![se,T,f,a,v,K,G,ant].every(x=>isFinite(x)&&x>0)){out.innerHTML=`<span class="muted">Bitte alle Felder mit Werten größer 0 füllen.</span>`;return;}
+  const k=f*a/(v*K),grr=6*c*se/(T*Math.sqrt(k)),Ge=G*Math.sqrt(ant),kn=Math.pow(6*c*se/(Ge*T),2);
+  const fmin=kn*K*v/a,vmax=f*a/(kn*K),semax=Ge*T*Math.sqrt(k)/(6*c);
+  const st=k<1?pill("k < 1","p-bad"):grr<=0.9*Ge?pill("erfüllt","p-ok"):grr<=Ge?pill("knapp","p-warn"):pill("nicht erfüllt","p-bad");
+  const t=(x)=>x>=120?f2(x/60,1)+" min":f2(x,0)+" s";
+  out.innerHTML=`<div class="rc-big">${st} %GRR <span class="v">${f2(grr*100,1)} %</span> <span class="muted">Grenze ${f2(Ge*100,1)} %</span></div>
+   <p class="rc-say">Je Winkelklasse stehen <b class="num">${f2(k,1)}</b> Abtastungen zur Verfügung, nötig sind <b class="num">${f2(kn,1)}</b> (Reserve ${f2(k/kn,2)}-fach). ${k>=kn?`Der Vorschub darf bis <b class="num">${f2(vmax,1)} mm/s</b> steigen.`:`Dafür muss der Vorschub auf <b class="num">${f2(vmax,1)} mm/s</b> sinken (Messzeit ${t(L/vmax)}) oder die Abtastrate auf <b class="num">${f2(fmin,0)}/s</b> steigen.`}</p>
+   <div class="small muted">σ je Winkelklassenwert ${f2(se/Math.sqrt(k),3)} µm · zulässige σ_e ${f2(semax,3)} µm · nötige Abtastrate ${f2(fmin,0)}/s · Messzeit bei v ${t(L/v)}${k<1?" · Weniger als eine Abtastung je Klasse: Klassen oder Vorschub verringern.":""}</div>`;
+}
 VIEWS_after.rechner=()=>{
   const ids=["mat","E","D","s","L","cs","fz","dmin","dmax","tol"];
   const sketch=(f,fz,L,ok)=>{const W=420,H=120,x0=40,x1=W-40,y=46;const sag=fz>0?Math.min(52,Math.max(4,f/fz*26)):20;const lim=fz>0?Math.min(52,26):null;
@@ -1245,6 +1280,10 @@ VIEWS_after.rechner=()=>{
   ids.forEach(k=>{const el=$("#c_"+k);if(el){el.oninput=run;el.onchange=run;}});
   const oc=$("#c_only");if(oc)oc.onchange=()=>{lsSet("calcOnly",oc.checked);run();};
   run();
+  ["se","T","w2","f","a","v","K","G","ant","L"].forEach(k=>{const el=$("#g_"+k);if(el){el.oninput=grrRun;el.onchange=grrRun;}});
+  const pre=(id,tab)=>{const el=$("#g_"+id);if(el)el.onchange=()=>{const p=tab[el.value];if(!p)return;Object.entries(p[1]).forEach(([k,v])=>{const i=$("#g_"+k);if(i)i.value=v;});el.value="";grrRun();};};
+  pre("ps",GRR_SENS);pre("pm",GRR_MERK);
+  grrRun();
 };
 
 /* ---------- Messhelix 3D ---------- */
