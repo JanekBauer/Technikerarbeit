@@ -303,6 +303,7 @@ h3 a.small:hover{text-decoration:underline}
 .rc details>summary,.calc details>summary{cursor:pointer;color:var(--accent)}
 @media (max-width:800px){.rc-grid{grid-template-columns:1fr}}
 .calc{grid-template-columns:minmax(0,1fr)}
+.calc .rc-pick{display:grid;gap:3px;margin:6px 0 8px;max-width:520px}
 .calc .rc-only{margin-left:auto;display:inline-flex;color:var(--ink);gap:6px;align-items:center;white-space:nowrap;cursor:pointer}
 
 /* Messhelix: Bedienbereich */
@@ -1272,10 +1273,16 @@ VIEWS_after.rechner=()=>{
     const nFit=rows.filter(r=>r.fit).length,nA=rows.filter(r=>r.hasA).length;
     $("#r_sum").innerHTML=ss.length?`<b>${nFit} von ${ss.length}</b> Sensoren decken ${f2(dmin)} bis ${f2(dmax)} mm ab. ${nA?`Genauigkeit bei ${nA} bekannt.`:"Genauigkeit: bei allen fehlen die Daten."}`:"";
     const shown=only?rows.filter(r=>r.fit):rows;
-    $("#r_sens").innerHTML=ss.length?(shown.length?`<div class="tbl"><table><thead><tr><th>Sensor</th><th>Bereich</th><th>Ø-Bereich</th><th>Genauigkeit</th></tr></thead><tbody>${shown.map(({x,has,fit,a,hasA})=>{
+    const sid=r=>String(r.x.id||(r.x.maker+" "+r.x.model));
+    let sel=lsGet("calcSel","");if(sel!=="*"&&!shown.some(r=>sid(r)===sel))sel=shown.length?sid(shown[0]):"";
+    const pick=sel==="*"?shown:shown.filter(r=>sid(r)===sel);
+    const mark=r=>r.has?(r.fit?"✓ ":"✗ "):"? ";
+    const dd=shown.length?`<label class="rc-pick" for="c_sel">Sensor (${shown.length})<select id="c_sel">${shown.map(r=>`<option value="${esc(sid(r))}" ${sid(r)===sel?"selected":""}>${mark(r)}${esc(r.x.maker)} ${esc(r.x.model)}</option>`).join("")}<option value="*" ${sel==="*"?"selected":""}>Alle als Tabelle zeigen</option></select></label>`:"";
+    $("#r_sens").innerHTML=ss.length?(shown.length?`${dd}<div class="tbl"><table><thead><tr><th>Sensor</th><th>Bereich</th><th>Ø-Bereich</th><th>Genauigkeit</th></tr></thead><tbody>${pick.map(({x,has,fit,a,hasA})=>{
       const rok=has?(fit?pill("deckt ab","p-ok"):pill("deckt nicht ab","p-bad")):pill("Daten fehlen");
       const aok=hasA?(a<=tol/10?pill("≤ T/10","p-ok"):a<=tol/5?pill("≤ T/5","p-warn"):pill("> T/5","p-bad")):pill("Daten fehlen");
       return `<tr><td>${esc(x.maker)} ${esc(x.model)}</td><td class="num">${x.rmin!==""&&x.rmin!=null?f2(x.rmin)+"–"+f2(x.rmax)+" mm":"–"}</td><td>${rok}</td><td>${aok}</td></tr>`;}).join("")}</tbody></table></div>`:`<div class="empty">Kein Sensor deckt diesen Bereich ab.</div>`):`<div class="empty">Noch keine Sensoren angelegt.</div>`;
+    const cs=$("#c_sel");if(cs)cs.onchange=()=>{lsSet("calcSel",cs.value);run();};
   };
   ids.forEach(k=>{const el=$("#c_"+k);if(el){el.oninput=run;el.onchange=run;}});
   const oc=$("#c_only");if(oc)oc.onchange=()=>{lsSet("calcOnly",oc.checked);run();};
