@@ -66,7 +66,7 @@ Das gilt für A und B genauso, weil alle drei Konzepte denselben Sensor vorausse
 
 ### Abweichung zwischen zwei Rechnungen
 
-Die Analyse zur Helix (`projekt/Analyse_Projektstand_Helix_2026-12-04.md`, Abschn. 5.3) rechnet die Zylinderform als Differenz zweier Werte mit σ_Diff = √2 · σ. Der Fragenkatalog rechnet ohne √2. Mit √2 sind alle Schwellen um den Faktor 1,41 strenger (NiTi 10 %: 0,12 µm statt 0,17 µm). Die Spannweite vieler Werte wächst zudem mit n (Entscheidungsvorlage E-015). Vorschlag: vor dem 11.12. eine der beiden Rechnungen festlegen, damit die Herstellerantworten an einer Schwelle gemessen werden.
+Die Analyse zur Helix (`projekt/Analyse_Projektstand_Helix_2026-12-04.md`, Abschn. 5.3) rechnet die Zylinderform als Differenz zweier Werte mit σ_Diff = √2 · σ. Der Fragenkatalog rechnet ohne √2. Mit √2 sind alle Schwellen um den Faktor 1,41 strenger (NiTi 10 %: 0,12 µm statt 0,17 µm). Die Spannweite vieler Werte wächst zudem mit n (Entscheidungsvorlage E-015). Vorschlag: vor dem 11.12. eine der beiden Rechnungen festlegen, damit die Herstellerantworten an einer Schwelle gemessen werden. **Nachtrag 10.12.2026:** Janek hat festgelegt, dass ohne √2 gerechnet wird (NiTi 0,17 µm, Edelstahl 0,42 µm).
 
 ## 3. Neuer Punkt: Ring und feste Stützen
 
@@ -82,5 +82,5 @@ Alternative zum Prüfen: ein offener Ring (C-Form), der um die Stützen herumgre
 
 1. Herstellerantwort zu Frage 1, 2 und 2a (11.12.): Einzelabtastrauschen des LS-9030 bei 4 000/s. Danach K1 für alle Konzepte neu setzen.
 2. E-015: ob Winkelklassen zulässig sind. Ohne das ist K1 mit allen bisher bekannten Sensoren 0.
-3. Rechnung mit oder ohne √2 festlegen (Abschnitt 2).
+3. Rechnung mit oder ohne √2 festlegen (Abschnitt 2). Erledigt 10.12.2026: ohne √2.
 4. Stützen und Ring: Ausweichen der Stützen in die Beschreibung von Konzept C aufnehmen (Feld „Offene Punkte und Risiken“).

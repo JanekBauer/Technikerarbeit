@@ -118,7 +118,7 @@ Für Ø max − Ø min je Fenster muss der Winkel nicht genau bekannt sein. Es r
 
 ### 5.3 Messfähigkeit [R]
 
-- Zulässige Streuung je Einzelwert bei %GRR = 6 · σ / T ≤ 10 %: Ø (T = 26 µm) σ ≤ 0,43 µm. Zylinderform als Differenz zweier Werte (σ_Diff = √2 · σ, Annahme unabhängiger Werte): NiTi (T = 10 µm) σ ≤ 0,12 µm, Edelstahl (T = 25 µm) σ ≤ 0,29 µm.
+- Zulässige Streuung je Einzelwert bei %GRR = 6 · σ / T ≤ 10 %: Ø (T = 26 µm) σ ≤ 0,43 µm. Zylinderform, gerechnet ohne √2 (Festlegung Janek, 10.12.2026): NiTi (T = 10 µm) σ ≤ 0,17 µm, Edelstahl (T = 25 µm) σ ≤ 0,42 µm. Hinweis: Am 04.12. stand hier die Variante mit √2 (σ_Diff = √2 · σ: 0,12 / 0,29 µm); sie ist keine Rechenbasis mehr.
 - Der einzige geprüfte Herstellerwert für eine Einzelabtastung: Aeroel XLS13XY/1500, ±0,75 µm (2σ) bis Ø 3 mm, also σ ≈ 0,38 µm [H]. Für Keyence LS-9030 gibt es nur ±0,1 µm bei 2048-facher Mittelung [H]; die Schätzung ohne Mittelung liegt bei etwa 2,3 µm [S].
 - Nach T-007 gilt die strenge Lesart: Jede Messung ist ihr eigener Wert. Dann erfüllt nach heutiger Datenlage **kein** Sensor die NiTi-Zylinderform, auch nicht bei Stop-and-go. Die Helix ändert daran nichts.
 - **Mehr Abtastungen machen es unter der strengen Lesart schlechter.** Bei 16 kHz und 50 mm/s fallen je 2-mm-Fenster rund 640 Abtastungen je Achse an. Die Spannweite reinen Rauschens beträgt dann etwa 6,2 σ, bei 18 Winkeln nur 3,6 σ (Simulation, Normalverteilung). Mit σ = 0,38 µm ergibt das 2,4 µm Scheinform bei einem runden Rohr, mit σ = 2,3 µm etwa 14 µm, also mehr als die NiTi-Toleranz.
