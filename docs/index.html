@@ -1211,9 +1211,9 @@ VIEWS.rechner=()=>{
   ${grrPanel()}`;
 };
 /* GRR-Rechner (Konzept A, Mittelung je Winkelklasse). Formeln: projekt/ bzw. Kennwerte_Konzept_A_mit_Mittelung_2026-12-09 */
-const GRR_DEF={se:0.68,T:10,w2:"nein",f:16000,a:2,v:50,K:18,G:10,ant:100,L:3000};
+const GRR_DEF={se:0.68,T:10,f:16000,a:2,v:50,K:18,G:10,ant:100,L:3000};
 const GRR_SENS={ls9006:["Keyence LS-9006",{se:0.68,f:16000}],ls9030:["Keyence LS-9030",{se:2.3,f:16000}],tmx5040:["Keyence TM-X5040",{se:0.04,f:330}],lsm:["Mitutoyo LSM-50x",{se:0.48,f:3200}],xls:["Aeroel XLS",{se:0.38,f:1500}]};
-const GRR_MERK={niti:["Zylinderform NiTi (T = 10 µm)",{T:10}],ss:["Zylinderform Edelstahl (T = 25 µm)",{T:25}],dm:["Durchmesser ±13 µm (T = 26 µm, ohne √2)",{T:26,w2:"nein"}]};
+const GRR_MERK={niti:["Zylinderform NiTi (T = 10 µm)",{T:10}],ss:["Zylinderform Edelstahl (T = 25 µm)",{T:25}],dm:["Durchmesser ±13 µm (T = 26 µm)",{T:26}]};
 function grrPanel(){
   const g=Object.assign({},GRR_DEF,lsGet("grr",{}));
   const fld=(id,lab,val)=>`<label for="g_${id}">${lab}<input id="g_${id}" type="number" step="any" value="${esc(val)}"></label>`;
@@ -1223,21 +1223,20 @@ function grrPanel(){
    <div class="in"><label for="g_ps">Sensor-Vorlage<select id="g_ps">${opt(GRR_SENS)}</select></label><label for="g_pm">Merkmal-Vorlage<select id="g_pm">${opt(GRR_MERK)}</select></label></div>
    <fieldset><legend>Sensor und Merkmal</legend><div class="in">
     ${fld("se","σ_e Einzelabtastung (µm)",g.se)}${fld("T","Toleranz T (µm)",g.T)}
-    <label for="g_w2">Formdifferenz mit √2<select id="g_w2"><option value="nein" ${g.w2!=="ja"?"selected":""}>nein (c = 1)</option><option value="ja" ${g.w2==="ja"?"selected":""}>ja (c = √2)</option></select></label>
     ${fld("f","Abtastrate f (1/s)",g.f)}</div></fieldset>
    <fieldset><legend>Anlage und Budget</legend><div class="in">
     ${fld("a","Messpunktabstand a (mm)",g.a)}${fld("v","Vorschub v (mm/s)",g.v)}${fld("K","Winkelklassen K je 180°",g.K)}
     ${fld("G","Zulässiger %GRR G (%)",g.G)}${fld("ant","Sensor-Anteil an der Varianz (%)",g.ant)}${fld("L","Rohrlänge L (mm)",g.L)}</div></fieldset>
    <div class="res" id="g_out" aria-live="polite"></div>
-   <details ${keep("grrWay",false)}><summary class="small">Rechenweg</summary><p class="note">k = f·a / (v·K) verfügbare Abtastungen je Winkelklasse · %GRR = 6·c·σ_e / (T·√k) · Grenze G_eff = G·√Anteil · k nötig = (6·c·σ_e / (G_eff·T))² · f min = k nötig·K·v / a · v max = f·a / (k nötig·K) · σ_e max = G_eff·T·√k / (6·c). Annahme: Rauschen unkorreliert. Ampel: grün bis 90 % von G_eff, gelb bis G_eff, rot darüber oder bei k &lt; 1. Prüfwert LS-9006 (0,68 µm, T 10, 16 000/s, 2 mm, 50 mm/s, K 18): k ≈ 35,6, 6,8 % ohne / 9,7 % mit √2. Dieselbe Rechnung liegt als Excel im Projektordner (GRR_Rechner_Konzept_A).</p></details></div>`;
+   <details ${keep("grrWay",false)}><summary class="small">Rechenweg</summary><p class="note">k = f·a / (v·K) verfügbare Abtastungen je Winkelklasse · %GRR = 6·σ_e / (T·√k) · Grenze G_eff = G·√Anteil · k nötig = (6·σ_e / (G_eff·T))² · f min = k nötig·K·v / a · v max = f·a / (k nötig·K) · σ_e max = G_eff·T·√k / 6. Gerechnet wird ohne √2 (Janek, 10.12.2026). Annahme: Rauschen unkorreliert. Ampel: grün bis 90 % von G_eff, gelb bis G_eff, rot darüber oder bei k &lt; 1. Prüfwert LS-9006 (0,68 µm, T 10, 16 000/s, 2 mm, 50 mm/s, K 18): k ≈ 35,6, %GRR ≈ 6,8 %. Dieselbe Rechnung liegt als Excel im Projektordner (GRR_Rechner_Konzept_A).</p></details></div>`;
 }
 function grrRun(){
-  const ids=["se","T","w2","f","a","v","K","G","ant","L"];const g={};ids.forEach(k=>{const el=$("#g_"+k);if(el)g[k]=el.value;});lsSet("grr",g);
-  const se=num(g.se),T=num(g.T),f=num(g.f),a=num(g.a),v=num(g.v),K=num(g.K),G=num(g.G)/100,ant=num(g.ant)/100,L=num(g.L);const c=g.w2==="ja"?Math.SQRT2:1;
+  const ids=["se","T","f","a","v","K","G","ant","L"];const g={};ids.forEach(k=>{const el=$("#g_"+k);if(el)g[k]=el.value;});lsSet("grr",g);
+  const se=num(g.se),T=num(g.T),f=num(g.f),a=num(g.a),v=num(g.v),K=num(g.K),G=num(g.G)/100,ant=num(g.ant)/100,L=num(g.L);
   const out=$("#g_out");if(!out)return;
   if(![se,T,f,a,v,K,G,ant].every(x=>isFinite(x)&&x>0)){out.innerHTML=`<span class="muted">Bitte alle Felder mit Werten größer 0 füllen.</span>`;return;}
-  const k=f*a/(v*K),grr=6*c*se/(T*Math.sqrt(k)),Ge=G*Math.sqrt(ant),kn=Math.pow(6*c*se/(Ge*T),2);
-  const fmin=kn*K*v/a,vmax=f*a/(kn*K),semax=Ge*T*Math.sqrt(k)/(6*c);
+  const k=f*a/(v*K),grr=6*se/(T*Math.sqrt(k)),Ge=G*Math.sqrt(ant),kn=Math.pow(6*se/(Ge*T),2);
+  const fmin=kn*K*v/a,vmax=f*a/(kn*K),semax=Ge*T*Math.sqrt(k)/6;
   const st=k<1?pill("k < 1","p-bad"):grr<=0.9*Ge?pill("erfüllt","p-ok"):grr<=Ge?pill("knapp","p-warn"):pill("nicht erfüllt","p-bad");
   const t=(x)=>x>=120?f2(x/60,1)+" min":f2(x,0)+" s";
   const col=x=>x<=0.9*Ge?"var(--ok)":x<=Ge?"var(--warn)":"var(--bad)";
@@ -1263,9 +1262,9 @@ function grrRun(){
    <li>Während das Rohr ${f2(a,1)} mm vorrückt (${f2(tWin,0)} ms), misst der Sensor <b class="num">${f2(nWin,0)}</b> Mal.</li>
    <li>Diese Messungen verteilen sich auf ${f2(K,0)} Winkelklassen: <b class="num">${f2(k,1)}</b> je Klasse.</li>
    <li>Der Mittelwert aus ${f2(k,1)} Messungen streut √${f2(k,1)} = ${f2(Math.sqrt(k),1)}-mal weniger: σ von <b class="num">${f2(se,3)} µm</b> auf <b class="num">${f2(sw,3)} µm</b>.</li>
-   <li>Streubreite des Messsystems 6${c>1?" · √2":""} · σ = <b class="num">${f2(6*c*sw,2)} µm</b>. Das sind <b class="num">${f2(grr*100,1)} %</b> der Toleranz von ${f2(T,1)} µm (Grenze ${f2(Ge*100,1)} %).</li></ol>`;
+   <li>Streubreite des Messsystems 6 · σ = <b class="num">${f2(6*sw,2)} µm</b>. Das sind <b class="num">${f2(grr*100,1)} %</b> der Toleranz von ${f2(T,1)} µm (Grenze ${f2(Ge*100,1)} %).</li></ol>`;
   /* 4: Sensorvergleich mit denselben Einstellungen */
-  const sens=Object.values(GRR_SENS).map(([n,p])=>{const kk=p.f*a/(v*K);return {n,cur:Math.abs(p.se-se)<1e-9&&Math.abs(p.f-f)<1e-9,kk,g:6*c*p.se/(T*Math.sqrt(kk))};});
+  const sens=Object.values(GRR_SENS).map(([n,p])=>{const kk=p.f*a/(v*K);return {n,cur:Math.abs(p.se-se)<1e-9&&Math.abs(p.f-f)<1e-9,kk,g:6*p.se/(T*Math.sqrt(kk))};});
   const smx=Math.max(2*Ge,...sens.map(x=>x.g))*1.05,LW=150,bw=W-LW-70,rh=24;
   const cmp=`<svg viewBox="0 0 ${W} ${sens.length*rh+22}" width="100%" style="max-width:680px;display:block" role="img" aria-label="%GRR der Sensoren im Vergleich">
    ${sens.map((x,i)=>{const y=i*rh+4,wv=Math.max(2,x.g/smx*bw);return `<text x="${LW-8}" y="${y+14}" font-size="12" text-anchor="end" fill="var(--ink)" ${x.cur?'font-weight="600"':""}>${esc(x.n)}</text><rect x="${LW}" y="${y+3}" width="${wv}" height="15" fill="${x.kk<1?"var(--bad)":col(x.g)}" ${x.cur?'stroke="var(--ink)" stroke-width="1.5"':""}/><text x="${LW+wv+6}" y="${y+15}" font-size="11" fill="var(--ink)">${f2(x.g*100,1)} %${x.kk<1?" (k < 1)":""}</text>`;}).join("")}
@@ -1324,7 +1323,7 @@ VIEWS_after.rechner=()=>{
   ids.forEach(k=>{const el=$("#c_"+k);if(el){el.oninput=run;el.onchange=run;}});
   const oc=$("#c_only");if(oc)oc.onchange=()=>{lsSet("calcOnly",oc.checked);run();};
   run();
-  ["se","T","w2","f","a","v","K","G","ant","L"].forEach(k=>{const el=$("#g_"+k);if(el){el.oninput=grrRun;el.onchange=grrRun;}});
+  ["se","T","f","a","v","K","G","ant","L"].forEach(k=>{const el=$("#g_"+k);if(el){el.oninput=grrRun;el.onchange=grrRun;}});
   const pre=(id,tab)=>{const el=$("#g_"+id);if(el)el.onchange=()=>{const p=tab[el.value];if(!p)return;Object.entries(p[1]).forEach(([k,v])=>{const i=$("#g_"+k);if(i)i.value=v;});el.value="";grrRun();};};
   pre("ps",GRR_SENS);pre("pm",GRR_MERK);
   grrRun();
