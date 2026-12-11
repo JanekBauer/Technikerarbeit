@@ -1270,6 +1270,11 @@ function grrInfo(key){
    se:(()=>{const sel=$("#g_ps")&&$("#g_ps").value,m=sel&&GRR_SENS[sel]?[sel]:Object.entries(GRR_SENS).find(([,v])=>Math.abs(v[1].se-V.se)<1e-9),src=m&&GRR_SE_SRC[m[0]];
      const ex=!src?`Eigener Wert: σ_e = ${n(V.se,3)} µm`:src.st?`${src.n}: ${src.st[src.st.length-1]}`:src.N>1?`${src.n}: ±${n(src.ang,2)} µm bei N = ${n(src.N,0)} → ${n(src.ang,2)} / 2 · √${n(src.N,0)} = ${n(src.ang/2*Math.sqrt(src.N),2)} µm`:`${src.n}: ±${n(src.ang,2)} µm ohne Mittelung → ${n(src.ang,2)} / 2 = ${n(src.ang/2,3)} µm`;
      return {t:"σ_e Einzelabtastung",p:["Streuung einer einzelnen Messung (1σ). Zurückgerechnet aus der Herstellerangabe ±2σ nach N-facher Mittelung."],f:[`σ_e = (Angabe / 2) · √N`,ex]};})(),
+   sang:{t:"Herstellerangabe ±2σ",p:["Wiederholgenauigkeit aus dem Datenblatt. Sie gilt für den Mittelwert aus N Messungen, nicht für eine einzelne."],f:[`Angabe / 2 = σ des Mittelwerts`]},
+   sN:{t:"Mittelung N",p:["So viele Messungen hat der Hersteller für seine Angabe gemittelt."],f:[`Mitteln teilt die Streuung durch √N`]},
+   ssm:{t:"σ des Mittelwerts",p:["±2σ heißt zwei Standardabweichungen, also durch 2 teilen."],f:[`σ Mittelwert = Angabe / 2`]},
+   srN:{t:"√N",p:["Um diesen Faktor ist die Streuung durch das Mitteln kleiner geworden. Für σ_e wird sie wieder zurückgerechnet."],f:[`√N`]},
+   seq:{t:"σ_e aus Datenblatt",p:["Streuung einer einzelnen Messung, zurückgerechnet aus der Herstellerangabe."],f:[`σ_e = Angabe / 2 · √N`]},
    T:{t:"Toleranz T",p:["Erlaubte Schwankung des Merkmals, als ganze Breite."],f:[`T = ${n(V.T,1)} µm`],w:["Quelle: Pflichtenheft V0.8 (z. B. NiTi-Form 10 µm)."]},
    f:{t:"Abtastrate f",p:["Messungen des Sensors je Sekunde."],f:[`f = ${n(V.f,0)} /s → alle ${n(1e6/V.f,1)} µs eine Messung`],w:["Quelle: Datenblatt. Bei 2 Achsen doppelt gerechnet (Annahme)."]},
    a:{t:"Messpunktabstand a",p:["Strecke, deren Messungen zu einem Messpunkt zählen."],f:[`f · a / v = ${n(V.f,0)} · ${n(V.a,2)} / ${n(V.v,1)} = ${n(V.nWin,0)} Messungen je Messpunkt`],w:["Quelle: höchstens 2 mm (T-015, T-018)."]},
@@ -1375,7 +1380,13 @@ function grrRun(){
    <line x1="${LW+Ge/smx*bw}" y1="0" x2="${LW+Ge/smx*bw}" y2="${sens.length*rh+6}" stroke="var(--ink)" stroke-dasharray="4 3"/>
    <text x="${LW+Ge/smx*bw}" y="${sens.length*rh+18}" font-size="11" text-anchor="middle" fill="var(--ink)">Grenze ${f2(Ge*100,1)} %</text></svg>`;
   const row=(key,lab,val)=>`<tr><td><span class="grr-lb">${lab}${grrIb(key,lab)}</span></td><td class="num">${val}</td></tr>`;
+  const psel=$("#g_ps")&&$("#g_ps").value,src=psel&&GRR_SE_SRC[psel];
+  const seRows=!src?"":src.st?row("seq","σ_e aus Datenblatt ("+esc(src.n)+")",f2(src.r,2)+" µm"):
+   row("sang","Herstellerangabe ±2σ ("+esc(src.n)+")","±"+f2(src.ang,3)+" µm")+row("sN","Mittelung N im Datenblatt",f2(src.N,0)+"-fach")+
+   row("ssm","σ des Mittelwerts = Angabe / 2",f2(src.ang/2,3)+" µm")+row("srN","√N",f2(Math.sqrt(src.N),2))+
+   row("seq","σ_e = Angabe / 2 · √N",f2(src.ang/2*Math.sqrt(src.N),2)+" µm"+(Math.abs(src.ang/2*Math.sqrt(src.N)-se)>0.005?" (eingesetzt "+f2(se,2)+" µm)":""));
   const tbl=`<div class="tbl"><table class="grr-tbl"><tbody>
+   ${seRows}
    ${row("k","k verfügbare Abtastungen je Winkelklasse",f2(k,1))}
    ${row("sw","σ je Winkelklassenwert",f2(se/Math.sqrt(k),3)+" µm")}
    ${row("szul","σ zulässig je Winkelklassenwert",f2(Ge*T/6,3)+" µm")}
