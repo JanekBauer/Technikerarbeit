@@ -1339,7 +1339,7 @@ function grrPanel(){
   const opt=(o)=>`<option value="">eigene Werte</option>`+Object.entries(o).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join("");
   return `<div class="panel calc grr-p" id="g_panel" style="margin-top:14px"><h3>Reicht die Wiederholpräzision? (%GRR mit Mittelung)</h3>
    <p class="small muted">Ein Messwert ist der Mittelwert aller Abtastungen einer Winkelklasse. Ob der Betrieb die Mittelung zulässt, ist offen (PH 2.7, E-015). Die Sensor-Vorlage setzt σ_e und Abtastrate aus Datenblättern ein (σ_e meist zurückgerechnet, z. B. LS-9030 2,3 µm; die Rechnung vom 07.12. hatte 1,13 µm). Beide Felder lassen sich überschreiben.</p>
-   <div class="in"><label for="g_ps">Sensor-Vorlage<select id="g_ps">${opt(GRR_SENS)}</select></label><label for="g_pm">Merkmal-Vorlage<select id="g_pm">${opt(GRR_MERK)}</select></label><button type="button" class="btn grr-reset" style="align-self:end">Grundwerte laden</button></div>
+   <div class="in"><label for="g_ps">Sensor-Vorlage<select id="g_ps">${opt(GRR_SENS)}</select></label><label for="g_pm">Merkmal-Vorlage<select id="g_pm">${opt(GRR_MERK)}</select></label><button type="button" class="btn grr-reset" style="align-self:end">Sensorwerte zurücksetzen (LS-9006)</button></div>
    <fieldset><legend>Sensor und Merkmal</legend><div class="in">
     ${fld("se","σ_e Einzelabtastung (µm)",g.se)}${fld("T","Toleranz T (µm)",g.T)}
     ${fld("f","Abtastrate f (1/s)",g.f)}</div>
@@ -1426,14 +1426,14 @@ function grrRun(){
    ${row("semax","σ_e max zulässige Einzelstreuung",f2(semax,3)+" µm")}
    ${row("tz","Messzeit bei v",t(L/v))}
    ${row("tzm","Messzeit bei v max",t(L/vmax))}</tbody></table></div>`;
-  /* Abweichungen von den Grundwerten sichtbar machen (Sensor- und Merkmal-Vorlage gelten als gewollt) */
-  const LAB={se:"σ_e",f:"Abtastrate f",ang:"Angabe ±2σ",N:"Mittelung N",T:"Toleranz T",a:"Steigung P",v:"Vorschub v",K:"Winkelklassen K",G:"Zulässiger %GRR",ant:"Sensor-Anteil",n:"Gemittelte Messungen je Klasse"};
+  /* Sensorwerte ohne passende Sensor-Vorlage sichtbar machen; Anlage und Merkmal sind frei wählbar */
+  const LAB={se:"σ_e",f:"Abtastrate f",ang:"Angabe ±2σ",N:"Mittelung N"};
   const psV=$("#g_ps")?$("#g_ps").value:"",pmV=$("#g_pm")?$("#g_pm").value:"";
-  const skip=new Set([...(psV?["se","f","ang","N"]:[]),...(pmV?["T"]:[])]);
+  const skip=new Set(psV?["se","f","ang","N"]:[]);
   const dev=Object.keys(LAB).filter(k=>!skip.has(k)).filter(k=>k==="n"?String(g.n||"").trim()!=="":Math.abs(num(g[k])-num(GRR_DEF[k]))>1e-9)
-   .map(k=>`${LAB[k]} <b class="num">${esc(String(g[k]))}</b> (Grundwert ${k==="n"?"leer":esc(String(GRR_DEF[k]))})`);
+   .map(k=>`${LAB[k]} <b class="num">${esc(String(g[k]))}</b> (LS-9006: ${esc(String(GRR_DEF[k]))})`);
   if(!mit)dev.unshift(`Mittelung <b>aus</b> (Grundwert an)`);
-  const devH=dev.length?`<div class="grr-dev"><span>Abweichend von den Grundwerten: ${dev.join(" · ")}</span><button type="button" class="btn grr-reset">Grundwerte laden</button></div>`:"";
+  const devH=dev.length?`<div class="grr-dev"><span>Sensorwerte weichen vom Datenblatt ab: ${dev.join(" · ")}</span><button type="button" class="btn grr-reset">Sensorwerte zurücksetzen</button></div>`:"";
   out.innerHTML=`${devH}<div class="rc-big">${st} %GRR${grrIb("grr","%GRR")} <span class="v">${f2(grr*100,1)} %</span> <span class="muted">Grenze ${f2(Ge*100,1)} %</span></div>
    ${scale}
    <p class="rc-say">${!mit?`Ohne Mittelung zählt jede Messung einzeln. Dafür dürfte σ_e höchstens <b class="num">${f2(semax,3)} µm</b> sein (jetzt ${f2(se,3)} µm).`:k<kv?`Je Winkelklasse stehen <b class="num">${f2(kv,1)}</b> Abtastungen zur Verfügung, gemittelt werden nach deiner Eingabe nur <b class="num">${f2(k,1)}</b>. Nötig sind <b class="num">${f2(kn,1)}</b>. Feld „Gemittelte Messungen je Klasse“ leeren, dann werden alle genutzt.`:`Je Winkelklasse stehen <b class="num">${f2(k,1)}</b> Abtastungen zur Verfügung, nötig sind <b class="num">${f2(kn,1)}</b> (Reserve ${f2(k/kn,2)}-fach). ${k>=kn?`Der Vorschub darf bis <b class="num">${f2(vmax,1)} mm/s</b> steigen.`:`Dafür muss der Vorschub auf <b class="num">${f2(vmax,1)} mm/s</b> sinken (Messzeit ${t(L/vmax)}) oder die Abtastrate auf <b class="num">${f2(fmin,0)}/s</b> steigen.`}`}</p>
@@ -1488,19 +1488,19 @@ VIEWS_after.rechner=()=>{
   ids.forEach(k=>{const el=$("#c_"+k);if(el){el.oninput=run;el.onchange=run;}});
   const oc=$("#c_only");if(oc)oc.onchange=()=>{lsSet("calcOnly",oc.checked);run();};
   run();
-  ["se","T","f","a","v","K","G","ant","L","n","mit"].forEach(k=>{const el=$("#g_"+k);if(el){el.oninput=grrRun;el.onchange=grrRun;}});
+  ["se","T","f","a","v","K","G","ant","L","n","mit"].forEach(k=>{const el=$("#g_"+k);if(el){if(el.type==="checkbox")el.onchange=grrRun;else el.oninput=grrRun;}});
   const pre=(id,tab)=>{const el=$("#g_"+id);if(el)el.onchange=()=>{const p=tab[el.value];if(!p)return;Object.entries(p[1]).forEach(([k,v])=>{const i=$("#g_"+k);if(i)i.value=v;});grrRun();};};
   pre("ps",GRR_SENS);pre("pm",GRR_MERK);
   /* σ_e ↔ Angabe ±2σ und N: beide Richtungen */
   const rd=(x,d)=>String(Math.round(x*Math.pow(10,d))/Math.pow(10,d));
   const seI=$("#g_se"),angI=$("#g_ang"),NI=$("#g_N"),psI=$("#g_ps");
   const fromAng=()=>{const A=num(angI.value),N=num(NI.value);if(A>0&&N>=1)seI.value=rd(A/2*Math.sqrt(N),4);grrRun();};
-  if(angI){angI.oninput=fromAng;angI.onchange=fromAng;}if(NI){NI.oninput=fromAng;NI.onchange=fromAng;}
+  if(angI)angI.oninput=fromAng;if(NI)NI.oninput=fromAng;
   if(seI)seI.oninput=()=>{const S=num(seI.value);let N=num(NI.value);if(!(N>=1)){N=2048;NI.value=N;}if(S>0)angI.value=rd(2*S/Math.sqrt(N),5);grrRun();};
   if(psI){const o=psI.onchange;psI.onchange=()=>{const src=GRR_SE_SRC[psI.value];if(src&&!src.st){angI.value=src.ang;NI.value=src.N;}else if(src&&src.st){NI.value=1;angI.value=rd(2*src.r,4);}o();};}
   const gp=$("#g_panel");if(gp)gp.addEventListener("click",ev=>{if(ev.target.closest(".grr-reset")){
-    Object.entries(GRR_DEF).forEach(([k,v])=>{const i=$("#g_"+k);if(!i)return;if(i.type==="checkbox")i.checked=!!v;else i.value=v;});
-    $("#g_ps").value="ls9006";$("#g_pm").value="niti";grrPopClose();grrRun();return;}const b=ev.target.closest(".ib[data-gi]");if(!b)return;ev.preventDefault();ev.stopPropagation();grrPopToggle(b);});
+    ["se","f","ang","N"].forEach(k=>{const i=$("#g_"+k);if(i)i.value=GRR_DEF[k];});
+    $("#g_ps").value="ls9006";grrPopClose();grrRun();return;}const b=ev.target.closest(".ib[data-gi]");if(!b)return;ev.preventDefault();ev.stopPropagation();grrPopToggle(b);});
   GRR_OPEN="";grrRun();
 };
 
