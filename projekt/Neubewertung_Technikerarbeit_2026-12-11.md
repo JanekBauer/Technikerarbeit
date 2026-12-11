@@ -13,7 +13,7 @@ Grundlagen: PH V0.8 im Archiv, `cockpit/daten` (tasks, tools, reqs, postfach bis
 3. **Der LS-9030 schafft die NiTi-Form auch mit 2-mm-Fenster, wenn langsamer gefahren wird:** etwa 15 mm/s, also 3,4 min Messfahrt für 3 m [R]. Edelstahl (Toleranz 25 µm) geht mit demselben Sensor bei 50 mm/s. Ein Sensor, zwei Vorschübe je Werkstoff, wäre eine einfache Lösung. Bedingung bleibt: Mittelung über ein kleines Fenster ist zulässig, und σ der Einzelabtastung liegt bei etwa 2,3 µm [S].
 4. **Die wichtigste offene Frage bleibt die Mittelung (PH 2.7).** Seit p-191 („Messpunkt = eine Abtastung“) ist sie schärfer geworden: Gilt jede Abtastung als Messwert, der in der Toleranz liegen muss, erreicht kein Schattenmikrometer von Keyence die Anforderung, auch nicht beim Ø (LS-9030: 53 %). Vorschlag an Baidinger und Hochstuhl: Ein Messwert ist der gefilterte Wert eines kleinen Flecks (etwa 0,25 mm lang, 22,5° breit), kein Mittel über verschiedene Messorte.
 5. **Der Platz ist laut T-011 unbegrenzt.** Damit ist ein Durchlauf erlaubt: Das Rohr läuft auf festen Rollen durch eine feststehende Messstation. Das löst das größte Mechanikproblem der Konzepte A, B und C, die rund 20 bis 30 Stützen, die vor dem fahrenden Sensor ausweichen müssen. Daraus wird das neue **Konzept D**.
-6. **Eine telezentrische Kamera mit großem Bildfeld (Keyence TM-X5040) wurde bisher nur wie ein Zeilensensor gerechnet.** Ein Bild erfasst rund 24 mm Rohrlänge auf einmal. Das Rohr muss dann nur etwa 60 U/min drehen statt 750, und jeder Querschnitt liegt eben in einer Ebene. Daraus wird **Konzept E**. Es hängt an einer Herstellerangabe, der Streuung je Bild am Rohr.
+6. **Eine telezentrische Kamera mit großem Bildfeld (Keyence TM-X5040) wurde bisher nur wie ein Zeilensensor gerechnet.** Ein Bild erfasst rund 24 mm Rohrlänge auf einmal. Das Rohr muss dann nur etwa 60 U/min drehen statt 750, und jeder Querschnitt liegt eben in einer Ebene. Daraus wird **Konzept E**. Nachtrag: Im Keyence-Termin wurde die TM-X-Reihe aus Kostengründen verworfen (Abschnitt 9).
 7. **Neue Bewertung (gleiche Kriterien, gleiche Gewichte):** Mit einem Sensor wie dem LS-9030 liegen C' bei 64 %, D bei 60 %, E bei 55 %, A' bei 49 %, B' bei 48 %. Mit einem rauschärmeren Sensor (σ ≤ 0,7 µm) bei 84 %, 80 %, 70 %, 69 % und 66 % [R]. Die Rangfolge bleibt C vor A und B, D rückt dicht an C heran.
 8. **Empfehlung:** Konzept D (Durchlauf mit feststehender, drehender Messstation) als Vorzugsvariante, C' als Alternative. D liegt nach Punkten 4 Prozentpunkte hinter C', braucht aber keine ausweichenden Stützen. Diese Baugruppe ist bei C das größte Risiko für Messung und Termin. Vor der Variantenauswahl am 18.12. sollten die fünf Fragen in Abschnitt 8 beantwortet sein.
 
@@ -182,10 +182,10 @@ Begründungen in Kürze:
 ## 6. Empfehlung
 
 1. **Konzept D als Vorzugsvariante**, C' als Alternative. Nach Punkten liegt D 4 Prozentpunkte hinter C'. Der Unterschied kommt aus K3 (3 gegen 4) und K5 (Gewicht 1,1 %). D vermeidet dafür die ausweichenden Stützen, die bei C' die Messung an der Messstelle stören und die Konstruktion verlängern. Die Entscheidung zwischen C' und D triffst du mit Paul Baidinger.
-2. **Sensor:** Probemessung bei Keyence mit echten Rohren (NiTi Ø 1 mm, Edelstahl Ø 6,35 mm) für LS-9030 und TM-X5040, Rohwerte jeder Abtastung bzw. jedes Bildes. Keyence bietet eine kostenlose Probemessung an. Erst damit wird K1 belastbar.
+2. **Sensor:** Wiederholmessung am Rohr (Abschnitt 9): dieselbe Stelle etwa 30-mal mit der geplanten Mittelung messen. Erst damit wird K1 belastbar.
 3. **Rechnung ab jetzt mit L_w = 2 mm und P = 4 mm** (eine Achse). Die Frage p-192 bleibt sinnvoll, ist aber nicht mehr Voraussetzung.
 4. **Taktzeit begründen:** 5-min-Grenze mit der Zahl der Rohre je Woche hinterlegen. Bei wenigen Rohren reichen 4 min für NiTi.
-5. **E im Blick behalten:** Fällt die Streuung je Bild der TM-X5040 am Rohr klein aus, wird E zur stärksten Variante für die Messung (ebene Querschnitte, 63 U/min, ganzer Ø-Bereich). Dann E mit dem Durchlauf aus D kombinieren.
+5. **E entfällt** (Keyence-Termin 11.12.: TM-X-Reihe für reine Ø-Messung zu teuer). Die Punkte für E bleiben in Abschnitt 5 nur zum Vergleich stehen.
 
 ## 7. Belegt, geschätzt, offen
 
@@ -217,8 +217,8 @@ Begründungen in Kürze:
 
 **Keyence (K)**
 
-- K1. Streuung einer einzelnen Abtastung am Rohr Ø 1 mm und 6,35 mm, LS-9030 und LS-9006, mit Rohdaten.
-- K2. TM-X5040: Streuung je Bild für den Ø an einem 0,25 mm langen Kantenstück, Bildrate im Vollbild, Zahl der Ø-Werte je Bild, Ausgabe an PC.
+- K1. Wiederholmessung am Rohr Ø 1 mm und 6,35 mm mit Mittelung 256 und 64, je 30 Werte (Abschnitt 9).
+- K2. ~~TM-X5040~~ entfällt (Termin 11.12., Kosten).
 - K3. Kann ein LS-9030-Kopf auf einem Ring mit 375 U/min drehen oder um ±90° schwenken (Kabel, Schleifring)?
 - K4. Ø-Genauigkeit des LS-9030 nach Abgleich mit einem Normal gleichen Durchmessers.
 
@@ -262,11 +262,20 @@ Für die NiTi-Form braucht der LS-9030 mit σ_e 2,3 µm etwa N = 270 [R], also d
 
 Ab σ_e ≤ 1,25 µm, also etwa halb so viel wie die Rückrechnung, schafft der LS-9030 die NiTi-Form bei 50 mm/s mit dem bestätigten 2-mm-Fenster. Dann steigen in Szenario 1 alle Konzepte bei K4 auf 3. Ob das zutrifft, zeigt nur die Probemessung.
 
-### Was im Gespräch vermutlich noch vorkam (bitte ergänzen, falls ja)
+### Weitere Punkte aus dem Termin (Janek, 11.12.)
 
-- Probemessung oder Leihgerät mit unseren Rohren
-- TM-X5040 (Kamera), Bildrate und Streuung je Bild
-- Trigger- oder Encodereingang, Dauerausgabe 16 000 Werte/s an einen PC, Speicher 400 000 Werte
-- Ø-Genauigkeit ±2 µm des LS-9030 und Abgleich mit einem Normal
-- LS-9006 nur bis Ø 6 mm
-- Angebot, Preise, Lieferzeit
+- Teilnehmer: Janek, Keyence-Vertreter, Simon Hochstuhl. Paul Baidinger war nicht dabei. Hochstuhl hat zu Mittelung und Toleranzen nichts gesagt. Die Fragen B1 bis B5 und S1, S2 sind damit weiter offen.
+- Der Vertreter hat vor Ort ein Rohr einmal gemessen, Ergebnis laut Janek „okay“. Zahlen und Wiederholungen gibt es nicht.
+- Zur Streuung bei weniger Mittelung konnte er nur sagen, dass sie schlechter wird, nicht wie stark.
+- Die TM-X-Reihe wurde besprochen und aus Kostengründen verworfen: Sie kann mehr als den Ø, gebraucht wird nur der Ø. **Konzept E entfällt damit.**
+
+### Was jetzt noch fehlt
+
+Eine einzelne Messung zeigt, dass der Sensor das Rohr misst. Sie zeigt nicht, wie stark der Wert streut, und genau das verlangt PH 2.6 (%GRR). Die Streuung einer einzelnen Abtastung brauchen wir tatsächlich nicht. Es reicht die Streuung **bei der Mittelung, die wir später einstellen**. Dafür genügt ein einfacher Versuch [R]:
+
+1. Rohr fest einlegen, nicht drehen.
+2. Mittelung am LS-9030 auf 256 stellen (und zum Vergleich 64).
+3. Dieselbe Stelle 30-mal hintereinander messen und die Werte notieren.
+4. Aus den 30 Werten die Standardabweichung σ bilden. Ziel für die NiTi-Form: σ ≤ 0,14 µm bei 256 (mit 30 % Mechanikanteil).
+
+Das kann Keyence beim Angebot oder Hochstuhl mit einem Leihgerät machen. Der Versuch ersetzt die Rückrechnung aus dem Datenblatt.
