@@ -35,7 +35,7 @@ Korrektur zu älteren Papieren: PH V0.8 enthält in Anf. 2.1 den Wert 0,010 mm. 
 | 10 | Messpunkt höchstens alle 2 mm, Helix erlaubt | T-018 [B] | fest | – |
 | 11 | Formwert (Querschnitt) über höchstens 2 mm Länge | T-018 [B] | fest bis 2 mm, mehr offen (p-192) | Mit P = 4 mm reichen 2 mm (Abschn. 3.2) |
 | 12 | Steigung P ≤ 2 mm | [J], aus Unwissenheit gewählt | **hinfällig** | Verdoppelte die nötige Drehzahl |
-| 13 | Messpunkt = eine Steigung P | E-005 [J] 04.12. | **hinfällig** durch p-191 | E-005 neu fassen |
+| 13 | Messpunkt = eine Steigung P | E-005 [J] 04.12. | **hinfällig** durch p-191 | E-005 von Janek gelöscht (p-196, 11.12.) |
 | 14 | Vorschub 50 mm/s | E-005 [J] „max. 3 m/min“ | fest als **Obergrenze** | Langsamer ist erlaubt |
 | 15 | Messung eines Rohres unter 1 min | Bericht 22.11., [J] Ampel | **selbst gesetzt** | Taktzeit ist im PH nur Wunsch (4.1) |
 | 16 | Taktzeit über 5 min = K.-o. | Bewertungskriterien [J] | **selbst gesetzt** | Kann bleiben, sollte aber mit der Stückzahl begründet werden |
@@ -225,7 +225,7 @@ Begründungen in Kürze:
 **Janek (J)**
 
 - J1. Was hat Keyence sonst noch gesagt (Abschnitt 9)?
-- J2. Soll der GRR-Rechner im Cockpit P frei lassen (statt höchstens 2 mm) und L_w als eigenes Feld bekommen?
+- J2. ~~P-Grenze im GRR-Rechner~~ erledigt (Rechner ohne 2-mm-Grenze, 11.12.). Offen: L_w als eigenes Feld?
 - J3. Sollen D und E als Varianten ins Cockpit (Postfach-Vorschlag)?
 
 ## 9. Nachtrag: Keyence-Termin 11.12.2026 (Bericht Janek)
@@ -237,7 +237,7 @@ Was der Vertreter gesagt hat, nach Janeks Gedächtnis:
 
 ### Was sich ändert
 
-Die Empfehlung bleibt (D vor C'). σ_e bleibt eine Schätzung [S], bis Messwerte vorliegen (p-196). Zwei Punkte werden klarer:
+Die Empfehlung bleibt (D vor C'). σ_e bleibt eine Schätzung [S], bis Messwerte vorliegen. Zwei Punkte werden klarer:
 
 **1. Die Frage an Baidinger lässt sich in Keyence-Begriffen stellen.** Die Mittelung im Sensor fasst N aufeinanderfolgende Abtastungen zusammen. Bei drehendem Rohr ist das genau der „Fleck“ aus Abschnitt 3.3: Länge = v · N / f, Winkel = 360° · (v / P) · N / f [R].
 
@@ -279,3 +279,7 @@ Eine einzelne Messung zeigt, dass der Sensor das Rohr misst. Sie zeigt nicht, wi
 4. Aus den 30 Werten die Standardabweichung σ bilden. Ziel für die NiTi-Form: σ ≤ 0,14 µm bei 256 (mit 30 % Mechanikanteil).
 
 Das kann Keyence beim Angebot oder Hochstuhl mit einem Leihgerät machen. Der Versuch ersetzt die Rückrechnung aus dem Datenblatt.
+
+### Stand im Postfach (11.12., nach Janeks Durchsicht)
+
+KI-Logbuch p-197 übernommen (k-022). Vorkommende Ø p-199 übernommen (t-014). Prüfumfang p-198 und Probemessung p-200 hat Janek verworfen. Die Wiederholmessung oben ist deshalb nur ein Vorschlag in diesem Papier, kein Postfach-Eintrag.
