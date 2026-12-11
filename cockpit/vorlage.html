@@ -304,7 +304,8 @@ h3 a.small:hover{text-decoration:underline}
 .grr-chain{margin:4px 0 8px;padding-left:20px;display:grid;gap:4px;max-width:72ch}
 .grr-p{position:relative}
 .grr-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-.grr-two svg{max-width:none!important}
+.grr-two>div:first-child svg{max-width:none!important}
+.grr-two>div:last-child svg{max-width:500px!important}
 @media (max-width:1000px){.grr-two{grid-template-columns:1fr}}
 .grr-dev{background:var(--warn-soft);border:1px solid var(--warn);border-radius:var(--r);padding:6px 10px;margin-bottom:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .grr-dev .btn{font-size:13px;padding:3px 10px}
@@ -1398,9 +1399,9 @@ function grrRun(){
    <li>Streubreite des Messsystems 6 · σ = <b class="num">${f2(6*sw,2)} µm</b>. Das sind <b class="num">${f2(grr*100,1)} %</b> der Toleranz von ${f2(T,1)} µm (Grenze ${f2(Ge*100,1)} %).</li></ol>`;
   /* 4: Sensorvergleich mit denselben Einstellungen */
   const sens=Object.values(GRR_SENS).map(([n,p])=>{const kv2=p.f*a/(v*K),kk=mit?kv2:1;return {n,cur:Math.abs(p.se-se)<1e-9&&Math.abs(p.f-f)<1e-9,kk,g:6*p.se/(T*Math.sqrt(kUse(kv2)))};});
-  const smx=Math.max(2*Ge,...sens.map(x=>x.g))*1.05,LW=250,bw=W-LW-70,rh=24;
+  const smx=Math.max(2*Ge,...sens.map(x=>x.g))*1.05,LW=250,bw=W-LW-70,rh=19;
   const cmp=`<svg viewBox="0 0 ${W} ${sens.length*rh+22}" width="100%" style="max-width:680px;display:block" role="img" aria-label="%GRR der Sensoren im Vergleich">
-   ${sens.map((x,i)=>{const y=i*rh+4,wv=Math.max(2,x.g/smx*bw);return `<text x="${LW-8}" y="${y+14}" font-size="12" text-anchor="end" font-size="11.5" fill="var(--ink)" ${x.cur?'font-weight="600"':""}>${esc(x.n)}</text><rect x="${LW}" y="${y+3}" width="${wv}" height="15" fill="${x.kk<1?"var(--bad)":col(x.g)}" ${x.cur?'stroke="var(--ink)" stroke-width="1.5"':""}/><text x="${LW+wv+6}" y="${y+15}" font-size="11" fill="var(--ink)">${f2(x.g*100,1)} %${x.kk<1?" (k < 1)":""}</text>`;}).join("")}
+   ${sens.map((x,i)=>{const y=i*rh+4,wv=Math.max(2,x.g/smx*bw);return `<text x="${LW-8}" y="${y+14}" text-anchor="end" font-size="12" fill="var(--ink)" ${x.cur?'font-weight="600"':""}>${esc(x.n)}</text><rect x="${LW}" y="${y+3}" width="${wv}" height="14" fill="${x.kk<1?"var(--bad)":col(x.g)}" ${x.cur?'stroke="var(--ink)" stroke-width="1.5"':""}/><text x="${LW+wv+6}" y="${y+15}" font-size="11" fill="var(--ink)">${f2(x.g*100,1)} %${x.kk<1?" (k < 1)":""}</text>`;}).join("")}
    <line x1="${LW+Ge/smx*bw}" y1="0" x2="${LW+Ge/smx*bw}" y2="${sens.length*rh+6}" stroke="var(--ink)" stroke-dasharray="4 3"/>
    <text x="${LW+Ge/smx*bw}" y="${sens.length*rh+18}" font-size="11" text-anchor="middle" fill="var(--ink)">Grenze ${f2(Ge*100,1)} %</text></svg>`;
   const row=(key,lab,val)=>`<tr><td><span class="grr-lb">${lab}${grrIb(key,lab)}</span></td><td class="num">${val}</td></tr>`;
