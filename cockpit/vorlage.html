@@ -303,6 +303,9 @@ h3 a.small:hover{text-decoration:underline}
 .grr-h{margin:14px 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
 .grr-chain{margin:4px 0 8px;padding-left:20px;display:grid;gap:4px;max-width:72ch}
 .grr-p{position:relative}
+.grr-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.grr-two svg{max-width:none!important}
+@media (max-width:1000px){.grr-two{grid-template-columns:1fr}}
 .grr-dev{background:var(--warn-soft);border:1px solid var(--warn);border-radius:var(--r);padding:6px 10px;margin-bottom:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .grr-dev .btn{font-size:13px;padding:3px 10px}
 .calc .grr-chk{align-self:end;padding-bottom:7px;color:var(--ink)}
@@ -1385,7 +1388,7 @@ function grrRun(){
    ${Array.from({length:nK},(_,i)=>`<rect x="${10+i*cw+1}" y="6" width="${cw-2}" height="${H}" fill="none" stroke="var(--line)"/><rect x="${10+i*cw+1}" y="${6+H*(1-fill)}" width="${cw-2}" height="${H*fill}" fill="${k>=kn?"var(--ok-soft)":"var(--bad-soft)"}" stroke="${k>=kn?"var(--ok)":"var(--bad)"}"/>`).join("")}
    <line x1="6" y1="${6+H/2}" x2="${W-6}" y2="${6+H/2}" stroke="var(--ink)" stroke-dasharray="5 4"/>
    <text x="${W-8}" y="${H/2+2}" font-size="11" text-anchor="end" fill="var(--ink)">nötig ${f2(kn,1)}</text>
-   <text x="10" y="${H+24}" font-size="11" fill="var(--muted)">${nK===Math.round(K)?nK:"36 von "+f2(K,0)} Winkelklassen je 180° · Füllung = verfügbare Abtastungen (${f2(k,1)} je Klasse)${k/kn>2?" · Balken bei doppeltem Bedarf abgeschnitten":""}</text></svg>`;
+   <text x="10" y="${H+24}" font-size="11" fill="var(--muted)">${nK===Math.round(K)?nK:"36 von "+f2(K,0)} Winkelklassen · ${f2(k,1)} Abtastungen je Klasse${k/kn>2?" · Balken gekappt":""}</text></svg>`;
   /* 3: Rechenkette in Worten */
   const nWin=f*a/v,tWin=a/v*1000,sw=se/Math.sqrt(k);
   const chain=`<ol class="grr-chain">
@@ -1431,10 +1434,9 @@ function grrRun(){
   out.innerHTML=`${devH}<div class="rc-big">${st} %GRR${grrIb("grr","%GRR")} <span class="v">${f2(grr*100,1)} %</span> <span class="muted">Grenze ${f2(Ge*100,1)} %</span></div>
    ${scale}
    <p class="rc-say">${!mit?`Ohne Mittelung zählt jede Messung einzeln. Dafür dürfte σ_e höchstens <b class="num">${f2(semax,3)} µm</b> sein (jetzt ${f2(se,3)} µm).`:k<kv?`Je Winkelklasse stehen <b class="num">${f2(kv,1)}</b> Abtastungen zur Verfügung, gemittelt werden nach deiner Eingabe nur <b class="num">${f2(k,1)}</b>. Nötig sind <b class="num">${f2(kn,1)}</b>. Feld „Gemittelte Messungen je Klasse“ leeren, dann werden alle genutzt.`:`Je Winkelklasse stehen <b class="num">${f2(k,1)}</b> Abtastungen zur Verfügung, nötig sind <b class="num">${f2(kn,1)}</b> (Reserve ${f2(k/kn,2)}-fach). ${k>=kn?`Der Vorschub darf bis <b class="num">${f2(vmax,1)} mm/s</b> steigen.`:`Dafür muss der Vorschub auf <b class="num">${f2(vmax,1)} mm/s</b> sinken (Messzeit ${t(L/vmax)}) oder die Abtastrate auf <b class="num">${f2(fmin,0)}/s</b> steigen.`}`}</p>
-   <h4 class="grr-h">Abtastungen je Winkelklasse</h4>${pots}
+   <div class="grr-two"><div><h4 class="grr-h">Abtastungen je Winkelklasse</h4>${pots}</div><div><h4 class="grr-h">Alle Sensoren mit diesen Einstellungen</h4>${cmp}</div></div>
    <h4 class="grr-h">So kommt das Ergebnis zustande</h4>${chain}
    <h4 class="grr-h">Alle Werte</h4>${tbl}
-   <h4 class="grr-h">Alle Sensoren mit diesen Einstellungen</h4>${cmp}
    ${k<1?`<div class="small muted">Weniger als eine Abtastung je Klasse: Klassen oder Vorschub verringern.</div>`:""}`;
   grrPopRefresh();
 }
