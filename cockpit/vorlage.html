@@ -1290,7 +1290,7 @@ function grrInfo(key){
    seq:{t:"σ_e aus Datenblatt",p:["Streuung einer einzelnen Messung, zurückgerechnet aus der Herstellerangabe."],f:[`σ_e = Angabe / 2 · √N`]},
    T:{t:"Toleranz T",p:["Erlaubte Schwankung des Merkmals, als ganze Breite."],f:[`T = ${n(V.T,1)} µm`],w:["Quelle: Pflichtenheft V0.8 (z. B. NiTi-Form 10 µm)."]},
    f:{t:"Abtastrate f",p:["Messungen des Sensors je Sekunde."],f:[`f = ${n(V.f,0)} /s → alle ${n(1e6/V.f,1)} µs eine Messung`],w:["Quelle: Datenblatt. Bei 2 Achsen doppelt gerechnet (Annahme)."]},
-   a:{t:"Steigung P",p:["Vorschub des Rohrs je Umdrehung, wie im Messhelix 3D. Eine Umdrehung ergibt einen Formwert."],f:[`f · P / v = ${n(V.f,0)} · ${n(V.a,2)} / ${n(V.v,1)} = ${n(V.nWin,0)} Abtastungen je Umdrehung`],w:["Von Janek festgelegt, höchstens 2 mm."]},
+   a:{t:"Steigung P",p:["Vorschub des Rohrs je Umdrehung, wie im Messhelix 3D. Eine Umdrehung ergibt einen Formwert."],f:[`f · P / v = ${n(V.f,0)} · ${n(V.a,2)} / ${n(V.v,1)} = ${n(V.nWin,0)} Abtastungen je Umdrehung`],w:["Von Janek festgelegt. Anf. 2.5 begrenzt P nicht (Messpunkt = eine Abtastung). Wie lang ein Formwert sein darf, ist offen."]},
    dz:{t:"Abstand zweier Abtastungen",p:["So weit rückt das Rohr zwischen zwei Abtastungen vor. Das ist der Messpunktabstand nach Anforderung 2.5."],f:[`v / f = ${n(V.v,1)} / ${n(V.f,0)} = ${n(V.v/V.f*1000,2)} µm`]},
    v:{t:"Vorschub v",p:["Geschwindigkeit des Rohrs am Sensor vorbei."],f:[`P / v = ${n(V.a,2)} / ${n(V.v,1)} = ${n(V.a/V.v*1000,0)} ms je Umdrehung`],w:["Quelle: 50 mm/s = 3 m in 60 s (E-005)."]},
    K:{t:"Winkelklassen K",p:["Zahl der Winkelbereiche je halber Umdrehung."],f:[`180° / ${n(V.K,0)} = ${n(180/V.K,1)}° je Klasse`],w:["Annahme Konzept A: 12 bis 18 Klassen."]},
@@ -1349,7 +1349,7 @@ function grrPanel(){
      <span id="g_seder" class="grr-der" style="margin:0"></span></div>
     <div class="small muted">Änderst du Angabe oder N, wird σ_e neu gerechnet. Änderst du σ_e, wird die Angabe zurückgerechnet.</div></fieldset>
    <fieldset><legend>Anlage und Budget</legend><div class="in">
-    ${fld("a","Steigung P je Umdrehung (mm, max. 2)",g.a)}${fld("v","Vorschub v (mm/s)",g.v)}${fld("K","Winkelklassen K je 180°",g.K)}
+    ${fld("a","Steigung P je Umdrehung (mm)",g.a)}${fld("v","Vorschub v (mm/s)",g.v)}${fld("K","Winkelklassen K je 180°",g.K)}
     ${fld("G","Zulässiger %GRR G (%)",g.G)}${fld("ant","Sensor-Anteil an der Varianz (%)",g.ant)}${fld("L","Rohrlänge L (mm)",g.L)}</div></fieldset>
    <p class="small muted" style="margin:0">Das Zeichen <span class="ib" aria-hidden="true" style="cursor:default">i</span> neben einem Wert erklärt ihn und zeigt die Rechnung mit deinen Eingaben.</p>
    <div class="res" id="g_out" aria-live="polite"></div>
