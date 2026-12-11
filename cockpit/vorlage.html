@@ -1600,7 +1600,7 @@ VIEWS_after.messhelix=()=>{
   function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}up.pop();lo.pop();return lo.concat(up);}
   function metr(a,b){
     const R0=MH.Dmm/2,dz=Math.abs(zOf(b)-zOf(a));let dth=((thOf(b)-thOf(a))%(2*Math.PI)+2*Math.PI)%(2*Math.PI);if(dth>Math.PI)dth=2*Math.PI-dth;
-    return {dz,deg:dth*180/Math.PI,d3:Math.hypot(dz,2*R0*Math.sin(dth/2)),mantel:Math.hypot(dz,R0*dth),helix:Math.abs(Math.floor(b/M())-Math.floor(a/M()))*geom().dL};
+    return {dz,deg:dth*180/Math.PI,arc:R0*dth,chord:2*R0*Math.sin(dth/2),d3:Math.hypot(dz,2*R0*Math.sin(dth/2)),mantel:Math.hypot(dz,R0*dth),helix:Math.abs(Math.floor(b/M())-Math.floor(a/M()))*geom().dL};
   }
   const prim=mm=>MH.mode==="unroll"?mm.mantel:mm.d3;
   function tag(x,y,txt,col){cx.font=FONT(12);const w=cx.measureText(txt).width+10;const bx=clamp(x-w/2,2,cv.clientWidth-w-2),by=clamp(y-22,2,cv.clientHeight-20);
@@ -1609,7 +1609,14 @@ VIEWS_after.messhelix=()=>{
     if(!view)return;const col=css("--warn")||"#a86a00",pos=view.pos;
     const seg=(pa,pb)=>{cx.save();cx.setLineDash([5,4]);cx.strokeStyle=col;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(pa[0],pa[1]);cx.lineTo(pb[0],pb[1]);cx.stroke();cx.restore();
       [pa,pb].forEach(q=>{cx.strokeStyle=col;cx.lineWidth=1.5;cx.strokeRect(q[0]-4,q[1]-4,8,8);});};
-    MH.meas.forEach((mm,i)=>{const pa=pos(mm.a),pb=pos(mm.b);seg(pa,pb);tag((pa[0]+pb[0])/2,(pa[1]+pb[1])/2,"M"+(i+1)+"  "+fmt(prim(metr(mm.a,mm.b)),3)+" mm",col);});
+    /* Katheten: im Mantel waagerecht = Bogen am Umfang, senkrecht = Δz. In den 3D-Ansichten nur als Werte im Etikett. */
+    const legs=(a,b,pa,pb)=>{const r=metr(a,b);if(MH.mode!=="unroll"){return " (Δz "+fmt(r.dz,3)+" · Sehne "+fmt(r.chord,3)+")";}
+      const dx=pb[0]-pa[0],dy=pb[1]-pa[1];const sc=r.dz>1e-9?Math.abs(dy)/r.dz:null;
+      if(sc&&r.arc>1e-9&&Math.abs(Math.abs(dx)-r.arc*sc)<0.05*r.arc*sc+2){const c=[pb[0],pa[1]];
+        cx.save();cx.setLineDash([2,3]);cx.strokeStyle=col;cx.lineWidth=1;cx.beginPath();cx.moveTo(pa[0],pa[1]);cx.lineTo(c[0],c[1]);cx.lineTo(pb[0],pb[1]);cx.stroke();cx.restore();
+        tag((pa[0]+c[0])/2,c[1]+26,"Bogen "+fmt(r.arc,3),col);tag(c[0]+(dx>=0?44:-44),(c[1]+pb[1])/2+10,"Δz "+fmt(r.dz,3),col);return "";}
+      return " (Δz "+fmt(r.dz,3)+" · Bogen "+fmt(r.arc,3)+")";};
+    MH.meas.forEach((mm,i)=>{const pa=pos(mm.a),pb=pos(mm.b);seg(pa,pb);const ex=legs(mm.a,mm.b,pa,pb);tag((pa[0]+pb[0])/2,(pa[1]+pb[1])/2,"M"+(i+1)+"  "+fmt(prim(metr(mm.a,mm.b)),3)+" mm"+ex,col);});
     if(!MH.measOn)return;
     if(pendA!=null){const pa=pos(pendA);const pb=hoverK!=null?pos(hoverK):cursor;
       if(pb){seg(pa,pb);if(hoverK!=null&&hoverK!==pendA)tag((pa[0]+pb[0])/2,(pa[1]+pb[1])/2,fmt(prim(metr(pendA,hoverK)),3)+" mm",col);}else seg(pa,pa);}
@@ -1627,8 +1634,8 @@ VIEWS_after.messhelix=()=>{
     const el=g$("mlist");if(!el)return;
     if(!MH.meas.length){el.innerHTML="";return;}
     el.innerHTML=`<div class="mh-bar mh-head"><span>Messungen</span><button class="btn sm" id="mh_mclear">Alle löschen</button></div>
-    <div class="tbl"><table><thead><tr><th>Nr.</th><th>Von</th><th>Bis</th><th>Direkt</th><th>Δz</th><th>Δφ</th><th>Mantel</th><th>Helix</th><th></th></tr></thead><tbody>${MH.meas.map((mm,i)=>{const r=metr(mm.a,mm.b);
-      return `<tr><td class="mono">M${i+1}</td><td class="mono">${lab(mm.a)}</td><td class="mono">${lab(mm.b)}</td><td class="num">${fmt(r.d3,3)} mm</td><td class="num">${fmt(r.dz,3)} mm</td><td class="num">${fmt(r.deg,2)}°</td><td class="num">${fmt(r.mantel,3)} mm</td><td class="num">${r.helix>=1000?fmt(r.helix/1000,3)+" m":fmt(r.helix,3)+" mm"}</td><td><button class="btn sm" data-mdel="${i}" aria-label="M${i+1} löschen">Löschen</button></td></tr>`;}).join("")}</tbody></table></div><div class="mh-formel"><div><b>Direkt</b> d = √(Δz² + (D · sin(Δφ/2))²)</div><div><b>Mantel</b> = √(Δz² + (D/2 · Δφ)²)</div><div><b>Helix</b> = |Schritte₂ − Schritte₁| · ΔL</div><div><b>Δz</b> = |z₂ − z₁|, <b>Δφ</b> = kleinerer Winkel zwischen beiden Punkten</div></div>`;
+    <div class="tbl"><table><thead><tr><th>Nr.</th><th>Von</th><th>Bis</th><th>Direkt</th><th>Δz</th><th>Δφ</th><th>Bogen</th><th>Sehne</th><th>Mantel</th><th>Helix</th><th></th></tr></thead><tbody>${MH.meas.map((mm,i)=>{const r=metr(mm.a,mm.b);
+      return `<tr><td class="mono">M${i+1}</td><td class="mono">${lab(mm.a)}</td><td class="mono">${lab(mm.b)}</td><td class="num">${fmt(r.d3,3)} mm</td><td class="num">${fmt(r.dz,3)} mm</td><td class="num">${fmt(r.deg,2)}°</td><td class="num">${fmt(r.arc,3)} mm</td><td class="num">${fmt(r.chord,3)} mm</td><td class="num">${fmt(r.mantel,3)} mm</td><td class="num">${r.helix>=1000?fmt(r.helix/1000,3)+" m":fmt(r.helix,3)+" mm"}</td><td><button class="btn sm" data-mdel="${i}" aria-label="M${i+1} löschen">Löschen</button></td></tr>`;}).join("")}</tbody></table></div><div class="mh-formel"><div><b>Direkt</b> d = √(Δz² + (D · sin(Δφ/2))²)</div><div><b>Bogen</b> = D/2 · Δφ (Kathete am Umfang), <b>Sehne</b> = D · sin(Δφ/2) (Kathete gerade durch das Rohr)</div><div><b>Mantel</b> = √(Δz² + Bogen²), <b>Direkt</b> = √(Δz² + Sehne²): Δz ist die zweite Kathete</div><div><b>Helix</b> = |Schritte₂ − Schritte₁| · ΔL</div><div><b>Δz</b> = |z₂ − z₁|, <b>Δφ</b> = kleinerer Winkel zwischen beiden Punkten</div></div>`;
     el.querySelectorAll("[data-mdel]").forEach(bt=>bt.onclick=()=>{MH.meas.splice(+bt.dataset.mdel,1);save();mlist();});
     g$("mclear").onclick=()=>{MH.meas=[];pendA=null;save();mlist();mstat();};
   }
