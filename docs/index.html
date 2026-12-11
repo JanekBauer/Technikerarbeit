@@ -1346,10 +1346,6 @@ function grrPanel(){
    <fieldset><legend>Anlage und Budget</legend><div class="in">
     ${fld("a","Messpunktabstand a (mm)",g.a)}${fld("v","Vorschub v (mm/s)",g.v)}${fld("K","Winkelklassen K je 180°",g.K)}
     ${fld("G","Zulässiger %GRR G (%)",g.G)}${fld("ant","Sensor-Anteil an der Varianz (%)",g.ant)}${fld("L","Rohrlänge L (mm)",g.L)}</div></fieldset>
-   <fieldset><legend>Mittelung</legend><div class="in">
-    <label class="grr-chk" for="g_mit"><span class="grr-lb"><input id="g_mit" type="checkbox" ${g.mit===false?"":"checked"}> Mittelung je Winkelklasse erlaubt${grrIb("mit","Mittelung erlaubt")}</span></label>
-    <label for="g_n"><span class="grr-lb">Gemittelte Messungen je Klasse${grrIb("n","Gemittelte Messungen je Klasse")}</span><input id="g_n" type="number" step="any" min="1" placeholder="leer = alle verfügbaren" value="${esc(g.n)}"></label></div>
-    <div id="g_nhint" class="small muted"></div></fieldset>
    <p class="small muted" style="margin:0">Das Zeichen <span class="ib" aria-hidden="true" style="cursor:default">i</span> neben einem Wert erklärt ihn und zeigt die Rechnung mit deinen Eingaben.</p>
    <div class="res" id="g_out" aria-live="polite"></div>
    <details ${keep("grrWay",false)}><summary class="small">Rechenweg</summary><p class="note">k = f·a / (v·K) verfügbare Abtastungen je Winkelklasse · %GRR = 6·σ_e / (T·√k) · Grenze G_eff = G·√Anteil · k nötig = (6·σ_e / (G_eff·T))² · f min = k nötig·K·v / a · v max = f·a / (k nötig·K) · σ_e max = G_eff·T·√k / 6. Gerechnet wird ohne √2 (Janek, 10.12.2026). Annahme: Rauschen unkorreliert. Ampel: grün bis 90 % von G_eff, gelb bis G_eff, rot darüber oder bei k &lt; 1. Prüfwert LS-9006 (0,68 µm, T 10, 16 000/s, 2 mm, 50 mm/s, K 18): k ≈ 35,6, %GRR ≈ 6,8 %. Dieselbe Rechnung liegt als Excel im Projektordner (GRR_Rechner_Konzept_A).</p></details></div>`;
@@ -1412,7 +1408,6 @@ function grrRun(){
    `<span class="muted">σ_e aus dem Datenblatt (${esc(src.n)}):</span>${it("sang","Angabe ±2σ","±"+f2(src.ang,3)+" µm")}${it("sN","Mittelung N",f2(src.N,0))}${it("ssm","Angabe / 2",f2(src.ang/2,3)+" µm")}${it("srN","√N",f2(Math.sqrt(src.N),2))}${it("seq","σ_e = Angabe / 2 · √N",f2(src.ang/2*Math.sqrt(src.N),2)+" µm")}${Math.abs(src.ang/2*Math.sqrt(src.N)-se)>0.005?`<span class="muted">eingesetzt ${f2(se,2)} µm (gerundet)</span>`:""}`;
   const tbl=`<div class="tbl"><table class="grr-tbl"><tbody>
    ${row("k","k verfügbare Abtastungen je Winkelklasse",f2(kv,1))}
-   ${row("ku","k gemittelt (genutzt)",f2(k,1))}
    ${row("sw","σ je Winkelklassenwert",f2(se/Math.sqrt(k),3)+" µm")}
    ${row("szul","σ zulässig je Winkelklassenwert",f2(Ge*T/6,3)+" µm")}
    ${row("grr","%GRR",f2(grr*100,1)+" %")}
