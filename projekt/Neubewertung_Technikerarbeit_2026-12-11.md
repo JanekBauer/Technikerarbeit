@@ -4,7 +4,7 @@ Stand 11.12.2026 · KI (Claude Code) · Arbeitspapier für Janek, keine Festlegu
 
 Kennzeichnung: **[PH]** Pflichtenheft V0.8 · **[B]** Aussage Betrieb (Paul Baidinger, Simon Hochstuhl) · **[J]** Festlegung Janek · **[DB]** Herstellerangabe · **[R]** eigene Rechnung · **[S]** Schätzung · **[A]** Annahme. Gerechnet wird immer ohne √2 (Janek, 10.12.2026).
 
-Grundlagen: PH V0.8 im Archiv, `cockpit/daten` (tasks, tools, reqs, postfach bis p-192), die Analysen unter `projekt/` (Helix 04.12., Entscheidungsvorlage E-014/E-015, Bewertung A/B und C, Bericht „Messstrategien Rohr unter einer Minute“) und die Sensorpapiere im Projektordner `sensoren/` bis zur Prüfung LS-9030 vom 11.12. Ergebnisse vom Keyence-Termin heute lagen mir nicht vor.
+Grundlagen: PH V0.8 im Archiv, `cockpit/daten` (tasks, tools, reqs, postfach bis p-192), die Analysen unter `projekt/` (Helix 04.12., Entscheidungsvorlage E-014/E-015, Bewertung A/B und C, Bericht „Messstrategien Rohr unter einer Minute“) und die Sensorpapiere im Projektordner `sensoren/` bis zur Prüfung LS-9030 vom 11.12. Janeks Bericht vom Keyence-Termin ist in Abschnitt 9 nachgetragen.
 
 ## 1. Kurzfassung
 
@@ -224,6 +224,49 @@ Begründungen in Kürze:
 
 **Janek (J)**
 
-- J1. Was hat Keyence heute gesagt? Die Antworten ändern K1 in Abschnitt 5.
+- J1. Was hat Keyence sonst noch gesagt (Abschnitt 9)?
 - J2. Soll der GRR-Rechner im Cockpit P frei lassen (statt höchstens 2 mm) und L_w als eigenes Feld bekommen?
 - J3. Sollen D und E als Varianten ins Cockpit (Postfach-Vorschlag)?
+
+## 9. Nachtrag: Keyence-Termin 11.12.2026 (Bericht Janek)
+
+Was der Vertreter gesagt hat, nach Janeks Gedächtnis:
+
+- Die 2048-fache Mittelung im Datenblatt lässt sich herunterstellen. Je weniger gemittelt wird, desto größer die Streuung. Das entspricht der Rechnung in Abschnitt 3: σ sinkt mit √N.
+- Die Wiederholgenauigkeit im Datenblatt (±0,1 µm) ist pessimistisch angegeben. Real ist sie meist besser. Eine Zahl hat er nicht genannt.
+
+### Was sich ändert
+
+Die Empfehlung bleibt (D vor C'). σ_e bleibt eine Schätzung [S], bis Messwerte vorliegen (p-196). Zwei Punkte werden klarer:
+
+**1. Die Frage an Baidinger lässt sich in Keyence-Begriffen stellen.** Die Mittelung im Sensor fasst N aufeinanderfolgende Abtastungen zusammen. Bei drehendem Rohr ist das genau der „Fleck“ aus Abschnitt 3.3: Länge = v · N / f, Winkel = 360° · (v / P) · N / f [R].
+
+| Einstellung | N | Zeit | Länge des Flecks | Winkel des Flecks |
+|---|---|---|---|---|
+| 14,7 mm/s, P 4 mm | 256 | 16 ms | 0,24 mm | 21° |
+| 50 mm/s, P 4 mm | 256 | 16 ms | 0,8 mm | 72° (zu breit) |
+| 50 mm/s, P 10 mm | 256 | 16 ms | 0,8 mm | 29° |
+
+Für die NiTi-Form braucht der LS-9030 mit σ_e 2,3 µm etwa N = 270 [R], also die Stufe 256. Die Frage an Baidinger lautet damit: „Wie viele Abtastungen darf der Sensor zu einem Messwert mitteln? Bei 256 sind das 0,24 mm Rohrlänge und 21° Umfang.“ Länge und Winkel gehören zur Frage dazu, sonst ist die Zahl N ohne Bedeutung.
+
+**2. Die Steigung P und der Abstand der Messpunkte.** Seit p-191 ist ein Messpunkt eine Abtastung. Zwei Abtastungen liegen v / f auseinander, bei 50 mm/s also 3,1 µm, egal wie groß P ist. P bestimmt etwas anderes: Nach wie viel Millimetern dieselbe Richtung wieder gemessen wird. Bei einer Achse ist das P / 2, bei P = 4 mm also alle 2 mm. Für Baidinger heißt die zweite Frage deshalb: „Über welche Länge darf ein Formwert (Ø max − Ø min) gebildet werden?“ Bestätigt sind 2 mm (T-018). Daraus folgt P = 4 mm.
+
+**3. Ist das Datenblatt pessimistisch, wird es schnell besser.** Vorschub für die NiTi-Form mit dem LS-9030 (2-mm-Fenster, K 8, 30 % Mechanik) [R]:
+
+| σ_e | nötige Mittelung N | v max | Messfahrt 3 m |
+|---|---|---|---|
+| 2,3 µm (Rückrechnung Datenblatt) | 272 | 14,7 mm/s | 204 s |
+| 1,5 µm | 116 | 34,6 mm/s | 87 s |
+| 1,25 µm | 80 | 50 mm/s | 60 s |
+| 1,0 µm | 51 | 50 mm/s | 60 s |
+
+Ab σ_e ≤ 1,25 µm, also etwa halb so viel wie die Rückrechnung, schafft der LS-9030 die NiTi-Form bei 50 mm/s mit dem bestätigten 2-mm-Fenster. Dann steigen in Szenario 1 alle Konzepte bei K4 auf 3. Ob das zutrifft, zeigt nur die Probemessung.
+
+### Was im Gespräch vermutlich noch vorkam (bitte ergänzen, falls ja)
+
+- Probemessung oder Leihgerät mit unseren Rohren
+- TM-X5040 (Kamera), Bildrate und Streuung je Bild
+- Trigger- oder Encodereingang, Dauerausgabe 16 000 Werte/s an einen PC, Speicher 400 000 Werte
+- Ø-Genauigkeit ±2 µm des LS-9030 und Abgleich mit einem Normal
+- LS-9006 nur bis Ø 6 mm
+- Angebot, Preise, Lieferzeit
