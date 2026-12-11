@@ -303,6 +303,8 @@ h3 a.small:hover{text-decoration:underline}
 .grr-h{margin:14px 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
 .grr-chain{margin:4px 0 8px;padding-left:20px;display:grid;gap:4px;max-width:72ch}
 .grr-p{position:relative}
+.calc .grr-chk{align-self:end;padding-bottom:7px;color:var(--ink)}
+.calc .grr-chk input{width:auto;margin:0}
 .grr-der{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:8px;font-size:13px}
 .grr-di{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
 .grr-di b{font-family:var(--f-mono);font-weight:500;color:var(--ink)}
@@ -1228,7 +1230,7 @@ VIEWS.rechner=()=>{
   ${grrPanel()}`;
 };
 /* GRR-Rechner (Konzept A, Mittelung je Winkelklasse). Formeln: projekt/ bzw. Kennwerte_Konzept_A_mit_Mittelung_2026-12-09 */
-const GRR_DEF={se:0.68,T:10,f:16000,a:2,v:50,K:18,G:10,ant:100,L:3000};
+const GRR_DEF={se:0.68,T:10,f:16000,a:2,v:50,K:18,G:10,ant:100,L:3000,mit:true,n:""};
 /* Sensor-Vorlagen: σ_e und wirksame Abtastrate. Quelle: sensoren/Konzept_A_Sensoren_ohne_Wurzel2_2026-12-10 (Stand 10.12.). Mehrachsige Geräte: Rate × Achsen, Annahme volle Rate je Achse. */
 const GRR_SENS={
  ls9006:["Keyence LS-9006",{se:0.68,f:16000}],
@@ -1286,7 +1288,10 @@ function grrInfo(key){
    G:{t:"Zulässiger %GRR G",p:["Höchster erlaubter Anteil der Messstreuung an der Toleranz."],f:[`G = ${pc(V.G)}`],w:["Quelle: Pflichtenheft Kap. 2.6."]},
    ant:{t:"Sensor-Anteil",p:["Teil des Budgets für den Sensor, der Rest bleibt für die Mechanik."],f:[`G_eff = G · √Anteil = ${pc(V.G)} · √${n(V.ant,2)} = ${pc(V.Ge)}`],w:["Annahme: 100 % oder 70 %."]},
    L:{t:"Rohrlänge L",p:["Zählt nur für die Messzeit."],f:[`L / v = ${n(V.L,0)} / ${n(V.v,1)} = ${tm(V.L/V.v)}`],w:["Quelle: bis 3000 mm (Pflichtenheft Kap. 1.2)."]},
-   k:{t:"k Abtastungen je Winkelklasse",p:["Messungen, die in einer Winkelklasse gemittelt werden."],f:[`k = f · a / (v · K)`,`= ${n(V.f,0)} · ${n(V.a,2)} / (${n(V.v,1)} · ${n(V.K,0)}) = ${n(V.k,1)}`]},
+   k:{t:"k verfügbare Abtastungen je Winkelklasse",p:["Messungen, die in eine Winkelklasse fallen."],f:[`k = f · a / (v · K)`,`= ${n(V.f,0)} · ${n(V.a,2)} / (${n(V.v,1)} · ${n(V.K,0)}) = ${n(V.kv,1)}`]},
+   ku:{t:"k gemittelt",p:["Messungen, die wirklich gemittelt werden. Mit dieser Zahl rechnen σ je Wert, %GRR und σ_e max."],f:[V.mit?(isFinite(V.nU)&&V.nU>0?`k = kleinerer Wert aus Eingabe ${n(V.nU,1)} und verfügbar ${n(V.kv,1)} = ${n(V.k,1)}`:`k = alle verfügbaren = ${n(V.k,1)}`):`Mittelung aus: k = 1`]},
+   mit:{t:"Mittelung erlaubt",p:["Ein: Der Messwert einer Winkelklasse ist der Mittelwert ihrer Messungen. Aus: Jede Messung zählt einzeln (k = 1)."],f:[`Ein: σ je Wert = σ_e / √k · Aus: σ je Wert = σ_e`],w:["Ob der Betrieb Mittelung zulässt, ist offen (PH 2.7, E-015)."]},
+   n:{t:"Gemittelte Messungen je Klasse",p:["Wie viele Messungen je Klasse gemittelt werden dürfen. Leer heißt: alle verfügbaren."],f:[`k = kleinerer Wert aus Eingabe und f · a / (v · K)`]},
    sw:{t:"σ je Winkelklassenwert",p:["Streuung des Mittelwerts: Mitteln über k Messungen teilt sie durch √k."],f:[`σ = σ_e / √k`,`= ${n(V.se,3)} / √${n(V.k,1)} = ${n(V.sw,3)} µm`]},
    szul:{t:"σ zulässig je Winkelklassenwert",p:["Größte erlaubte Streuung eines gemittelten Werts."],f:[`σ zul = G_eff · T / 6`,`= ${G3} · ${n(V.T,1)} / 6 = ${n(V.szul,3)} µm`]},
    grr:{t:"%GRR",p:["Anteil der Toleranz, den die Messstreuung belegt. 6σ = ±3σ umfasst 99,7 % der Werte."],f:[`%GRR = 6 · σ_e / (T · √k)`,`= 6 · ${n(V.se,3)} / (${n(V.T,1)} · √${n(V.k,1)}) = ${pc(V.grr)}`]},
@@ -1332,6 +1337,10 @@ function grrPanel(){
    <fieldset><legend>Anlage und Budget</legend><div class="in">
     ${fld("a","Messpunktabstand a (mm)",g.a)}${fld("v","Vorschub v (mm/s)",g.v)}${fld("K","Winkelklassen K je 180°",g.K)}
     ${fld("G","Zulässiger %GRR G (%)",g.G)}${fld("ant","Sensor-Anteil an der Varianz (%)",g.ant)}${fld("L","Rohrlänge L (mm)",g.L)}</div></fieldset>
+   <fieldset><legend>Mittelung</legend><div class="in">
+    <label class="grr-chk" for="g_mit"><span class="grr-lb"><input id="g_mit" type="checkbox" ${g.mit===false?"":"checked"}> Mittelung je Winkelklasse erlaubt${grrIb("mit","Mittelung erlaubt")}</span></label>
+    <label for="g_n"><span class="grr-lb">Gemittelte Messungen je Klasse${grrIb("n","Gemittelte Messungen je Klasse")}</span><input id="g_n" type="number" step="any" min="1" placeholder="leer = alle verfügbaren" value="${esc(g.n)}"></label></div>
+    <div id="g_nhint" class="small muted"></div></fieldset>
    <p class="small muted" style="margin:0">Das Zeichen <span class="ib" aria-hidden="true" style="cursor:default">i</span> neben einem Wert erklärt ihn und zeigt die Rechnung mit deinen Eingaben.</p>
    <div class="res" id="g_out" aria-live="polite"></div>
    <details ${keep("grrWay",false)}><summary class="small">Rechenweg</summary><p class="note">k = f·a / (v·K) verfügbare Abtastungen je Winkelklasse · %GRR = 6·σ_e / (T·√k) · Grenze G_eff = G·√Anteil · k nötig = (6·σ_e / (G_eff·T))² · f min = k nötig·K·v / a · v max = f·a / (k nötig·K) · σ_e max = G_eff·T·√k / 6. Gerechnet wird ohne √2 (Janek, 10.12.2026). Annahme: Rauschen unkorreliert. Ampel: grün bis 90 % von G_eff, gelb bis G_eff, rot darüber oder bei k &lt; 1. Prüfwert LS-9006 (0,68 µm, T 10, 16 000/s, 2 mm, 50 mm/s, K 18): k ≈ 35,6, %GRR ≈ 6,8 %. Dieselbe Rechnung liegt als Excel im Projektordner (GRR_Rechner_Konzept_A).</p></details></div>`;
@@ -1342,14 +1351,18 @@ function grrSyncSel(){[["ps",GRR_SENS],["pm",GRR_MERK]].forEach(([id,tab])=>{con
   if(!fit(el.value)){const hit=Object.keys(tab).find(fit);el.value=hit||"";}});}
 function grrRun(){
   grrSyncSel();
-  const ids=["se","T","f","a","v","K","G","ant","L"];const g={};ids.forEach(k=>{const el=$("#g_"+k);if(el)g[k]=el.value;});lsSet("grr",g);
+  const ids=["se","T","f","a","v","K","G","ant","L","n"];const g={};ids.forEach(k=>{const el=$("#g_"+k);if(el)g[k]=el.value;});
+  const mit=$("#g_mit")?$("#g_mit").checked:true;g.mit=mit;lsSet("grr",g);const nU=num(g.n);
+  const nEl=$("#g_n");if(nEl)nEl.disabled=!mit;
+  const kUse=kv=>mit?(isFinite(nU)&&nU>0?Math.min(nU,kv):kv):1;
   const se=num(g.se),T=num(g.T),f=num(g.f),a=num(g.a),v=num(g.v),K=num(g.K),G=num(g.G)/100,ant=num(g.ant)/100,L=num(g.L);
   const out=$("#g_out");if(!out)return;
   if(![se,T,f,a,v,K,G,ant].every(x=>isFinite(x)&&x>0)){out.innerHTML=`<span class="muted">Bitte alle Felder mit Werten größer 0 füllen.</span>`;return;}
-  const k=f*a/(v*K),grr=6*se/(T*Math.sqrt(k)),Ge=G*Math.sqrt(ant),kn=Math.pow(6*se/(Ge*T),2);
+  const kv=f*a/(v*K),k=kUse(kv),grr=6*se/(T*Math.sqrt(k)),Ge=G*Math.sqrt(ant),kn=Math.pow(6*se/(Ge*T),2);
   const fmin=kn*K*v/a,vmax=f*a/(kn*K),semax=Ge*T*Math.sqrt(k)/6;
-  GRR_V={se,T,f,a,v,K,G,ant,L,k,grr,Ge,kn,fmin,vmax,semax,sw:se/Math.sqrt(k),szul:Ge*T/6,nWin:f*a/v};
-  const st=k<1?pill("k < 1","p-bad"):grr<=0.9*Ge?pill("erfüllt","p-ok"):grr<=Ge?pill("knapp","p-warn"):pill("nicht erfüllt","p-bad");
+  const nh=$("#g_nhint");if(nh)nh.innerHTML=!mit?"Ohne Mittelung zählt jede Messung einzeln (k = 1).":isFinite(nU)&&nU>0?(nU>kv?`Nur ${f2(kv,1)} Messungen je Klasse verfügbar, gerechnet wird mit ${f2(kv,1)}.`:`Gerechnet wird mit ${f2(k,1)} von ${f2(kv,1)} verfügbaren Messungen je Klasse.`):`Gerechnet wird mit allen ${f2(kv,1)} verfügbaren Messungen je Klasse.`;
+  GRR_V={se,T,f,a,v,K,G,ant,L,k,kv,mit,nU,grr,Ge,kn,fmin,vmax,semax,sw:se/Math.sqrt(k),szul:Ge*T/6,nWin:f*a/v};
+  const st=mit&&kv<1?pill("k < 1","p-bad"):grr<=0.9*Ge?pill("erfüllt","p-ok"):grr<=Ge?pill("knapp","p-warn"):pill("nicht erfüllt","p-bad");
   const t=(x)=>x>=120?f2(x/60,1)+" min":f2(x,0)+" s";
   const col=x=>x<=0.9*Ge?"var(--ok)":x<=Ge?"var(--warn)":"var(--bad)";
   /* 1: Ampelskala */
@@ -1372,11 +1385,11 @@ function grrRun(){
   const nWin=f*a/v,tWin=a/v*1000,sw=se/Math.sqrt(k);
   const chain=`<ol class="grr-chain">
    <li>Während das Rohr ${f2(a,1)} mm vorrückt (${f2(tWin,0)} ms), misst der Sensor <b class="num">${f2(nWin,0)}</b> Mal.</li>
-   <li>Diese Messungen verteilen sich auf ${f2(K,0)} Winkelklassen: <b class="num">${f2(k,1)}</b> je Klasse.</li>
+   <li>Diese Messungen verteilen sich auf ${f2(K,0)} Winkelklassen: <b class="num">${f2(kv,1)}</b> je Klasse${mit?(k<kv?`, davon werden <b class="num">${f2(k,1)}</b> gemittelt`:""):`. Mittelung ist ausgeschaltet: jede Messung zählt einzeln`}.</li>
    <li>Der Mittelwert aus ${f2(k,1)} Messungen streut √${f2(k,1)} = ${f2(Math.sqrt(k),1)}-mal weniger: σ von <b class="num">${f2(se,3)} µm</b> auf <b class="num">${f2(sw,3)} µm</b>.</li>
    <li>Streubreite des Messsystems 6 · σ = <b class="num">${f2(6*sw,2)} µm</b>. Das sind <b class="num">${f2(grr*100,1)} %</b> der Toleranz von ${f2(T,1)} µm (Grenze ${f2(Ge*100,1)} %).</li></ol>`;
   /* 4: Sensorvergleich mit denselben Einstellungen */
-  const sens=Object.values(GRR_SENS).map(([n,p])=>{const kk=p.f*a/(v*K);return {n,cur:Math.abs(p.se-se)<1e-9&&Math.abs(p.f-f)<1e-9,kk,g:6*p.se/(T*Math.sqrt(kk))};});
+  const sens=Object.values(GRR_SENS).map(([n,p])=>{const kv2=p.f*a/(v*K),kk=mit?kv2:1;return {n,cur:Math.abs(p.se-se)<1e-9&&Math.abs(p.f-f)<1e-9,kk,g:6*p.se/(T*Math.sqrt(kUse(kv2)))};});
   const smx=Math.max(2*Ge,...sens.map(x=>x.g))*1.05,LW=250,bw=W-LW-70,rh=24;
   const cmp=`<svg viewBox="0 0 ${W} ${sens.length*rh+22}" width="100%" style="max-width:680px;display:block" role="img" aria-label="%GRR der Sensoren im Vergleich">
    ${sens.map((x,i)=>{const y=i*rh+4,wv=Math.max(2,x.g/smx*bw);return `<text x="${LW-8}" y="${y+14}" font-size="12" text-anchor="end" font-size="11.5" fill="var(--ink)" ${x.cur?'font-weight="600"':""}>${esc(x.n)}</text><rect x="${LW}" y="${y+3}" width="${wv}" height="15" fill="${x.kk<1?"var(--bad)":col(x.g)}" ${x.cur?'stroke="var(--ink)" stroke-width="1.5"':""}/><text x="${LW+wv+6}" y="${y+15}" font-size="11" fill="var(--ink)">${f2(x.g*100,1)} %${x.kk<1?" (k < 1)":""}</text>`;}).join("")}
@@ -1388,7 +1401,8 @@ function grrRun(){
   const der=$("#g_seder");if(der)der.innerHTML=!src?`<span class="muted">σ_e von Hand eingegeben, keine Rückrechnung.</span>`:src.st?`<span class="muted">${esc(src.n)}:</span>${it("seq","σ_e aus Datenblatt",f2(src.r,2)+" µm")}`:
    `<span class="muted">σ_e aus dem Datenblatt (${esc(src.n)}):</span>${it("sang","Angabe ±2σ","±"+f2(src.ang,3)+" µm")}${it("sN","Mittelung N",f2(src.N,0))}${it("ssm","Angabe / 2",f2(src.ang/2,3)+" µm")}${it("srN","√N",f2(Math.sqrt(src.N),2))}${it("seq","σ_e = Angabe / 2 · √N",f2(src.ang/2*Math.sqrt(src.N),2)+" µm")}${Math.abs(src.ang/2*Math.sqrt(src.N)-se)>0.005?`<span class="muted">eingesetzt ${f2(se,2)} µm (gerundet)</span>`:""}`;
   const tbl=`<div class="tbl"><table class="grr-tbl"><tbody>
-   ${row("k","k verfügbare Abtastungen je Winkelklasse",f2(k,1))}
+   ${row("k","k verfügbare Abtastungen je Winkelklasse",f2(kv,1))}
+   ${row("ku","k gemittelt (genutzt)",f2(k,1))}
    ${row("sw","σ je Winkelklassenwert",f2(se/Math.sqrt(k),3)+" µm")}
    ${row("szul","σ zulässig je Winkelklassenwert",f2(Ge*T/6,3)+" µm")}
    ${row("grr","%GRR",f2(grr*100,1)+" %")}
@@ -1403,7 +1417,7 @@ function grrRun(){
    ${row("tzm","Messzeit bei v max",t(L/vmax))}</tbody></table></div>`;
   out.innerHTML=`<div class="rc-big">${st} %GRR${grrIb("grr","%GRR")} <span class="v">${f2(grr*100,1)} %</span> <span class="muted">Grenze ${f2(Ge*100,1)} %</span></div>
    ${scale}
-   <p class="rc-say">Je Winkelklasse stehen <b class="num">${f2(k,1)}</b> Abtastungen zur Verfügung, nötig sind <b class="num">${f2(kn,1)}</b> (Reserve ${f2(k/kn,2)}-fach). ${k>=kn?`Der Vorschub darf bis <b class="num">${f2(vmax,1)} mm/s</b> steigen.`:`Dafür muss der Vorschub auf <b class="num">${f2(vmax,1)} mm/s</b> sinken (Messzeit ${t(L/vmax)}) oder die Abtastrate auf <b class="num">${f2(fmin,0)}/s</b> steigen.`}</p>
+   <p class="rc-say">${!mit?`Ohne Mittelung zählt jede Messung einzeln. Dafür dürfte σ_e höchstens <b class="num">${f2(semax,3)} µm</b> sein (jetzt ${f2(se,3)} µm).`:`Je Winkelklasse stehen <b class="num">${f2(k,1)}</b> Abtastungen zur Verfügung, nötig sind <b class="num">${f2(kn,1)}</b> (Reserve ${f2(k/kn,2)}-fach). ${k>=kn?`Der Vorschub darf bis <b class="num">${f2(vmax,1)} mm/s</b> steigen.`:`Dafür muss der Vorschub auf <b class="num">${f2(vmax,1)} mm/s</b> sinken (Messzeit ${t(L/vmax)}) oder die Abtastrate auf <b class="num">${f2(fmin,0)}/s</b> steigen.`}`}</p>
    <h4 class="grr-h">Abtastungen je Winkelklasse</h4>${pots}
    <h4 class="grr-h">So kommt das Ergebnis zustande</h4>${chain}
    <h4 class="grr-h">Alle Werte</h4>${tbl}
@@ -1456,7 +1470,7 @@ VIEWS_after.rechner=()=>{
   ids.forEach(k=>{const el=$("#c_"+k);if(el){el.oninput=run;el.onchange=run;}});
   const oc=$("#c_only");if(oc)oc.onchange=()=>{lsSet("calcOnly",oc.checked);run();};
   run();
-  ["se","T","f","a","v","K","G","ant","L"].forEach(k=>{const el=$("#g_"+k);if(el){el.oninput=grrRun;el.onchange=grrRun;}});
+  ["se","T","f","a","v","K","G","ant","L","n","mit"].forEach(k=>{const el=$("#g_"+k);if(el){el.oninput=grrRun;el.onchange=grrRun;}});
   const pre=(id,tab)=>{const el=$("#g_"+id);if(el)el.onchange=()=>{const p=tab[el.value];if(!p)return;Object.entries(p[1]).forEach(([k,v])=>{const i=$("#g_"+k);if(i)i.value=v;});grrRun();};};
   pre("ps",GRR_SENS);pre("pm",GRR_MERK);
   const gp=$("#g_panel");if(gp)gp.addEventListener("click",ev=>{const b=ev.target.closest(".ib[data-gi]");if(!b)return;ev.preventDefault();ev.stopPropagation();grrPopToggle(b);});
