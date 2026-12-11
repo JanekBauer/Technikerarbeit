@@ -303,6 +303,9 @@ h3 a.small:hover{text-decoration:underline}
 .grr-h{margin:14px 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
 .grr-chain{margin:4px 0 8px;padding-left:20px;display:grid;gap:4px;max-width:72ch}
 .grr-p{position:relative}
+.grr-der{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:8px;font-size:13px}
+.grr-di{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.grr-di b{font-family:var(--f-mono);font-weight:500;color:var(--ink)}
 .grr-lb{display:flex;align-items:center;gap:6px}
 .ib{font:500 11px/1 var(--f-mono);width:18px;height:18px;padding:0;flex:none;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--accent);cursor:pointer;vertical-align:middle}
 .ib:hover,.ib[aria-expanded="true"]{border-color:var(--accent);background:var(--accent-soft)}
@@ -1325,7 +1328,7 @@ function grrPanel(){
    <div class="in"><label for="g_ps">Sensor-Vorlage<select id="g_ps">${opt(GRR_SENS)}</select></label><label for="g_pm">Merkmal-Vorlage<select id="g_pm">${opt(GRR_MERK)}</select></label></div>
    <fieldset><legend>Sensor und Merkmal</legend><div class="in">
     ${fld("se","σ_e Einzelabtastung (µm)",g.se)}${fld("T","Toleranz T (µm)",g.T)}
-    ${fld("f","Abtastrate f (1/s)",g.f)}</div></fieldset>
+    ${fld("f","Abtastrate f (1/s)",g.f)}</div><div id="g_seder" class="grr-der"></div></fieldset>
    <fieldset><legend>Anlage und Budget</legend><div class="in">
     ${fld("a","Messpunktabstand a (mm)",g.a)}${fld("v","Vorschub v (mm/s)",g.v)}${fld("K","Winkelklassen K je 180°",g.K)}
     ${fld("G","Zulässiger %GRR G (%)",g.G)}${fld("ant","Sensor-Anteil an der Varianz (%)",g.ant)}${fld("L","Rohrlänge L (mm)",g.L)}</div></fieldset>
@@ -1381,12 +1384,10 @@ function grrRun(){
    <text x="${LW+Ge/smx*bw}" y="${sens.length*rh+18}" font-size="11" text-anchor="middle" fill="var(--ink)">Grenze ${f2(Ge*100,1)} %</text></svg>`;
   const row=(key,lab,val)=>`<tr><td><span class="grr-lb">${lab}${grrIb(key,lab)}</span></td><td class="num">${val}</td></tr>`;
   const psel=$("#g_ps")&&$("#g_ps").value,src=psel&&GRR_SE_SRC[psel];
-  const seRows=!src?"":src.st?row("seq","σ_e aus Datenblatt ("+esc(src.n)+")",f2(src.r,2)+" µm"):
-   row("sang","Herstellerangabe ±2σ ("+esc(src.n)+")","±"+f2(src.ang,3)+" µm")+row("sN","Mittelung N im Datenblatt",f2(src.N,0)+"-fach")+
-   row("ssm","σ des Mittelwerts = Angabe / 2",f2(src.ang/2,3)+" µm")+row("srN","√N",f2(Math.sqrt(src.N),2))+
-   row("seq","σ_e = Angabe / 2 · √N",f2(src.ang/2*Math.sqrt(src.N),2)+" µm"+(Math.abs(src.ang/2*Math.sqrt(src.N)-se)>0.005?" (eingesetzt "+f2(se,2)+" µm)":""));
+  const it=(key,lab,val)=>`<span class="grr-di"><span class="grr-lb">${lab}${grrIb(key,lab)}</span><b class="num">${val}</b></span>`;
+  const der=$("#g_seder");if(der)der.innerHTML=!src?`<span class="muted">σ_e von Hand eingegeben, keine Rückrechnung.</span>`:src.st?`<span class="muted">${esc(src.n)}:</span>${it("seq","σ_e aus Datenblatt",f2(src.r,2)+" µm")}`:
+   `<span class="muted">σ_e aus dem Datenblatt (${esc(src.n)}):</span>${it("sang","Angabe ±2σ","±"+f2(src.ang,3)+" µm")}${it("sN","Mittelung N",f2(src.N,0))}${it("ssm","Angabe / 2",f2(src.ang/2,3)+" µm")}${it("srN","√N",f2(Math.sqrt(src.N),2))}${it("seq","σ_e = Angabe / 2 · √N",f2(src.ang/2*Math.sqrt(src.N),2)+" µm")}${Math.abs(src.ang/2*Math.sqrt(src.N)-se)>0.005?`<span class="muted">eingesetzt ${f2(se,2)} µm (gerundet)</span>`:""}`;
   const tbl=`<div class="tbl"><table class="grr-tbl"><tbody>
-   ${seRows}
    ${row("k","k verfügbare Abtastungen je Winkelklasse",f2(k,1))}
    ${row("sw","σ je Winkelklassenwert",f2(se/Math.sqrt(k),3)+" µm")}
    ${row("szul","σ zulässig je Winkelklassenwert",f2(Ge*T/6,3)+" µm")}
