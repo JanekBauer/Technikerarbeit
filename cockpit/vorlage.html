@@ -305,6 +305,8 @@ h3 a.small:hover{text-decoration:underline}
 .grr-p{position:relative}
 .calc .grr-chk{align-self:end;padding-bottom:7px;color:var(--ink)}
 .calc .grr-chk input{width:auto;margin:0}
+.calc .grr-di{display:inline-flex;flex-direction:row;align-items:center;gap:6px}
+.calc input.grr-sm{width:90px;padding:3px 6px;font-size:13.5px}
 .grr-der{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:8px;font-size:13px}
 .grr-di{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
 .grr-di b{font-family:var(--f-mono);font-weight:500;color:var(--ink)}
@@ -1230,7 +1232,7 @@ VIEWS.rechner=()=>{
   ${grrPanel()}`;
 };
 /* GRR-Rechner (Konzept A, Mittelung je Winkelklasse). Formeln: projekt/ bzw. Kennwerte_Konzept_A_mit_Mittelung_2026-12-09 */
-const GRR_DEF={se:0.68,T:10,f:16000,a:2,v:50,K:18,G:10,ant:100,L:3000,mit:true,n:""};
+const GRR_DEF={se:0.68,T:10,f:16000,a:2,v:50,K:18,G:10,ant:100,L:3000,mit:true,n:"",ang:0.03,N:2048};
 /* Sensor-Vorlagen: σ_e und wirksame Abtastrate. Quelle: sensoren/Konzept_A_Sensoren_ohne_Wurzel2_2026-12-10 (Stand 10.12.). Mehrachsige Geräte: Rate × Achsen, Annahme volle Rate je Achse. */
 const GRR_SENS={
  ls9006:["Keyence LS-9006",{se:0.68,f:16000}],
@@ -1333,7 +1335,12 @@ function grrPanel(){
    <div class="in"><label for="g_ps">Sensor-Vorlage<select id="g_ps">${opt(GRR_SENS)}</select></label><label for="g_pm">Merkmal-Vorlage<select id="g_pm">${opt(GRR_MERK)}</select></label></div>
    <fieldset><legend>Sensor und Merkmal</legend><div class="in">
     ${fld("se","σ_e Einzelabtastung (µm)",g.se)}${fld("T","Toleranz T (µm)",g.T)}
-    ${fld("f","Abtastrate f (1/s)",g.f)}</div><div id="g_seder" class="grr-der"></div></fieldset>
+    ${fld("f","Abtastrate f (1/s)",g.f)}</div>
+    <div class="grr-der"><span class="muted">σ_e aus dem Datenblatt:</span>
+     <label class="grr-di" for="g_ang"><span class="grr-lb">Angabe ±2σ (µm)${grrIb("sang","Angabe ±2σ")}</span><input id="g_ang" class="grr-sm" type="number" step="any" value="${esc(g.ang)}"></label>
+     <label class="grr-di" for="g_N"><span class="grr-lb">Mittelung N${grrIb("sN","Mittelung N")}</span><input id="g_N" class="grr-sm" type="number" step="any" min="1" value="${esc(g.N)}"></label>
+     <span id="g_seder" class="grr-der" style="margin:0"></span></div>
+    <div class="small muted">Änderst du Angabe oder N, wird σ_e neu gerechnet. Änderst du σ_e, wird die Angabe zurückgerechnet.</div></fieldset>
    <fieldset><legend>Anlage und Budget</legend><div class="in">
     ${fld("a","Messpunktabstand a (mm)",g.a)}${fld("v","Vorschub v (mm/s)",g.v)}${fld("K","Winkelklassen K je 180°",g.K)}
     ${fld("G","Zulässiger %GRR G (%)",g.G)}${fld("ant","Sensor-Anteil an der Varianz (%)",g.ant)}${fld("L","Rohrlänge L (mm)",g.L)}</div></fieldset>
@@ -1351,7 +1358,7 @@ function grrSyncSel(){[["ps",GRR_SENS],["pm",GRR_MERK]].forEach(([id,tab])=>{con
   if(!fit(el.value)){const hit=Object.keys(tab).find(fit);el.value=hit||"";}});}
 function grrRun(){
   grrSyncSel();
-  const ids=["se","T","f","a","v","K","G","ant","L","n"];const g={};ids.forEach(k=>{const el=$("#g_"+k);if(el)g[k]=el.value;});
+  const ids=["se","T","f","a","v","K","G","ant","L","n","ang","N"];const g={};ids.forEach(k=>{const el=$("#g_"+k);if(el)g[k]=el.value;});
   const mit=$("#g_mit")?$("#g_mit").checked:true;g.mit=mit;lsSet("grr",g);const nU=num(g.n);
   const nEl=$("#g_n");if(nEl)nEl.disabled=!mit;
   const kUse=kv=>mit?(isFinite(nU)&&nU>0?Math.min(nU,kv):kv):1;
@@ -1398,7 +1405,8 @@ function grrRun(){
   const row=(key,lab,val)=>`<tr><td><span class="grr-lb">${lab}${grrIb(key,lab)}</span></td><td class="num">${val}</td></tr>`;
   const psel=$("#g_ps")&&$("#g_ps").value,src=psel&&GRR_SE_SRC[psel];
   const it=(key,lab,val)=>`<span class="grr-di"><span class="grr-lb">${lab}${grrIb(key,lab)}</span><b class="num">${val}</b></span>`;
-  const der=$("#g_seder");if(der)der.innerHTML=!src?`<span class="muted">σ_e von Hand eingegeben, keine Rückrechnung.</span>`:src.st?`<span class="muted">${esc(src.n)}:</span>${it("seq","σ_e aus Datenblatt",f2(src.r,2)+" µm")}`:
+  const ang=num(g.ang),Nn=num(g.N),der=$("#g_seder");
+  if(der)der.innerHTML=isFinite(ang)&&ang>0&&isFinite(Nn)&&Nn>=1?`${it("ssm","Angabe / 2",f2(ang/2,4)+" µm")}${it("srN","√N",f2(Math.sqrt(Nn),2))}${it("seq","σ_e = Angabe / 2 · √N",f2(ang/2*Math.sqrt(Nn),3)+" µm")}${Math.abs(ang/2*Math.sqrt(Nn)-se)>0.0005?`<span class="muted">eingesetzt ${f2(se,3)} µm</span>`:""}`:`<span class="muted">Angabe und N eingeben, um σ_e zu rechnen.</span>`;
    `<span class="muted">σ_e aus dem Datenblatt (${esc(src.n)}):</span>${it("sang","Angabe ±2σ","±"+f2(src.ang,3)+" µm")}${it("sN","Mittelung N",f2(src.N,0))}${it("ssm","Angabe / 2",f2(src.ang/2,3)+" µm")}${it("srN","√N",f2(Math.sqrt(src.N),2))}${it("seq","σ_e = Angabe / 2 · √N",f2(src.ang/2*Math.sqrt(src.N),2)+" µm")}${Math.abs(src.ang/2*Math.sqrt(src.N)-se)>0.005?`<span class="muted">eingesetzt ${f2(se,2)} µm (gerundet)</span>`:""}`;
   const tbl=`<div class="tbl"><table class="grr-tbl"><tbody>
    ${row("k","k verfügbare Abtastungen je Winkelklasse",f2(kv,1))}
@@ -1473,6 +1481,13 @@ VIEWS_after.rechner=()=>{
   ["se","T","f","a","v","K","G","ant","L","n","mit"].forEach(k=>{const el=$("#g_"+k);if(el){el.oninput=grrRun;el.onchange=grrRun;}});
   const pre=(id,tab)=>{const el=$("#g_"+id);if(el)el.onchange=()=>{const p=tab[el.value];if(!p)return;Object.entries(p[1]).forEach(([k,v])=>{const i=$("#g_"+k);if(i)i.value=v;});grrRun();};};
   pre("ps",GRR_SENS);pre("pm",GRR_MERK);
+  /* σ_e ↔ Angabe ±2σ und N: beide Richtungen */
+  const rd=(x,d)=>String(Math.round(x*Math.pow(10,d))/Math.pow(10,d));
+  const seI=$("#g_se"),angI=$("#g_ang"),NI=$("#g_N"),psI=$("#g_ps");
+  const fromAng=()=>{const A=num(angI.value),N=num(NI.value);if(A>0&&N>=1)seI.value=rd(A/2*Math.sqrt(N),4);grrRun();};
+  if(angI){angI.oninput=fromAng;angI.onchange=fromAng;}if(NI){NI.oninput=fromAng;NI.onchange=fromAng;}
+  if(seI)seI.oninput=()=>{const S=num(seI.value);let N=num(NI.value);if(!(N>=1)){N=2048;NI.value=N;}if(S>0)angI.value=rd(2*S/Math.sqrt(N),5);grrRun();};
+  if(psI){const o=psI.onchange;psI.onchange=()=>{const src=GRR_SE_SRC[psI.value];if(src&&!src.st){angI.value=src.ang;NI.value=src.N;}else if(src&&src.st){NI.value=1;angI.value=rd(2*src.r,4);}o();};}
   const gp=$("#g_panel");if(gp)gp.addEventListener("click",ev=>{const b=ev.target.closest(".ib[data-gi]");if(!b)return;ev.preventDefault();ev.stopPropagation();grrPopToggle(b);});
   GRR_OPEN="";grrRun();
 };
