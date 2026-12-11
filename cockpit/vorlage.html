@@ -1290,16 +1290,17 @@ function grrInfo(key){
    seq:{t:"σ_e aus Datenblatt",p:["Streuung einer einzelnen Messung, zurückgerechnet aus der Herstellerangabe."],f:[`σ_e = Angabe / 2 · √N`]},
    T:{t:"Toleranz T",p:["Erlaubte Schwankung des Merkmals, als ganze Breite."],f:[`T = ${n(V.T,1)} µm`],w:["Quelle: Pflichtenheft V0.8 (z. B. NiTi-Form 10 µm)."]},
    f:{t:"Abtastrate f",p:["Messungen des Sensors je Sekunde."],f:[`f = ${n(V.f,0)} /s → alle ${n(1e6/V.f,1)} µs eine Messung`],w:["Quelle: Datenblatt. Bei 2 Achsen doppelt gerechnet (Annahme)."]},
-   a:{t:"Messpunktabstand a",p:["Strecke, deren Messungen zu einem Messpunkt zählen."],f:[`f · a / v = ${n(V.f,0)} · ${n(V.a,2)} / ${n(V.v,1)} = ${n(V.nWin,0)} Messungen je Messpunkt`],w:["Quelle: höchstens 2 mm (T-015, T-018)."]},
-   v:{t:"Vorschub v",p:["Geschwindigkeit des Rohrs am Sensor vorbei."],f:[`a / v = ${n(V.a,2)} / ${n(V.v,1)} = ${n(V.a/V.v*1000,0)} ms je Messpunkt`],w:["Quelle: 50 mm/s = 3 m in 60 s (E-005)."]},
+   a:{t:"Steigung P",p:["Vorschub des Rohrs je Umdrehung, wie im Messhelix 3D. Eine Umdrehung ergibt einen Formwert."],f:[`f · P / v = ${n(V.f,0)} · ${n(V.a,2)} / ${n(V.v,1)} = ${n(V.nWin,0)} Abtastungen je Umdrehung`],w:["Von Janek festgelegt, höchstens 2 mm."]},
+   dz:{t:"Abstand zweier Abtastungen",p:["So weit rückt das Rohr zwischen zwei Abtastungen vor. Das ist der Messpunktabstand nach Anforderung 2.5."],f:[`v / f = ${n(V.v,1)} / ${n(V.f,0)} = ${n(V.v/V.f*1000,2)} µm`]},
+   v:{t:"Vorschub v",p:["Geschwindigkeit des Rohrs am Sensor vorbei."],f:[`P / v = ${n(V.a,2)} / ${n(V.v,1)} = ${n(V.a/V.v*1000,0)} ms je Umdrehung`],w:["Quelle: 50 mm/s = 3 m in 60 s (E-005)."]},
    K:{t:"Winkelklassen K",p:["Zahl der Winkelbereiche je halber Umdrehung."],f:[`180° / ${n(V.K,0)} = ${n(180/V.K,1)}° je Klasse`],w:["Annahme Konzept A: 12 bis 18 Klassen."]},
    G:{t:"Zulässiger %GRR G",p:["Höchster erlaubter Anteil der Messstreuung an der Toleranz."],f:[`G = ${pc(V.G)}`],w:["Quelle: Pflichtenheft Kap. 2.6."]},
    ant:{t:"Sensor-Anteil",p:["Teil des Budgets für den Sensor, der Rest bleibt für die Mechanik."],f:[`G_eff = G · √Anteil = ${pc(V.G)} · √${n(V.ant,2)} = ${pc(V.Ge)}`],w:["Annahme: 100 % oder 70 %."]},
    L:{t:"Rohrlänge L",p:["Zählt nur für die Messzeit."],f:[`L / v = ${n(V.L,0)} / ${n(V.v,1)} = ${tm(V.L/V.v)}`],w:["Quelle: bis 3000 mm (Pflichtenheft Kap. 1.2)."]},
-   k:{t:"k verfügbare Abtastungen je Winkelklasse",p:["Messungen, die in eine Winkelklasse fallen."],f:[`k = f · a / (v · K)`,`= ${n(V.f,0)} · ${n(V.a,2)} / (${n(V.v,1)} · ${n(V.K,0)}) = ${n(V.kv,1)}`]},
+   k:{t:"k verfügbare Abtastungen je Winkelklasse",p:["Abtastungen einer Umdrehung, die in eine Winkelklasse fallen. Ein Durchmesser deckt θ und θ + 180° zugleich ab, daher K je 180°."],f:[`k = f · P / (v · K)`,`= ${n(V.f,0)} · ${n(V.a,2)} / (${n(V.v,1)} · ${n(V.K,0)}) = ${n(V.kv,1)}`]},
    ku:{t:"k gemittelt",p:["Messungen, die wirklich gemittelt werden. Mit dieser Zahl rechnen σ je Wert, %GRR und σ_e max."],f:[V.mit?(isFinite(V.nU)&&V.nU>0?`k = kleinerer Wert aus Eingabe ${n(V.nU,1)} und verfügbar ${n(V.kv,1)} = ${n(V.k,1)}`:`k = alle verfügbaren = ${n(V.k,1)}`):`Mittelung aus: k = 1`]},
    mit:{t:"Mittelung erlaubt",p:["Ein: Der Messwert einer Winkelklasse ist der Mittelwert ihrer Messungen. Aus: Jede Messung zählt einzeln (k = 1)."],f:[`Ein: σ je Wert = σ_e / √k · Aus: σ je Wert = σ_e`],w:["Ob der Betrieb Mittelung zulässt, ist offen (PH 2.7, E-015)."]},
-   n:{t:"Gemittelte Messungen je Klasse",p:["Wie viele Messungen je Klasse gemittelt werden dürfen. Leer heißt: alle verfügbaren."],f:[`k = kleinerer Wert aus Eingabe und f · a / (v · K)`]},
+   n:{t:"Gemittelte Messungen je Klasse",p:["Wie viele Messungen je Klasse gemittelt werden dürfen. Leer heißt: alle verfügbaren."],f:[`k = kleinerer Wert aus Eingabe und f · P / (v · K)`]},
    sw:{t:"σ je Winkelklassenwert",p:["Streuung des Mittelwerts: Mitteln über k Messungen teilt sie durch √k."],f:[`σ = σ_e / √k`,`= ${n(V.se,3)} / √${n(V.k,1)} = ${n(V.sw,3)} µm`]},
    szul:{t:"σ zulässig je Winkelklassenwert",p:["Größte erlaubte Streuung eines gemittelten Werts."],f:[`σ zul = G_eff · T / 6`,`= ${G3} · ${n(V.T,1)} / 6 = ${n(V.szul,3)} µm`]},
    grr:{t:"%GRR",p:["Anteil der Toleranz, den die Messstreuung belegt. 6σ = ±3σ umfasst 99,7 % der Werte."],f:[`%GRR = 6 · σ_e / (T · √k)`,`= 6 · ${n(V.se,3)} / (${n(V.T,1)} · √${n(V.k,1)}) = ${pc(V.grr)}`]},
@@ -1307,8 +1308,8 @@ function grrInfo(key){
    amp:{t:"Ampel",p:["Grün bis 90 % der Grenze, gelb bis zur Grenze, rot darüber oder bei k < 1."],f:[`Grün bis ${pc(0.9*V.Ge)} · Grenze ${pc(V.Ge)} · jetzt ${pc(V.grr)}`]},
    kn:{t:"k nötig",p:["Mindestzahl Messungen je Klasse, damit %GRR genau die Grenze erreicht."],f:[`k nötig = (6 · σ_e / (G_eff · T))²`,`= (6 · ${n(V.se,3)} / (${G3} · ${n(V.T,1)}))² = ${n(V.kn,1)}`]},
    res:{t:"Reserve",p:["Über 1 heißt erfüllt."],f:[`k / k nötig = ${n(V.k,1)} / ${n(V.kn,1)} = ${n(V.k/V.kn,2)}`]},
-   fmin:{t:"f min",p:["Abtastrate, die bei diesem Vorschub gerade reicht."],f:[`f min = k nötig · K · v / a`,`= ${n(V.kn,1)} · ${n(V.K,0)} · ${n(V.v,1)} / ${n(V.a,2)} = ${n(V.fmin,0)} /s`]},
-   vmax:{t:"v max",p:["Höchster Vorschub, bei dem es gerade reicht."],f:[`v max = f · a / (k nötig · K)`,`= ${n(V.f,0)} · ${n(V.a,2)} / (${n(V.kn,1)} · ${n(V.K,0)}) = ${n(V.vmax,1)} mm/s`]},
+   fmin:{t:"f min",p:["Abtastrate, die bei diesem Vorschub gerade reicht."],f:[`f min = k nötig · K · v / P`,`= ${n(V.kn,1)} · ${n(V.K,0)} · ${n(V.v,1)} / ${n(V.a,2)} = ${n(V.fmin,0)} /s`]},
+   vmax:{t:"v max",p:["Höchster Vorschub, bei dem es gerade reicht."],f:[`v max = f · P / (k nötig · K)`,`= ${n(V.f,0)} · ${n(V.a,2)} / (${n(V.kn,1)} · ${n(V.K,0)}) = ${n(V.vmax,1)} mm/s`]},
    semax:{t:"σ_e max",p:["Größte erlaubte Einzelstreuung des Sensors bei diesen Einstellungen."],f:[`σ_e max = G_eff · T · √k / 6`,`= ${G3} · ${n(V.T,1)} · √${n(V.k,1)} / 6 = ${n(V.semax,3)} µm`]},
    tz:{t:"Messzeit bei v",p:["Dauer für das ganze Rohr."],f:[`L / v = ${n(V.L,0)} / ${n(V.v,1)} = ${tm(V.L/V.v)}`]},
    tzm:{t:"Messzeit bei v max",p:["Dauer für das ganze Rohr beim höchsten Vorschub."],f:[`L / v max = ${n(V.L,0)} / ${n(V.vmax,1)} = ${tm(V.L/V.vmax)}`]}
@@ -1348,11 +1349,11 @@ function grrPanel(){
      <span id="g_seder" class="grr-der" style="margin:0"></span></div>
     <div class="small muted">Änderst du Angabe oder N, wird σ_e neu gerechnet. Änderst du σ_e, wird die Angabe zurückgerechnet.</div></fieldset>
    <fieldset><legend>Anlage und Budget</legend><div class="in">
-    ${fld("a","Messpunktabstand a (mm)",g.a)}${fld("v","Vorschub v (mm/s)",g.v)}${fld("K","Winkelklassen K je 180°",g.K)}
+    ${fld("a","Steigung P je Umdrehung (mm, max. 2)",g.a)}${fld("v","Vorschub v (mm/s)",g.v)}${fld("K","Winkelklassen K je 180°",g.K)}
     ${fld("G","Zulässiger %GRR G (%)",g.G)}${fld("ant","Sensor-Anteil an der Varianz (%)",g.ant)}${fld("L","Rohrlänge L (mm)",g.L)}</div></fieldset>
    <p class="small muted" style="margin:0">Das Zeichen <span class="ib" aria-hidden="true" style="cursor:default">i</span> neben einem Wert erklärt ihn und zeigt die Rechnung mit deinen Eingaben.</p>
    <div class="res" id="g_out" aria-live="polite"></div>
-   <details ${keep("grrWay",false)}><summary class="small">Rechenweg</summary><p class="note">k = f·a / (v·K) verfügbare Abtastungen je Winkelklasse · %GRR = 6·σ_e / (T·√k) · Grenze G_eff = G·√Anteil · k nötig = (6·σ_e / (G_eff·T))² · f min = k nötig·K·v / a · v max = f·a / (k nötig·K) · σ_e max = G_eff·T·√k / 6. Gerechnet wird ohne √2 (Janek, 10.12.2026). Annahme: Rauschen unkorreliert. Ampel: grün bis 90 % von G_eff, gelb bis G_eff, rot darüber oder bei k &lt; 1. Prüfwert LS-9006 (0,68 µm, T 10, 16 000/s, 2 mm, 50 mm/s, K 18): k ≈ 35,6, %GRR ≈ 6,8 %. Dieselbe Rechnung liegt als Excel im Projektordner (GRR_Rechner_Konzept_A).</p></details></div>`;
+   <details ${keep("grrWay",false)}><summary class="small">Rechenweg</summary><p class="note">Steigung P = Vorschub je Umdrehung wie im Messhelix 3D. k = f·P / (v·K) verfügbare Abtastungen je Winkelklasse · %GRR = 6·σ_e / (T·√k) · Grenze G_eff = G·√Anteil · k nötig = (6·σ_e / (G_eff·T))² · f min = k nötig·K·v / a · v max = f·a / (k nötig·K) · σ_e max = G_eff·T·√k / 6. Gerechnet wird ohne √2 (Janek, 10.12.2026). Annahme: Rauschen unkorreliert. Ampel: grün bis 90 % von G_eff, gelb bis G_eff, rot darüber oder bei k &lt; 1. Prüfwert LS-9006 (0,68 µm, T 10, 16 000/s, 2 mm, 50 mm/s, K 18): k ≈ 35,6, %GRR ≈ 6,8 %. Dieselbe Rechnung liegt als Excel im Projektordner (GRR_Rechner_Konzept_A).</p></details></div>`;
 }
 /* Dropdowns zeigen die Vorlage, zu der die aktuellen Eingaben passen; sonst „eigene Werte“ */
 function grrSyncSel(){[["ps",GRR_SENS],["pm",GRR_MERK]].forEach(([id,tab])=>{const el=$("#g_"+id);if(!el)return;
@@ -1393,7 +1394,7 @@ function grrRun(){
   /* 3: Rechenkette in Worten */
   const nWin=f*a/v,tWin=a/v*1000,sw=se/Math.sqrt(k);
   const chain=`<ol class="grr-chain">
-   <li>Während das Rohr ${f2(a,1)} mm vorrückt (${f2(tWin,0)} ms), misst der Sensor <b class="num">${f2(nWin,0)}</b> Mal.</li>
+   <li>Während einer Umdrehung rückt das Rohr um P = ${f2(a,2)} mm vor (${f2(tWin,0)} ms). Der Sensor tastet dabei <b class="num">${f2(nWin,0)}</b> Mal ab, alle ${f2(v/f*1000,2)} µm.</li>
    <li>Diese Messungen verteilen sich auf ${f2(K,0)} Winkelklassen: <b class="num">${f2(kv,1)}</b> je Klasse${mit?(k<kv?`, davon werden <b class="num">${f2(k,1)}</b> gemittelt`:""):`. Mittelung ist ausgeschaltet: jede Messung zählt einzeln`}.</li>
    <li>Der Mittelwert aus ${f2(k,1)} Messungen streut √${f2(k,1)} = ${f2(Math.sqrt(k),1)}-mal weniger: σ von <b class="num">${f2(se,3)} µm</b> auf <b class="num">${f2(sw,3)} µm</b>.</li>
    <li>Streubreite des Messsystems 6 · σ = <b class="num">${f2(6*sw,2)} µm</b>. Das sind <b class="num">${f2(grr*100,1)} %</b> der Toleranz von ${f2(T,1)} µm (Grenze ${f2(Ge*100,1)} %).</li></ol>`;
@@ -1411,6 +1412,7 @@ function grrRun(){
   if(der)der.innerHTML=isFinite(ang)&&ang>0&&isFinite(Nn)&&Nn>=1?`${it("ssm","Angabe / 2",f2(ang/2,4)+" µm")}${it("srN","√N",f2(Math.sqrt(Nn),2))}${it("seq","σ_e = Angabe / 2 · √N",f2(ang/2*Math.sqrt(Nn),3)+" µm")}${Math.abs(ang/2*Math.sqrt(Nn)-se)>0.0005?`<span class="muted">eingesetzt ${f2(se,3)} µm</span>`:""}`:`<span class="muted">Angabe und N eingeben, um σ_e zu rechnen.</span>`;
    `<span class="muted">σ_e aus dem Datenblatt (${esc(src.n)}):</span>${it("sang","Angabe ±2σ","±"+f2(src.ang,3)+" µm")}${it("sN","Mittelung N",f2(src.N,0))}${it("ssm","Angabe / 2",f2(src.ang/2,3)+" µm")}${it("srN","√N",f2(Math.sqrt(src.N),2))}${it("seq","σ_e = Angabe / 2 · √N",f2(src.ang/2*Math.sqrt(src.N),2)+" µm")}${Math.abs(src.ang/2*Math.sqrt(src.N)-se)>0.005?`<span class="muted">eingesetzt ${f2(se,2)} µm (gerundet)</span>`:""}`;
   const tbl=`<div class="tbl"><table class="grr-tbl"><tbody>
+   ${row("dz","Abstand zweier Abtastungen (Anf. 2.5)",f2(v/f*1000,2)+" µm")}
    ${row("k","k verfügbare Abtastungen je Winkelklasse",f2(kv,1))}
    ${row("sw","σ je Winkelklassenwert",f2(se/Math.sqrt(k),3)+" µm")}
    ${row("szul","σ zulässig je Winkelklassenwert",f2(Ge*T/6,3)+" µm")}
@@ -1425,7 +1427,7 @@ function grrRun(){
    ${row("tz","Messzeit bei v",t(L/v))}
    ${row("tzm","Messzeit bei v max",t(L/vmax))}</tbody></table></div>`;
   /* Abweichungen von den Grundwerten sichtbar machen (Sensor- und Merkmal-Vorlage gelten als gewollt) */
-  const LAB={se:"σ_e",f:"Abtastrate f",ang:"Angabe ±2σ",N:"Mittelung N",T:"Toleranz T",a:"Messpunktabstand a",v:"Vorschub v",K:"Winkelklassen K",G:"Zulässiger %GRR",ant:"Sensor-Anteil",n:"Gemittelte Messungen je Klasse"};
+  const LAB={se:"σ_e",f:"Abtastrate f",ang:"Angabe ±2σ",N:"Mittelung N",T:"Toleranz T",a:"Steigung P",v:"Vorschub v",K:"Winkelklassen K",G:"Zulässiger %GRR",ant:"Sensor-Anteil",n:"Gemittelte Messungen je Klasse"};
   const psV=$("#g_ps")?$("#g_ps").value:"",pmV=$("#g_pm")?$("#g_pm").value:"";
   const skip=new Set([...(psV?["se","f","ang","N"]:[]),...(pmV?["T"]:[])]);
   const dev=Object.keys(LAB).filter(k=>!skip.has(k)).filter(k=>k==="n"?String(g.n||"").trim()!=="":Math.abs(num(g[k])-num(GRR_DEF[k]))>1e-9)
