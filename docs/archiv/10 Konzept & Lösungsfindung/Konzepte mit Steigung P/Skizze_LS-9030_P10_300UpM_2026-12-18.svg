@@ -1,0 +1,273 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1330" viewBox="0 0 1600 1330" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#161616" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f62fe"/></marker>
+<marker id="ak" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#161616"/></marker></defs>
+<rect width="1600" height="1330" fill="#fff"/>
+<text x="40" y="42" font-size="24" font-weight="bold">LS-9030 mit Steigung P 10 mm, 300 U/min, 8 Winkelklassen</text>
+<text x="40" y="66" font-size="14" fill="#525252">Skizze, nicht maßstäblich · Aufbau wie Konzept F/G · Keyence LS-9030 (eine Achse) · Schlitten 50 mm/s · eine Messfahrt · Stand 18.12.2026, KI-Entwurf (Claude Code)</text>
+<text x="40" y="100" font-size="16" font-weight="bold">Seitenansicht</text>
+<rect x="40" y="400" width="1520" height="26" rx="4" fill="#f4f4f4" stroke="#161616"/>
+<text x="800" y="418" text-anchor="middle" font-size="12" fill="#525252">Maschinenbett (Aluprofil, ca. 3,8 m)</text>
+<rect x="160" y="378" width="1250" height="14" rx="4" fill="#fff" stroke="#161616"/>
+<rect x="20" y="215" width="40" height="70" rx="4" fill="#f4f4f4" stroke="#161616"/><text x="40" y="255" text-anchor="middle" font-size="13" font-weight="bold">M1</text>
+<rect x="60" y="205" width="80" height="90" rx="4" fill="#fff" stroke="#161616"/>
+<polygon points="140,232 160,242 160,258 140,268" fill="#f4f4f4" stroke="#161616"/>
+<rect x="80" y="295" width="40" height="105" fill="#fff" stroke="#161616"/>
+<rect x="1540" y="215" width="40" height="70" rx="4" fill="#f4f4f4" stroke="#161616"/><text x="1560" y="255" text-anchor="middle" font-size="13" font-weight="bold">M2</text>
+<rect x="1460" y="205" width="80" height="90" rx="4" fill="#fff" stroke="#161616"/>
+<polygon points="1460,232 1440,242 1440,258 1460,268" fill="#f4f4f4" stroke="#161616"/>
+<rect x="1450" y="295" width="100" height="16" fill="#fff" stroke="#161616"/><rect x="1480" y="311" width="40" height="89" fill="#fff" stroke="#161616"/>
+<line x1="1360" y1="445" x2="1540" y2="445" stroke="#161616" stroke-width="1.2" marker-start="url(#ak)" marker-end="url(#ak)"/><text x="1350" y="449" text-anchor="end" font-size="12">Gegenspindel auf Rohrlänge 1–3 m stellen</text>
+<rect x="150" y="245" width="1300" height="10" fill="#c6c6c6" stroke="#161616" stroke-width="1.2"/>
+<path d="M78,188 A24,10 0 1,0 122,188" fill="none" stroke="#0f62fe" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M1478,188 A24,10 0 1,0 1522,188" fill="none" stroke="#0f62fe" stroke-width="2" marker-end="url(#ar)"/>
+<text x="100" y="168" text-anchor="middle" font-size="12" fill="#0f62fe">n synchron</text>
+<text x="1500" y="168" text-anchor="middle" font-size="12" fill="#0f62fe">n synchron</text>
+<circle cx="218" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="232" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="225" y1="266" x2="225" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="225" y1="310" x2="234" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="237" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="219" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="283" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="297" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="290" y1="266" x2="290" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="290" y1="310" x2="299" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="302" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="284" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="348" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="362" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="355" y1="266" x2="355" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="355" y1="310" x2="364" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="367" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="349" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="413" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="427" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="420" y1="266" x2="420" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="420" y1="310" x2="429" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="432" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="414" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="478" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="492" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="485" y1="266" x2="485" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="485" y1="310" x2="494" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="497" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="479" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="543" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="557" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="550" y1="266" x2="550" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="550" y1="310" x2="559" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="562" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="544" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="608" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="622" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="615" y1="266" x2="615" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="615" y1="310" x2="624" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="627" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="609" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="673" cy="308" r="6" fill="#fff" stroke="#8d8d8d" stroke-dasharray="4 3"/><circle cx="687" cy="308" r="6" fill="#fff" stroke="#8d8d8d" stroke-dasharray="4 3"/>
+<line x1="680" y1="314" x2="680" y2="396" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="4 3"/>
+<line x1="680" y1="358" x2="689" y2="358" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="692" cy="358" r="5" fill="#f4f4f4" stroke="#8d8d8d" stroke-dasharray="4 3"/>
+<rect x="674" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="738" cy="308" r="6" fill="#fff" stroke="#8d8d8d" stroke-dasharray="4 3"/><circle cx="752" cy="308" r="6" fill="#fff" stroke="#8d8d8d" stroke-dasharray="4 3"/>
+<line x1="745" y1="314" x2="745" y2="396" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="4 3"/>
+<line x1="745" y1="358" x2="754" y2="358" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="757" cy="358" r="5" fill="#f4f4f4" stroke="#8d8d8d" stroke-dasharray="4 3"/>
+<rect x="739" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="803" cy="308" r="6" fill="#fff" stroke="#8d8d8d" stroke-dasharray="4 3"/><circle cx="817" cy="308" r="6" fill="#fff" stroke="#8d8d8d" stroke-dasharray="4 3"/>
+<line x1="810" y1="314" x2="810" y2="396" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="4 3"/>
+<line x1="810" y1="358" x2="819" y2="358" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="822" cy="358" r="5" fill="#f4f4f4" stroke="#8d8d8d" stroke-dasharray="4 3"/>
+<rect x="804" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="868" cy="308" r="6" fill="#fff" stroke="#8d8d8d" stroke-dasharray="4 3"/><circle cx="882" cy="308" r="6" fill="#fff" stroke="#8d8d8d" stroke-dasharray="4 3"/>
+<line x1="875" y1="314" x2="875" y2="396" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="4 3"/>
+<line x1="875" y1="358" x2="884" y2="358" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="887" cy="358" r="5" fill="#f4f4f4" stroke="#8d8d8d" stroke-dasharray="4 3"/>
+<rect x="869" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="933" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="947" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="940" y1="266" x2="940" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="940" y1="310" x2="949" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="952" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="934" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="998" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="1012" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="1005" y1="266" x2="1005" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="1005" y1="310" x2="1014" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="1017" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="999" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="1063" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="1077" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="1070" y1="266" x2="1070" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="1070" y1="310" x2="1079" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="1082" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="1064" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="1128" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="1142" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="1135" y1="266" x2="1135" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="1135" y1="310" x2="1144" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="1147" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="1129" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="1193" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="1207" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="1200" y1="266" x2="1200" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="1200" y1="310" x2="1209" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="1212" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="1194" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="1258" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="1272" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="1265" y1="266" x2="1265" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="1265" y1="310" x2="1274" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="1277" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="1259" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="1323" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="1337" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="1330" y1="266" x2="1330" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="1330" y1="310" x2="1339" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="1342" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="1324" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<circle cx="1388" cy="260" r="6" fill="#fff" stroke="#161616"/><circle cx="1402" cy="260" r="6" fill="#fff" stroke="#161616"/>
+<line x1="1395" y1="266" x2="1395" y2="375" stroke="#161616" stroke-width="2"/>
+<line x1="1395" y1="310" x2="1404" y2="310" stroke="#161616" stroke-width="2"/>
+<circle cx="1407" cy="310" r="5" fill="#f4f4f4" stroke="#161616"/>
+<rect x="1389" y="350" width="12" height="50" fill="#fff" stroke="#161616"/>
+<path d="M570,310 L630,360 L890,360 L950,310" fill="none" stroke="#0f62fe" stroke-width="3"/>
+<rect x="650" y="352" width="220" height="24" rx="4" fill="#f4f4f4" stroke="#161616"/>
+<rect x="700" y="150" width="14" height="202" fill="#fff" stroke="#161616"/><rect x="806" y="150" width="14" height="202" fill="#fff" stroke="#161616"/>
+<rect x="722" y="170" width="76" height="160" rx="4" fill="#fff" stroke="#161616" stroke-width="1.6"/>
+<rect x="722" y="236" width="76" height="28" fill="#fff" stroke="none"/>
+<rect x="722" y="245" width="76" height="10" fill="#c6c6c6"/>
+<line x1="760" y1="178" x2="760" y2="322" stroke="#24a148" stroke-width="3" stroke-dasharray="6 3"/>
+<text x="760" y="164" text-anchor="middle" font-size="12" font-weight="bold">LS-9030</text>
+<rect x="650" y="150" width="220" height="12" fill="none"/>
+<circle cx="730" cy="262" r="7" fill="#d9f2e0" stroke="#161616"/>
+<circle cx="790" cy="262" r="7" fill="#d9f2e0" stroke="#161616"/>
+<line x1="670" y1="128" x2="880" y2="128" stroke="#0f62fe" stroke-width="2.5" marker-end="url(#ar)"/>
+<text x="888" y="133" font-size="13" fill="#0f62fe">Messfahrt 50 mm/s (1 ×)</text>
+<line x1="850" y1="108" x2="640" y2="108" stroke="#0f62fe" stroke-width="2.5" stroke-dasharray="7 4" marker-end="url(#ar)"/>
+<text x="632" y="113" text-anchor="end" font-size="13" fill="#0f62fe">Rückfahrt ohne Messung</text>
+<text x="760" y="345" text-anchor="middle" font-size="11" fill="#525252">A</text><line x1="760" y1="335" x2="760" y2="340" stroke="#161616"/>
+<text x="768" y="185" font-size="12" font-weight="bold">A–A</text>
+<rect x="1380" y="352" width="40" height="24" rx="4" fill="#f4f4f4" stroke="#161616"/><text x="1400" y="369" text-anchor="middle" font-size="12" font-weight="bold">M3</text>
+<rect x="200" y="318" width="70" height="8" fill="#fff" stroke="#161616"/><rect x="270" y="320" width="50" height="4" fill="#fff" stroke="#161616"/>
+<circle cx="40" cy="310" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="40" y="315" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">1</text>
+<line x1="40" y1="299" x2="40" y2="285" stroke="#0f62fe" stroke-width="1"/>
+<circle cx="150" cy="190" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="150" y="195" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">2</text>
+<line x1="150" y1="201" x2="150" y2="232" stroke="#0f62fe" stroke-width="1"/>
+<circle cx="1430" cy="160" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="1430" y="165" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">3</text>
+<line x1="1430" y1="171" x2="1450" y2="205" stroke="#0f62fe" stroke-width="1"/>
+<circle cx="680" cy="200" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="680" y="205" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">4</text>
+<line x1="691" y1="200" x2="722" y2="200" stroke="#0f62fe" stroke-width="1"/>
+<circle cx="730" cy="300" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="730" y="305" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">5</text>
+<line x1="730" y1="289" x2="730" y2="269" stroke="#0f62fe" stroke-width="1"/>
+<circle cx="420" cy="200" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="420" y="205" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">6</text>
+<line x1="420" y1="211" x2="420" y2="254" stroke="#0f62fe" stroke-width="1"/>
+<circle cx="1010" cy="215" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="1010" y="220" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">7</text>
+<line x1="1010" y1="226" x2="1005" y2="254" stroke="#0f62fe" stroke-width="1"/>
+<circle cx="550" cy="356" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="550" y="361" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">8</text>
+<line x1="561" y1="352" x2="620" y2="346" stroke="#0f62fe" stroke-width="1"/>
+<circle cx="1300" cy="355" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="1300" y="360" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">9</text>
+<line x1="1311" y1="358" x2="1380" y2="362" stroke="#0f62fe" stroke-width="1"/>
+<circle cx="235" cy="345" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="235" y="350" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">10</text>
+<line x1="235" y1="334" x2="235" y2="326" stroke="#0f62fe" stroke-width="1"/>
+<rect x="40" y="485" width="480" height="420" rx="4" fill="none" stroke="#c6c6c6"/>
+<text x="56" y="513" font-size="16" font-weight="bold">Schnitt A–A: Messkopf LS-9030</text>
+<rect x="560" y="485" width="480" height="420" rx="4" fill="none" stroke="#c6c6c6"/>
+<text x="576" y="513" font-size="16" font-weight="bold">Stützbock: Kurvenbahn senkt ihn ab</text>
+<rect x="1080" y="485" width="480" height="420" rx="4" fill="none" stroke="#c6c6c6"/>
+<text x="1096" y="513" font-size="16" font-weight="bold">Messbahn: Helix, P 10 mm</text>
+<rect x="130" y="690" width="44" height="60" rx="4" fill="#f4f4f4" stroke="#161616" stroke-width="1.6"/><text x="152" y="725" text-anchor="middle" font-size="12" font-weight="bold">S</text>
+<rect x="386" y="690" width="44" height="60" rx="4" fill="#f4f4f4" stroke="#161616" stroke-width="1.6"/><text x="408" y="725" text-anchor="middle" font-size="12" font-weight="bold">E</text>
+<rect x="174" y="704" width="212" height="32" fill="#24a148" fill-opacity="0.18" stroke="#24a148" stroke-width="1"/>
+<path d="M152,750 L152,830 L408,830 L408,750" fill="none" stroke="#161616" stroke-width="6" stroke-linejoin="round"/>
+<line x1="174" y1="684" x2="386" y2="684" stroke="#161616" stroke-width="1" marker-start="url(#ak)" marker-end="url(#ak)"/><text x="136" y="672" text-anchor="start" font-size="12">160 ± 40 mm [DB]</text>
+<line x1="280" y1="590" x2="280" y2="668" stroke="#0f62fe" stroke-width="2" marker-end="url(#ar)"/><text x="290" y="600" font-size="12" fill="#0f62fe">Rohr von oben einlegen</text>
+<circle cx="280" cy="720" r="46" fill="#fff" stroke="#161616" stroke-dasharray="5 3"/>
+<circle cx="280" cy="720" r="16" fill="#c6c6c6" stroke="#161616" stroke-width="1.6"/><circle cx="280" cy="720" r="12" fill="#fff" stroke="#161616"/>
+<path d="M254,698 A34,34 0 0,1 306,698" fill="none" stroke="#0f62fe" stroke-width="2" marker-end="url(#ar)"/>
+<circle cx="266" cy="746" r="7" fill="#d9f2e0" stroke="#161616" stroke-dasharray="3 2"/>
+<circle cx="294" cy="746" r="7" fill="#d9f2e0" stroke="#161616" stroke-dasharray="3 2"/>
+<text x="280" y="888" text-anchor="middle" font-size="12" fill="#525252">Stützböcke sind hier abgesenkt, unter dem Halter</text>
+<text x="60" y="545" font-size="12">1 Messachse, waagrecht: Sender S, Empfänger E</text>
+<text x="60" y="563" font-size="12">Halter als U von unten, oben offen</text>
+<text x="280" y="870" text-anchor="middle" font-size="12">Kugelstützen (gestrichelt) liegen vor und hinter dem Strahl</text>
+<circle cx="690" cy="555" r="12" fill="#c6c6c6" stroke="#161616" stroke-width="1.4"/>
+<circle cx="670" cy="573" r="13" fill="#fff" stroke="#161616"/><circle cx="710" cy="573" r="13" fill="#fff" stroke="#161616"/>
+<path d="M650,585 L730,585 L730,595 L650,595 z" fill="#f4f4f4" stroke="#161616"/>
+<rect x="684" y="595" width="12" height="70" fill="#fff" stroke="#161616"/>
+<circle cx="690" cy="673" r="9" fill="#f4f4f4" stroke="#161616"/>
+<polyline points="690,683 681,715 699,723 681,731 699,739 681,747 699,755 681,763 699,771 690,779" fill="none" stroke="#161616"/>
+<rect x="640" y="779" width="100" height="14" fill="#f4f4f4" stroke="#161616"/>
+<text x="690" y="813" text-anchor="middle" font-size="13" font-weight="bold">oben: stützt</text>
+<circle cx="910" cy="555" r="12" fill="#c6c6c6" stroke="#161616" stroke-width="1.4"/>
+<circle cx="890" cy="617" r="13" fill="#fff" stroke="#161616"/><circle cx="930" cy="617" r="13" fill="#fff" stroke="#161616"/>
+<path d="M870,629 L950,629 L950,639 L870,639 z" fill="#f4f4f4" stroke="#161616"/>
+<rect x="904" y="639" width="12" height="70" fill="#fff" stroke="#161616"/>
+<circle cx="910" cy="717" r="9" fill="#f4f4f4" stroke="#161616"/>
+<polyline points="910,727 901,715 919,723 901,731 919,739 901,747 919,755 901,763 919,771 910,779" fill="none" stroke="#161616"/>
+<rect x="860" y="779" width="100" height="14" fill="#f4f4f4" stroke="#161616"/>
+<text x="910" y="813" text-anchor="middle" font-size="13" font-weight="bold">unten: Schlitten fährt vorbei</text>
+<path d="M820,687 L860,687 L880,708 L960,708" fill="none" stroke="#0f62fe" stroke-width="3"/>
+<text x="960" y="679" text-anchor="end" font-size="11" fill="#0f62fe">Kurvenbahn</text>
+<text x="580" y="841" font-size="12">V aus 2 Kunststoffrollen, Lager ohne Fett</text>
+<text x="580" y="859" font-size="12">Feder hebt, Kurvenbahn senkt: kein Ventil, keine Steuerung</text>
+<text x="580" y="877" font-size="12">Rohr dreht nur, fährt nicht: Rollen rollen ab, nichts gleitet</text>
+<text x="712" y="560" font-size="12" fill="#525252">Rohr</text>
+<rect x="1140" y="555" width="380" height="200" fill="#fff" stroke="#161616"/>
+<line x1="1140.0" y1="755" x2="1140.0" y2="760" stroke="#161616"/><text x="1140.0" y="775" text-anchor="middle" font-size="11">0</text>
+<line x1="1178.0" y1="755" x2="1178.0" y2="760" stroke="#161616"/><text x="1178.0" y="775" text-anchor="middle" font-size="11">2</text>
+<line x1="1216.0" y1="755" x2="1216.0" y2="760" stroke="#161616"/><text x="1216.0" y="775" text-anchor="middle" font-size="11">4</text>
+<line x1="1254.0" y1="755" x2="1254.0" y2="760" stroke="#161616"/><text x="1254.0" y="775" text-anchor="middle" font-size="11">6</text>
+<line x1="1292.0" y1="755" x2="1292.0" y2="760" stroke="#161616"/><text x="1292.0" y="775" text-anchor="middle" font-size="11">8</text>
+<line x1="1330.0" y1="755" x2="1330.0" y2="760" stroke="#161616"/><text x="1330.0" y="775" text-anchor="middle" font-size="11">10</text>
+<line x1="1368.0" y1="755" x2="1368.0" y2="760" stroke="#161616"/><text x="1368.0" y="775" text-anchor="middle" font-size="11">12</text>
+<line x1="1406.0" y1="755" x2="1406.0" y2="760" stroke="#161616"/><text x="1406.0" y="775" text-anchor="middle" font-size="11">14</text>
+<line x1="1444.0" y1="755" x2="1444.0" y2="760" stroke="#161616"/><text x="1444.0" y="775" text-anchor="middle" font-size="11">16</text>
+<line x1="1482.0" y1="755" x2="1482.0" y2="760" stroke="#161616"/><text x="1482.0" y="775" text-anchor="middle" font-size="11">18</text>
+<line x1="1520.0" y1="755" x2="1520.0" y2="760" stroke="#161616"/><text x="1520.0" y="775" text-anchor="middle" font-size="11">20</text>
+<line x1="1135" y1="755.0" x2="1140" y2="755.0" stroke="#161616"/><text x="1132" y="759.0" text-anchor="end" font-size="11">0°</text>
+<line x1="1135" y1="705.0" x2="1140" y2="705.0" stroke="#161616"/><text x="1132" y="709.0" text-anchor="end" font-size="11">90°</text>
+<line x1="1135" y1="655.0" x2="1140" y2="655.0" stroke="#161616"/><text x="1132" y="659.0" text-anchor="end" font-size="11">180°</text>
+<line x1="1135" y1="605.0" x2="1140" y2="605.0" stroke="#161616"/><text x="1132" y="609.0" text-anchor="end" font-size="11">270°</text>
+<line x1="1135" y1="555.0" x2="1140" y2="555.0" stroke="#161616"/><text x="1132" y="559.0" text-anchor="end" font-size="11">360°</text>
+<text x="1330.0" y="793" text-anchor="middle" font-size="12">Rohrlänge x in mm</text><text x="1096" y="545" font-size="12">Winkel</text>
+<rect x="1235.0" y="555" width="190.0" height="200" fill="#24a148" fill-opacity="0.10"/>
+<text x="1330.0" y="569" text-anchor="middle" font-size="11" fill="#24a148">10 mm = 1 Umdrehung</text>
+<rect x="1140" y="742.5" width="380" height="12.5" fill="#f1c21b" fill-opacity="0.25"/>
+<rect x="1140" y="642.5" width="380" height="12.5" fill="#f1c21b" fill-opacity="0.25"/>
+<path d="M1140.0,755 L1330.0,555 M1330.0,755 L1520.0,555" fill="none" stroke="#0f62fe" stroke-width="2"/>
+<line x1="1235.0" y1="655.0" x2="1246.9" y2="642.5" stroke="#da1e28" stroke-width="5"/>
+<line x1="1330.0" y1="755.0" x2="1341.9" y2="742.5" stroke="#da1e28" stroke-width="5"/>
+<text x="1429.0" y="748.9" font-size="10" fill="#8a6800">Klasse 1</text>
+<text x="1100" y="817" font-size="12"><tspan fill="#0f62fe">━ Messachse</tspan>  <tspan fill="#da1e28">━ Flecken Klasse 1</tspan> (2 je Umdrehung)</text>
+<text x="1100" y="841" font-size="12">Steigung P = 10 mm je Umdrehung, 300 U/min</text>
+<text x="1100" y="859" font-size="12">Je Umdrehung sieht die Achse jede Klasse 2 ×,</text>
+<text x="1100" y="877" font-size="12">je Fleck 0,63 mm, 200 Abtastungen: 400 je Klasse</text>
+<rect x="40" y="935" width="1000" height="205" rx="4" fill="none" stroke="#c6c6c6"/>
+<text x="56" y="961" font-size="16" font-weight="bold">Teile</text>
+<circle cx="66" cy="982" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="66" y="987" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">1</text>
+<text x="84" y="987" font-size="13">Antrieb M1 mit Drehgeber (Servo)</text>
+<circle cx="66" cy="1006" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="66" y="1011" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">2</text>
+<text x="84" y="1011" font-size="13">Spannzange mit Kunststoffeinsätzen</text>
+<circle cx="66" cy="1030" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="66" y="1035" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">3</text>
+<text x="84" y="1035" font-size="13">Gegenspindel M2, verschiebbar, synchron zu M1</text>
+<circle cx="66" cy="1054" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="66" y="1059" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">4</text>
+<text x="84" y="1059" font-size="13">Sensor LS-9030 (S + E) im Portal auf dem Schlitten</text>
+<circle cx="66" cy="1078" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="66" y="1083" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">5</text>
+<text x="84" y="1083" font-size="13">Kugelstützen am Schlitten, ca. 40 mm vor/hinter Strahl</text>
+<circle cx="556" cy="982" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="556" y="987" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">6</text>
+<text x="574" y="987" font-size="13">Rohr Ø 1–6,5 mm, 1–3 m, dreht, fährt nicht</text>
+<circle cx="556" cy="1006" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="556" y="1011" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">7</text>
+<text x="574" y="1011" font-size="13">Stützböcke alle 150 mm, gefedert (Detail Mitte)</text>
+<circle cx="556" cy="1030" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="556" y="1035" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">8</text>
+<text x="574" y="1035" font-size="13">Kurvenbahn am Schlitten senkt die Stützböcke ab</text>
+<circle cx="556" cy="1054" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="556" y="1059" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">9</text>
+<text x="574" y="1059" font-size="13">Linearachse M3 mit Längenmesssystem, 50 mm/s</text>
+<circle cx="556" cy="1078" r="11" fill="#fff" stroke="#0f62fe" stroke-width="1.6"/><text x="556" y="1083" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f62fe">10</text>
+<text x="574" y="1083" font-size="13">Stufendorn als Normal in der Parkstellung</text>
+<rect x="1080" y="935" width="480" height="205" rx="4" fill="none" stroke="#c6c6c6"/>
+<text x="1096" y="961" font-size="16" font-weight="bold">Ablauf je Rohr</text>
+<text x="1100" y="987" font-size="13">1. Einlegen, Ende in die Spannzangen, Rohrtyp wählen</text>
+<text x="1100" y="1011" font-size="13">2. Messfahrt 50 mm/s, Rohr dreht mit 300 U/min</text>
+<text x="1100" y="1035" font-size="13">3. Rückfahrt ohne Messung (oder als 2. Messung)</text>
+<text x="1100" y="1059" font-size="13">4. Auswertung je Messpunkt, Anzeige i.O./n.i.O.</text>
+<text x="1100" y="1083" font-size="13">5. Entnehmen. Etwa 1,7 min je 3-m-Rohr,</text><text x="1116" y="1105" font-size="13">mit Rückfahrt 50 mm/s 2,7 min [R, A]</text>
+<rect x="40" y="1160" width="1520" height="150" rx="4" fill="none" stroke="#c6c6c6"/>
+<text x="56" y="1186" font-size="16" font-weight="bold">Rechnung (wie Cockpit-GRR-Rechner, ohne √2)</text>
+<text x="60" y="1212" font-size="13">Drehzahl n = v · 60 / P = 50 · 60 / 10 = 300 U/min</text>
+<text x="60" y="1234" font-size="13">Abtastungen je Klasse k = f · P / (v · K) = 16 000 · 10 / (50 · 8) = 400</text>
+<text x="60" y="1256" font-size="13">σ_e = 0,1 µm / 2 · √2048 = 2,26 µm, eingesetzt 2,3 µm [S]</text>
+<text x="60" y="1278" font-size="13" font-weight="bold">%GRR NiTi-Form (T 10 µm) = 6 · 2,3 / (10 · √400) = 6,9 %  ≤ Grenze 10 % · √0,7 = 8,4 %  → erfüllt</text>
+<text x="60" y="1300" font-size="13">nötig k ≥ 272,1 → Reserve 1,47-fach, v bis 73,5 mm/s · Edelstahl-Form 2,8 %, Ø 2,7 % · mit Hin + Rück 4,9 %</text>
+<text x="860" y="1212" font-size="13" fill="#da1e28" font-weight="bold">Bedingungen</text>
+<text x="860" y="1234" font-size="13">Mittelung je Winkelklasse zulässig (PH 2.7, E-015 offen)</text>
+<text x="860" y="1256" font-size="13">Ein Messwert mittelt über 10 mm Rohrlänge statt 2 mm (p-192)</text>
+<text x="860" y="1278" font-size="13">σ_e 2,3 µm vom Hersteller bestätigt, Mechanik-Anteil ≤ 30 %</text>
+<text x="860" y="1300" font-size="13">Bogen hebt das Rohr erst ab e &gt; g/ω² = 9,9 mm ab (G: 1,6 mm)</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo5YmE4M2Q2MS00MmFiLTRjZTUtOGM2OC01NjBkNmI0ZjUyZWQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaC2q/bLpEgn5dUQKDoMlk5cAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoyNzBlNWIwOS01MmU1LTQ4ZGYtOGMxMy05YjViOGQ4N2NiZGZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNochraPmm0R4Zz7pfwaD4UkgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggtRsw5lEateGJ1syD4eXoJ+EiF21xx0QqdTKN/H5te+ekZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaBKHFJFQtFMsBKuSSYiszL4AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINTE2XZR8msy8RxBnt0O1rHVrM6XgF6gQBHdT6C3mpF8ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GXGoZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjliYTgzZDYxLTQyYWItNGNlNS04YzY4LTU2MGQ2YjRmNTJlZC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjYxMGRmMmQzLWQ5NWUtNDA0MC05NTQ0LTRhYWM0NThlYmE0OHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCC1GzDmURq14YnWzIPh5egn4SIXbXHHRCp1Mo38fm1756JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggFYjjH1sNJrQSiL0rD2tv+9IttCCQJCfjKQUe8dn3MDWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg7lMXjkF/JEzM+RbTxKQW0jnLbE0OrRbO5BqWPI1g4g50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQMxRljvP+2+f4Lxxc/PeXX89eADOkcWH+1i+IceX872U3JwNLtRtnGYc2Q8fyKGGBx/WwugYVF+jjPNwpnKUb7c=</c2pa:manifest></metadata></svg>
