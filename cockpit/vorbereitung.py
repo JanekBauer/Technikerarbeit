@@ -122,7 +122,7 @@ def erzeuge(fri_iso, neu=False):
         return False
 
     jetzt_utc = dt.datetime.now(dt.timezone.utc)
-    tasks = [t for t in laden("tasks") if t.get("due") and t.get("status") != "erledigt" and termin_fuer(t["due"]) == fr_id]
+    tasks = [t for t in laden("tasks") if t.get("due") and t.get("status") not in ("erledigt", "entschieden", "entfallen") and termin_fuer(t["due"]) == fr_id]
     checks = laden("checks")
     liste = next((c for c in checks if c.get("id") == fr_id), None)
     dateien = [f for f in laden("files") if f.get("deadline") == fr_id and not f.get("missing")]
