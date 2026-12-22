@@ -362,7 +362,6 @@ h3 a.small:hover{text-decoration:underline}
   var DATA=JSON.parse(document.getElementById("cockpit-data").textContent);
   var listeners={};
   function tok(){try{return localStorage.getItem("ta_gh_token")||"";}catch(e){return "";}}
-  function fromB64(s){return decodeURIComponent(escape(atob(s.replace(/\s/g,""))));}
   function api(path,opt){
     opt=opt||{};
     opt.headers=Object.assign({"Authorization":"Bearer "+tok(),"Accept":"application/vnd.github+json"},opt.headers||{});
@@ -392,14 +391,25 @@ h3 a.small:hover{text-decoration:underline}
   }
   /* Eintragsweise Zusammenführung: geänderte Einträge aus dem Browser setzen, alles andere bleibt wie auf GitHub */
   function byId(a){var m={};(a||[]).forEach(function(x){m[x.id]=x;});return m;}
-  function mergeEntries(remote,base,local){
+  function freeId(id,lists){
+    var m=/^([a-z]+)-(\d+)$/.exec(id),max=0;
+    lists.forEach(function(a){(a||[]).forEach(function(x){var r=/^([a-z]+)-(\d+)$/.exec(String(x.id));if(r&&r[1]===m[1])max=Math.max(max,+r[2]);});});
+    return m[1]+"-"+String(max+1).padStart(3,"0");
+  }
+  function mergeEntries(remote,base,local,renamed){
     var b=byId(base),l=byId(local),out=remote.slice();
     Object.keys(Object.assign({},b,l)).forEach(function(id){
       if(JSON.stringify(b[id]||null)===JSON.stringify(l[id]||null))return;
       if(!l[id]){out=out.filter(function(x){return x.id!==id;});return;}
       var i=out.findIndex(function(x){return x.id===id;});
       if(i<0){out.push(l[id]);return;}
-      if(!b[id]){out[i]=l[id];return;}
+      if(!b[id]){
+        /* Neuer Eintrag aus dem Browser, aber die Nummer ist auf GitHub inzwischen anders belegt: neue Nummer statt überschreiben */
+        if(JSON.stringify(out[i])===JSON.stringify(l[id]))return;
+        if(!/^[a-z]+-\d+$/.test(id)){out[i]=l[id];return;}
+        var nid=freeId(id,[out,local]);out.push(Object.assign({},l[id],{id:nid}));
+        if(renamed)renamed[id]=nid;return;
+      }
       /* Feldweise: nur Felder übernehmen, die im Browser geändert wurden. Sonst überschreibt ein
          veralteter Browser-Stand (z. B. Werkzeug „eval“) neuere Felder auf GitHub. */
       var r=JSON.parse(JSON.stringify(out[i]));
@@ -410,6 +420,21 @@ h3 a.small:hover{text-decoration:underline}
       out[i]=r;
     });
     return out;
+  }
+  /* Verweise auf umnummerierte Einträge (Checklisten-Punkte, Postfach-Ziel) mitziehen, nur in selbst geänderten Einträgen */
+  function fixRefs(rs){
+    rs.forEach(function(src){Object.keys(src.renamed).forEach(function(old){
+      var from=src.c+"/"+old,to=src.c+"/"+src.renamed[old];
+      rs.forEach(function(x){
+        var b=byId(PEND[x.c].base);
+        x.merged.forEach(function(e){
+          if(JSON.stringify(b[e.id]||null)===JSON.stringify(e))return;
+          if(e.ziel===from){e.ziel=to;if(e.docId===old)e.docId=src.renamed[old];}
+          (e.items||[]).forEach(function(it){if(it.ref===from)it.ref=to;});
+        });
+      });
+    });});
+    return rs;
   }
   function commitMsg(msgs){return "Cockpit: "+msgs.length+" Änderung"+(msgs.length===1?"":"en")+" aktualisiert (Web)\n\n"+msgs.join("\n");}
   function flush(tries){
@@ -422,12 +447,14 @@ h3 a.small:hover{text-decoration:underline}
       .then(function(cm){
         tree=cm.tree.sha;
         return Promise.all(cs.map(function(c){
-          return api("/contents/"+DIR+c+".json?ref="+BRANCH).then(function(f){
-            return {c:c,merged:mergeEntries(JSON.parse(fromB64(f.content)),PEND[c].base,PEND[c].local)};
+          return api("/contents/"+DIR+c+".json?ref="+BRANCH,{headers:{"Accept":"application/vnd.github.raw+json"}}).then(function(remote){
+            var renamed={};
+            return {c:c,merged:mergeEntries(remote,PEND[c].base,PEND[c].local,renamed),renamed:renamed};
           });
         }));
       })
       .then(function(rs){
+        fixRefs(rs);
         return Promise.all(rs.map(function(x){
           return api("/git/blobs",{method:"POST",body:JSON.stringify({content:fmt(x.merged),encoding:"utf-8"})})
             .then(function(b){return {path:DIR+x.c+".json",mode:"100644",type:"blob",sha:b.sha};});
@@ -520,15 +547,26 @@ h3 a.small:hover{text-decoration:underline}
   /* Frischer Stand aus dem Repo: die eingebettete Fassung kann veraltet sein (Browser- oder Seiten-Cache).
      Offene Änderungen dieses Browsers bleiben oben erhalten. */
   function refresh(){
+    var umbenannt=[];
     return Promise.all(Object.keys(DATA).map(function(c){
       return fetch("https://raw.githubusercontent.com/"+REPO+"/"+BRANCH+"/"+DIR+c+".json?t="+Date.now(),{cache:"no-store"})
         .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
         .then(function(fresh){
-          if(PEND[c])fresh=mergeEntries(fresh,PEND[c].base,PEND[c].local);
+          if(PEND[c]&&!busy){
+            /* Basis nachziehen: sonst gelten fremde neue Einträge später als eigene Änderung */
+            var renamed={},merged=mergeEntries(fresh,PEND[c].base,PEND[c].local,renamed);
+            PEND[c].base=fresh;PEND[c].local=merged;if(Object.keys(renamed).length)umbenannt.push({c:c,renamed:renamed});
+            savePend();fresh=merged;
+          }
           DATA[c]=fresh;emit(c);
         })
         .catch(function(){/* eingebettete Fassung bleibt stehen */});
-    }));
+    })).then(function(){
+      if(!umbenannt.length||busy)return;
+      var rs=Object.keys(PEND).map(function(c){var u=umbenannt.filter(function(x){return x.c===c;})[0];return {c:c,merged:PEND[c].local,renamed:u?u.renamed:{}};});
+      umbenannt.forEach(function(u){if(!PEND[u.c])rs.push({c:u.c,merged:[],renamed:u.renamed});});
+      fixRefs(rs);savePend();rs.forEach(function(x){if(PEND[x.c])emit(x.c);});
+    });
   }
   refresh();
   Object.keys(PEND).forEach(function(c){if(PEND[c].local)DATA[c]=PEND[c].local;});
@@ -610,7 +648,8 @@ const days = s=>{const d=pd(s);return d?Math.round((d-today())/864e5):null;};
 const nid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* Präfixe je Sammlung (siehe CLAUDE.md, Abschnitt Präfixe): neue Nummer = höchste vergebene +1, auch über offene Vorschläge */
 const isAufg=t=>!!t&&t.typ!=="entscheidung";
-const colOf=t=>t&&t.typ==="entscheidung"&&t.status==="entschieden"?"erledigt":(t&&t.status||"offen");
+const colOf=t=>{const s=t&&t.status||"offen";if(t&&t.typ==="entscheidung"&&s==="entschieden")return "erledigt";return ["offen","in Arbeit","erledigt","entfallen"].includes(s)?s:"offen";};
+const isOpen=t=>{const c=colOf(t);return c!=="erledigt"&&c!=="entfallen";};
 const ID_PREF={tasks:"t",postfach:"p",kilog:"k",deadlines:"d",reqs:"r",sensors:"s",sources:"q",files:"f",doku:"dk",checks:"c",tools:"wz",optionen:"o",freitage:"fr",packages:"pk",changes:"ae"};
 function idPrefix(coll,obj){return coll==="tasks"&&obj&&obj.typ==="entscheidung"?"e":(ID_PREF[coll]||"x");}
 /* Lesbare Nummer je Aufgabe (T-001) und Entscheidung (E-001), fortlaufend vergeben */
@@ -718,7 +757,7 @@ async function proposeChange(coll,id,obj,isDel){
 function alert2(t){S.msg=t;render();setTimeout(()=>{S.msg=null;render();},4000);}
 function tool(id){return S.data.tools.find(t=>t.id===id)||null;}
 const toolTimers={};
-function saveTool(id,obj){S.tmp["tool_"+id]=obj;clearTimeout(toolTimers[id]);toolTimers[id]=setTimeout(()=>{save("tools",id,obj);},700);}
+function saveTool(id,obj){S.tmp["tool_"+id]=obj;clearTimeout(toolTimers[id]);toolTimers[id]=setTimeout(async()=>{if(await save("tools",id,obj)&&S.tmp["tool_"+id]===obj)delete S.tmp["tool_"+id];},700);}
 function getTool(id,def){return S.tmp["tool_"+id]||(tool(id)?JSON.parse(JSON.stringify(tool(id))):def);}
 
 /* ---------- Rendering ---------- */
@@ -726,7 +765,7 @@ function navHtml(){
   let h=`<div style="padding:0 0 10px"><button class="btn" id="srchbtn" style="width:100%">Suchen</button><button class="btn pri" id="pendgo" style="width:100%;margin-top:8px">Aktualisieren</button></div>`;
   NAV.forEach(([g,items])=>{h+=`<div class="navgrp">${g}</div>`;items.forEach(([k,l,c])=>{
     let cnt="";if(c){const arr=S.data[c]||[];let n=arr.length,tt="Einträge";
-      if(c==="tasks"){n=arr.filter(x=>isAufg(x)&&colOf(x)!=="erledigt").length;tt="offene Aufgaben";}
+      if(c==="tasks"){n=arr.filter(x=>isAufg(x)&&isOpen(x)).length;tt="offene Aufgaben";}
       if(c==="postfach"){n=arr.filter(x=>x.status==="neu").length;tt="neue Vorschläge";}
       if(k==="entscheidungen"){n=arr.filter(x=>x.typ==="entscheidung"&&(x.status||"offen")==="offen").length;tt="offene Entscheidungen";}
       if(c==="reqs"){n=new Set(reqWarnings().map(w=>w[0])).size;tt="Anforderungen mit Hinweis";}
@@ -776,12 +815,15 @@ const PF_SHOW={
 };
 /* Werte des offenen Fensters sammeln (für das Neuaufbauen beim Wechsel der Art) */
 function collectEdForm(){const o={};document.querySelectorAll("#edform [data-k]").forEach(el=>{o[el.dataset.k]=el.dataset.bool?el.checked:el.value;});return o;}
+/* vorhandenen Wert immer mit anbieten, auch wenn er nicht in der Auswahlliste steht */
+const withCur=(list,v)=>String(v)===""||list.includes(String(v))?list:list.concat([String(v)]);
 function openEditor(key,id,preset){
   const L=LISTS[key];let rec=id?(S.data[L.coll].find(x=>x.id===id)||{}):Object.assign({},L.def,preset||{});
   /* Aufgaben: ein Feld „Ergebnis“ (antwort); alter Text aus reason wird angezeigt und beim Speichern übernommen */
   if(key==="tasks"&&isAufg(rec)&&!rec.antwort&&rec.reason)rec=Object.assign({},rec,{antwort:rec.reason});
   if(key==="postfach"&&S.pfDraft){rec=Object.assign({},rec,S.pfDraft);S.pfDraft=null;}
   S.modalOpen=true;
+  if(L.coll==="tasks"&&rec.status&&isAufg(rec))rec=Object.assign({},rec,{status:colOf(rec)});
   const ro=!S.canWrite||S.offline;
   const fieldHtml=(k,lab,type,opts)=>{
     const v=rec[k]==null?"":rec[k];const fid="f_"+key+"_"+k;const grp=groupOf(k);const addBtn=!ro&&grp==="person";
@@ -791,7 +833,7 @@ function openEditor(key,id,preset){
       return `<div class="mfield"><span class="mlab">${lab}</span><details class="mdrop"><summary>${sel.length?esc(sel.join(", ")):"– auswählen –"}</summary><div class="mchecks">${all.map(o=>`<label class="chk"><input type="checkbox" class="mchk" data-mk="${k}" value="${esc(o)}" ${sel.includes(o)?"checked":""}>${esc(o)}</label>`).join("")}</div></details><input type="hidden" id="${fid}" data-k="${k}" value="${esc(sel.join(", "))}"></div>`+
         (!ro?`<button type="button" class="btn sm" data-addopt="${fid}" data-group="${grp}" data-multi="1" style="margin:4px 0 8px">+ neue Option</button>`:"");}
     if(type==="dec"){const ds=(S.data.tasks||[]).filter(t=>t.typ==="entscheidung").sort((a,b)=>String(a.title).localeCompare(String(b.title),"de"));return `<label for="${fid}">${lab}<select id="${fid}" data-k="${k}"><option value="">– keine –</option>${ds.map(d=>`<option value="${esc(d.id)}" ${String(v)===d.id?"selected":""}>${esc(shortT(d.title||"(ohne Titel)"))}</option>`).join("")}</select></label>`;}
-    if(type==="select")return `<label for="${fid}">${lab}<select id="${fid}" data-k="${k}">${optsFor(grp,opts).map(o=>`<option ${String(v)===o?"selected":""} value="${esc(o)}">${esc(OPT_LAB[o]||CAP(o)||"–")}</option>`).join("")}</select></label>`+
+    if(type==="select")return `<label for="${fid}">${lab}<select id="${fid}" data-k="${k}">${withCur(optsFor(grp,opts),v).map(o=>`<option ${String(v)===o?"selected":""} value="${esc(o)}">${esc(OPT_LAB[o]||CAP(o)||"–")}</option>`).join("")}</select></label>`+
         (addBtn?`<button type="button" class="btn sm" data-addopt="${fid}" data-group="${grp}" style="margin:4px 0 8px">+ neue Option</button>`:"");
     if(type==="refs")return `<label for="${fid}">${lab}<input id="${fid}" data-k="${k}" data-refs="1" type="text" value="${esc([].concat(v||[]).join(", "))}"></label>`;
     if(type==="bool")return `<label class="chk" for="${fid}"><input type="checkbox" id="${fid}" data-k="${k}" data-bool="1" ${v?"checked":""}>${lab}</label>`;
@@ -840,7 +882,7 @@ async function toPostfach(coll,id,rec){
   const ent=rec.typ==="entscheidung"||coll==="decisions";
   const entry={kind:ent?"entscheidung":"aufgabe",title:rec.title||rec.text||"",detail:rec.note||"",vorschlag:rec.source||"",who:rec.who||"",ask:rec.ask||"",due:rec.due||"",prio:rec.prio||"2",stand:rec.status||"offen",date:rec.date||"",status:"neu",altColl:"tasks",alt:rec};
   const ok=await save("postfach",nidFor("postfach"),entry);
-  if(ok){await del(coll,id);closeModal();}
+  if(ok)closeModal();
 }
 function closeModal(){$("#modal").innerHTML="";S.modalOpen=false;S.terminId=null;S.taskId=null;render();}
 
@@ -876,7 +918,7 @@ const SRC=[
  ["doku","Kapitel","doku",r=>(r.nr?r.nr+" ":"")+(r.title||""),r=>[r.notes,r.figures]],
  ["sensors","Sensor","sensoren",r=>[r.maker,r.model,r.variant].filter(Boolean).join(" "),r=>[r.principle,r.range]],
  ["files","Datei","dateien",r=>(r.family?r.family+" – ":"")+(r.name||""),r=>[r.ver,r.note,r.folder]],
- ["kilog","KI-Logbuch","ki-logbuch",r=>r.purpose||r.zweck,r=>[r.help,r.ergebnis,r.chat]],
+ ["kilog","KI-Logbuch","ki-logbuch",r=>r.help||r.purpose||r.zweck,r=>[r.help,r.ergebnis,r.chat]],
  ["postfach","Postfach-Eintrag","postfach",r=>r.title,()=>[]],
 ];
 /* Mehrzahl der Arten für Zähler („31 Punkte“) */
@@ -912,7 +954,7 @@ function weekReport(start){
   const ch=wpChanges(start,wpNext(start));
   const done=ch.filter(x=>x.c==="tasks"&&isAufg(S.data.tasks.find(t=>t.id===x.id))&&colOf(S.data.tasks.find(t=>t.id===x.id))==="erledigt");
   const groups={};ch.forEach(x=>{groups[x.kind]=(groups[x.kind]||0)+1;});
-  const open=S.data.tasks.filter(t=>isAufg(t)&&colOf(t)!=="erledigt").sort(sortDue).slice(0,5);
+  const open=S.data.tasks.filter(t=>isAufg(t)&&isOpen(t)).sort(sortDue).slice(0,5);
   const nxt=S.data.deadlines.filter(d=>d.status!=="erledigt"&&d.date&&days(d.date)>=0).sort((a,b)=>a.date<b.date?-1:1).slice(0,3);
   return `Wochenbericht Technikerarbeit – ${wpRange(start)}\n\nErledigt in dieser Woche:\n${done.length?done.map(x=>"- "+x.label).join("\n"):"- –"}\n\nGeändert: ${ch.length} Einträge (${Object.entries(groups).map(([k,n])=>n+" "+k).join(", ")||"keine"})\n\nNächste Schritte:\n${open.map(t=>"- "+t.title+(t.due?" (bis "+fd(t.due)+")":"")).join("\n")}\n\nNächste Termine:\n${nxt.map(d=>"- "+fd(d.date)+": "+d.title).join("\n")}`;
 }
@@ -954,7 +996,7 @@ VIEWS.start=()=>{
   const nxt=dl.find(d=>days(d.date)>=0)||dl[0];
   const fri=(()=>{const d=new Date();d.setDate(d.getDate()+(5-d.getDay()+7)%7);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
   const nt=(!nxt||!nxt.date||nxt.date>fri)?{id:null,title:"Nächster Freitag",date:fri,fri:true}:nxt;
-  const open=S.data.tasks.filter(t=>isAufg(t)&&colOf(t)!=="erledigt");
+  const open=S.data.tasks.filter(t=>isAufg(t)&&isOpen(t));
   const over=open.filter(t=>t.due&&days(t.due)<0);
   const dk=S.data.doku.slice();const pPlan=dk.reduce((a,r)=>a+(num(r.pagesPlan)||0),0),pDone=dk.reduce((a,r)=>a+(num(r.pagesDone)||0),0);
   const dkSt=["Idee","Notizen","Entwurf","fertig"].map(s=>[s,dk.filter(r=>r.status===s).length]);
@@ -1090,6 +1132,7 @@ async function pfAcceptRaw(id,pre){
     if(!p.payload||typeof p.payload!=="object"){alert2("Dieser Eintrag ist unvollständig (Inhalt fehlt).");return;}
     const did=p.docId||nidFor(p.coll,p.payload);
     const now=(S.data[p.coll]||[]).find(x=>x.id===did)||null;
+    if(!p.alt&&now&&pfDiff(p.payload,now)!=="Keine Feldänderung."&&!confirm("Unter der Nummer "+did+" gibt es schon einen Eintrag („"+PF_LAB(now)+"“). OK überschreibt ihn."))return;
     if(p.alt&&now&&pfDiff(p.alt,now)!=="Keine Feldänderung."&&!confirm("Der Eintrag wurde seit dem Vorschlag geändert. Trotzdem übernehmen?"))return;
     if(await saveDirect(p.coll,did,p.payload))await saveDirect("postfach",id,Object.assign({},p,done,{docId:did}));
     return;}
@@ -1099,7 +1142,7 @@ async function pfAcceptRaw(id,pre){
   let target=null,obj=null;
   if(p.alt){const r=pfAltRecord(p);if(r&&PF_KIND_COLL[p.kind]===r.coll){target=r.coll;obj=r.obj;}}
   if(!obj){
-    const base={title:p.title||"",note:p.detail||"",source:p.vorschlag||"",date:p.date||"",status:p.stand||"offen",prio:"2",who:"",due:"",by:"",reason:"",topic:"",docs:"",refs:""};
+    const base={title:p.title||"",note:p.detail||"",source:p.vorschlag||"",date:p.date||"",status:PF_STAT[p.stand]||"offen",prio:"2",who:"",due:"",by:"",reason:"",topic:"",docs:"",refs:""};
     const map={
       aufgabe:["tasks",Object.assign({},base,{who:"Janek",chat:""})],
       entscheidung:["tasks",Object.assign({},base,{typ:"entscheidung"})],
@@ -1109,8 +1152,13 @@ async function pfAcceptRaw(id,pre){
     if(!m){alert2("Diese Art ist unbekannt. Bitte im Eintrag die Zielkategorie wählen.");return;}
     target=m[0];obj=m[1];
   }
-  if(target==="tasks"){if(p.who)obj.who=p.who;if(p.ask)obj.ask=p.ask;if(p.due)obj.due=p.due;if(p.prio)obj.prio=p.prio;}
-  const newId=nidFor(target,obj);
+  const old=p.alt&&p.alt.id&&(S.data[target]||[]).find(x=>x.id===p.alt.id);
+  if(target==="tasks"&&!old){if(p.who)obj.who=p.who;if(p.ask)obj.ask=p.ask;if(p.due)obj.due=p.due;if(p.prio)obj.prio=p.prio;}
+  /* Kam der Vorschlag über den Knopf „Postfach“, wird der vorhandene Eintrag aktualisiert statt verdoppelt */
+  if(old){const a=p.alt;obj=Object.assign({},old);
+    [["title",p.title,a.title||a.text],["note",p.detail,a.note],["who",p.who,a.who],["ask",p.ask,a.ask],["due",p.due,a.due],["prio",p.prio,a.prio||"2"]].forEach(([f,neu,vorher])=>{if((neu||"")!==(vorher||""))obj[f]=neu||"";});
+    if(PF_STAT[p.stand]&&p.stand!==(a.status||"offen"))obj.status=PF_STAT[p.stand];}
+  const newId=old?old.id:nidFor(target,obj);
   const ok=await saveDirect(target,newId,obj);
   if(ok)await saveDirect("postfach",id,Object.assign({},p,{status:"übernommen",ziel:target+"/"+newId}));
 }
@@ -1183,7 +1231,7 @@ VIEWS.entscheidungen=()=>{
   const openN=all.filter(t=>(t.status||"offen")==="offen"||t.status==="in Arbeit").length;
   const cols=["offen","entschieden","entfallen"];
   const sortIt=(x,y)=>(x.due||"9999").localeCompare(y.due||"9999");
-  const card=d=>{const na=S.data.tasks.filter(t=>isAufg(t)&&t.entscheidung===d.id&&colOf(t)!=="erledigt").length;return `<div class="bcard" ${can?'draggable="true"':""} data-dec="${esc(d.id)}" data-edit="decisions" data-id="${esc(d.id)}"><div>${esc(shortT(d.title||"(ohne Titel)"))}</div>${cardMeta(d)}${na?`<div class="small muted">${na} ${na===1?"Aufgabe":"Aufgaben"} offen</div>`:""}</div>`;};
+  const card=d=>{const na=S.data.tasks.filter(t=>isAufg(t)&&t.entscheidung===d.id&&isOpen(t)).length;return `<div class="bcard" ${can?'draggable="true"':""} data-dec="${esc(d.id)}" data-edit="decisions" data-id="${esc(d.id)}"><div>${esc(shortT(d.title||"(ohne Titel)"))}</div>${cardMeta(d)}${na?`<div class="small muted">${na} ${na===1?"Aufgabe":"Aufgaben"} offen</div>`:""}</div>`;};
   const board=cols.map(c=>{
     const list=all.filter(d=>(d.status||"offen")===c).sort(c==="entschieden"?(x,y)=>String(y.date||"").localeCompare(String(x.date||"")):sortIt);
     const shown=c==="entschieden"?list.slice(0,10):list;
@@ -1970,7 +2018,7 @@ VIEWS_after.variantenauswahl=()=>{
   const get=()=>getTool("eval",EVAL_DEF);const put=(e,re)=>{saveTool("eval",e);if(re)render();};
   const getM=()=>mkNorm(getTool("morph",MORPH_DEF));const putM=(m,re)=>{saveTool("morph",m);if(re)render();};
   const nv=name=>({id:nid(),name,scores:{},fOk:true,desc:{}});
-  const am=$("#mk_addvar");if(am)am.onclick=()=>{const m=getM();const k=(m.variants||[]).length;m.variants=(m.variants||[]).concat([{id:nid(),name:"Konzept "+String.fromCharCode(65+k),pick:{}}]);putM(m,1);};
+  const am=$("#mk_addvar");if(am)am.onclick=()=>{const m=getM();let k=0;while((m.variants||[]).some(x=>x.name==="Konzept "+String.fromCharCode(65+k)))k++;m.variants=(m.variants||[]).concat([{id:nid(),name:"Konzept "+String.fromCharCode(65+k),pick:{}}]);putM(m,1);};
   const iv=$("#ev_impv");if(iv)iv.onclick=()=>{const m=getM();const e=get();(m.variants||[]).forEach(k=>{if(k.name&&!e.variants.some(x=>x.name===k.name))e.variants.push(nv(k.name));});put(e,1);};
   const aa=$("#ev_adda");if(aa)aa.onclick=()=>{const t=$("#ev_newa").value.trim();if(!t)return;const e=get();e.attrs=(e.attrs||[]).concat([{id:nid(),name:t}]);put(e,1);};
   document.querySelectorAll("[data-mvname]").forEach(el=>el.onchange=()=>{const m=getM();const k=m.variants[+el.dataset.mvname];if(k&&el.value.trim()){k.name=el.value.trim();putM(m,0);}});
@@ -2174,7 +2222,7 @@ const verSort=f=>{const m=/(\d+(?:[.,]\d+)?)/.exec(f.ver||"");return m?parseFloa
 const verNum=v=>{const m=/(\d+(?:[.,]\d+)?)/.exec(v||"");return m?parseFloat(m[1].replace(",",".")):0;};
 const fsize=b=>!b?"":b>=1048576?f2(b/1048576,1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
 const fileMime=f=>f.mime||XMIME[fext(f.name)]||"";
-const PAGES="https://janekbauer02-cell.github.io/Technikerarbeit/",RAWB="https://raw.githubusercontent.com/janekbauer02-cell/Technikerarbeit/main/docs/";
+const PAGES="https://janekbauer.github.io/Technikerarbeit/",RAWB="https://raw.githubusercontent.com/__REPO__/__BRANCH__/docs/";
 const encPath=p=>p.split("/").map(encodeURIComponent).join("/");
 function fileUrl(f){if(f.url)return f.url;if(f.path)return (location.protocol==="file:"?PAGES:"")+encPath(f.path);return "";}
 function archRows(){return S.data.files.map(f=>Object.assign({},f,{folder:f.folder||(f.deadline?"9 Uploads zu Terminen":"9 Sonstiges"),family:f.family||f.name||"Datei",seq:verSort(f)}));}
@@ -2299,7 +2347,7 @@ function pickHtml(files){
   return Object.keys(by).sort((a,b)=>a.localeCompare(b,"de")).map(fo=>`<details style="margin:4px 0"><summary style="cursor:pointer">${esc(fo)} <span class="small muted">(${Object.keys(by[fo]).length})</span></summary>${Object.keys(by[fo]).sort((a,b)=>a.localeCompare(b,"de")).map(fam=>`<details style="margin:4px 0 4px 12px"><summary style="cursor:pointer">${esc(fam)} <span class="small muted">(${by[fo][fam].length})</span></summary>${by[fo][fam].sort((a,b)=>verSort(b)-verSort(a)).map(f=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0 4px 24px;flex-wrap:wrap"><span class="small" style="min-width:0;overflow-wrap:anywhere">${esc(f.ver||"")} · ${esc(f.name)}</span><button class="btn sm" data-tfadd="${esc(f.id)}">Zum Termin legen</button></div>`).join("")}</details>`).join("")}</details>`).join("");
 }
 /* Offene Aufgaben und Entscheidungen als Punkte in eine Checkliste übernehmen */
-function ckTaskOpts(){return S.data.tasks.filter(t=>colOf(t)!=="erledigt").sort(sortDue).map(t=>`<option value="${esc(t.id)}">${t.typ==="entscheidung"?"Entscheidung: ":""}${esc(t.title)}</option>`).join("");}
+function ckTaskOpts(){return S.data.tasks.filter(isOpen).sort(sortDue).map(t=>`<option value="${esc(t.id)}">${t.typ==="entscheidung"?"Entscheidung: ":""}${esc(t.title)}</option>`).join("");}
 async function addTaskToCheck(ckId,taskId){
   const t=S.data.tasks.find(x=>x.id===taskId),ck=S.data.checks.find(x=>x.id===ckId);if(!t||!ck)return;
   if((ck.items||[]).some(x=>x.ref==="tasks/"+t.id))return;
@@ -2367,7 +2415,7 @@ function renderTermin(first){
   const ro=!S.canWrite||S.offline;const n=d.date?days(d.date):null;
   const files=S.data.files.filter(f=>f.deadline===d.id).sort((a,b)=>(b.updated||"").localeCompare(a.updated||""));
   const log=(d.log||[]).slice().reverse();
-  const tasks=S.data.tasks.filter(t=>colOf(t)!=="erledigt"&&t.due&&d.date&&(isFr?terminFor(t.due).id===d.id:t.due<=d.date)).sort(sortDue);
+  const tasks=S.data.tasks.filter(t=>isOpen(t)&&t.due&&d.date&&(isFr?terminFor(t.due).id===d.id:t.due<=d.date)).sort(sortDue);
   const draft=($("#tlog")||{}).value||"";
   $("#modal").innerHTML=`<div class="modal-bg" data-close="1"><div class="modal wide" role="dialog" aria-modal="true" aria-label="${esc(d.title)}">
    <div class="toolbar" style="justify-content:space-between;align-items:flex-start"><div><span class="tag">${d.kind==="betrieb"?"Betrieb":"Schule"} · Termin</span><h2>${esc(d.title)}</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap">${ro||isFr?"":`<button class="btn danger" id="tdel">${S.tDelSure===d.id?"Wirklich löschen?":"Termin löschen"}</button>`}<button class="btn" data-close="1">Schließen</button></div></div>
@@ -2400,7 +2448,7 @@ function renderTermin(first){
   const ls=$("#tlogsave");if(ls)ls.onclick=async()=>{ls.disabled=true;await addNote();ls.disabled=false;};
   const tsv=$("#tsave");if(tsv)tsv.onclick=async()=>{const tx=($("#tlog")||{}).value||"";if(tx.trim())await addNote();closeModal();};
   const u=$("#tupl");if(u)u.onchange=async()=>{const f=u.files[0];if(!f)return;const m=$("#tuplmsg");m.textContent="Lädt hoch …";
-    try{const st=await storeFile(f);await save("files",null,Object.assign(st,{name:f.name,folder:"9 Uploads zu Terminen",family:d.title||f.name,ver:fd(new Date().toISOString().slice(0,10)),seq:Date.now()/1e10,date:new Date().toISOString().slice(0,10),kind:/image/.test(f.type)?"Foto":"Sonstiges",note:($("#tfnote")||{}).value||"",deadline:d.id}));m.textContent="Hochgeladen: "+f.name+" (auch im Archiv)";}
+    try{const st=await storeFile(f,{folder:"9 Uploads zu Terminen",family:d.title||f.name,ver:fd(new Date().toISOString().slice(0,10))});await save("files",null,Object.assign(st,{name:f.name,folder:"9 Uploads zu Terminen",family:d.title||f.name,ver:fd(new Date().toISOString().slice(0,10)),seq:Date.now()/1e10,date:new Date().toISOString().slice(0,10),kind:/image/.test(f.type)?"Foto":"Sonstiges",note:($("#tfnote")||{}).value||"",deadline:d.id}));m.textContent="Hochgeladen: "+f.name+". Sichtbar wird die Datei nach der Übernahme im Postfach.";}
     catch(e){m.textContent="Hochladen hat nicht geklappt: "+(e&&(e.code==="unsupported_type"?"Dateityp wird nicht unterstützt":e.message)||"unbekannter Fehler");}};
 }
 
@@ -2414,7 +2462,7 @@ function findRef(tok){
   for(const c of COLLS){if(c==="postfach")continue;const r=(S.data[c]||[]).find(x=>x.id===t||(x.nr!=null&&String(x.nr)===t));if(r)return [c,r];}
   return null;
 }
-function recLabel(c,r){return String(r.title||r.text||r.name||r.purpose||[r.maker,r.model].filter(Boolean).join(" ")||r.id).split("\n")[0].slice(0,110);}
+function recLabel(c,r){return String(r.title||r.text||r.name||r.help||r.purpose||[r.maker,r.model].filter(Boolean).join(" ")||r.id).split("\n")[0].slice(0,110);}
 const LK_KIND={tasks:"Aufgabe",deadlines:"Termin",reqs:"Anforderung",sources:"Quelle",files:"Datei",doku:"Kapitel",sensors:"Sensor",packages:"Paket",kilog:"KI-Logbuch",changes:"Änderung",postfach:"Postfach"};
 function linksOf(coll,r){
   const out=[],seen=new Set(),T=S.data.tasks||[];
@@ -2426,7 +2474,7 @@ function linksOf(coll,r){
     [["ersetzt","ersetzt"],["ersetzt_durch","ersetzt durch"]].forEach(([f,w])=>{const x=r[f]&&findRef(r[f]);if(x)add(w,x[0],x[1]);});
     const dl=r.due?terminFor(r.due):null;if(dl)add("vor Termin","deadlines",dl);
   }
-  if(coll==="deadlines")T.filter(x=>x.due&&colOf(x)!=="erledigt"&&(terminFor(x.due)||{}).id===r.id).forEach(x=>add("vorzubereiten","tasks",x));
+  if(coll==="deadlines")T.filter(x=>x.due&&isOpen(x)&&(terminFor(x.due)||{}).id===r.id).forEach(x=>add("vorzubereiten","tasks",x));
   [].concat(r.bezug||[]).forEach(b=>{const x=findRef(b);if(x)add("Bezug",x[0],x[1]);});
   const keys=[r.id,r.nr].filter(v=>v!=null&&v!=="").map(String);
   T.forEach(x=>{if([].concat(x.bezug||[]).some(b=>keys.includes(String(b).replace(/^Anf\.\s*/i,""))))add("genannt in","tasks",x);});
@@ -2445,7 +2493,7 @@ function openLink(c,id){
   if(c==="deadlines"){openTermin(id);return;}
   if(LISTS[c])openEditor(c,id);
 }
-function openTask(id){S.taskId=id;S.modalOpen=true;renderTask(true);}
+function openTask(id){const x=S.data.tasks.find(t=>t.id===id);if(x&&x.typ==="entscheidung"){openEditor("decisions",id);return;}S.taskId=id;S.modalOpen=true;renderTask(true);}
 function renderTask(first){
   const t=S.data.tasks.find(x=>x.id===S.taskId);if(!t){closeModal();return;}
   const ro=!S.canWrite||S.offline;

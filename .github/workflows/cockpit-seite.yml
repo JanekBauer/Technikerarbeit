@@ -11,7 +11,7 @@ on:
     paths:
       - "docs/**"
   workflow_run:
-    workflows: ["Cockpit neu bauen"]
+    workflows: ["Cockpit neu bauen", "Freitags-Vorbereitung"]
     types: [completed]
   workflow_dispatch:
 
