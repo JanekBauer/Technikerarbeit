@@ -547,15 +547,26 @@ h3 a.small:hover{text-decoration:underline}
   /* Frischer Stand aus dem Repo: die eingebettete Fassung kann veraltet sein (Browser- oder Seiten-Cache).
      Offene Änderungen dieses Browsers bleiben oben erhalten. */
   function refresh(){
+    var umbenannt=[];
     return Promise.all(Object.keys(DATA).map(function(c){
       return fetch("https://raw.githubusercontent.com/"+REPO+"/"+BRANCH+"/"+DIR+c+".json?t="+Date.now(),{cache:"no-store"})
         .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
         .then(function(fresh){
-          if(PEND[c])fresh=mergeEntries(fresh,PEND[c].base,PEND[c].local);
+          if(PEND[c]&&!busy){
+            /* Basis nachziehen: sonst gelten fremde neue Einträge später als eigene Änderung */
+            var renamed={},merged=mergeEntries(fresh,PEND[c].base,PEND[c].local,renamed);
+            PEND[c].base=fresh;PEND[c].local=merged;if(Object.keys(renamed).length)umbenannt.push({c:c,renamed:renamed});
+            savePend();fresh=merged;
+          }
           DATA[c]=fresh;emit(c);
         })
         .catch(function(){/* eingebettete Fassung bleibt stehen */});
-    }));
+    })).then(function(){
+      if(!umbenannt.length||busy)return;
+      var rs=Object.keys(PEND).map(function(c){var u=umbenannt.filter(function(x){return x.c===c;})[0];return {c:c,merged:PEND[c].local,renamed:u?u.renamed:{}};});
+      umbenannt.forEach(function(u){if(!PEND[u.c])rs.push({c:u.c,merged:[],renamed:u.renamed});});
+      fixRefs(rs);savePend();rs.forEach(function(x){if(PEND[x.c])emit(x.c);});
+    });
   }
   refresh();
   Object.keys(PEND).forEach(function(c){if(PEND[c].local)DATA[c]=PEND[c].local;});
@@ -746,7 +757,7 @@ async function proposeChange(coll,id,obj,isDel){
 function alert2(t){S.msg=t;render();setTimeout(()=>{S.msg=null;render();},4000);}
 function tool(id){return S.data.tools.find(t=>t.id===id)||null;}
 const toolTimers={};
-function saveTool(id,obj){S.tmp["tool_"+id]=obj;clearTimeout(toolTimers[id]);toolTimers[id]=setTimeout(()=>{save("tools",id,obj);},700);}
+function saveTool(id,obj){S.tmp["tool_"+id]=obj;clearTimeout(toolTimers[id]);toolTimers[id]=setTimeout(async()=>{if(await save("tools",id,obj)&&S.tmp["tool_"+id]===obj)delete S.tmp["tool_"+id];},700);}
 function getTool(id,def){return S.tmp["tool_"+id]||(tool(id)?JSON.parse(JSON.stringify(tool(id))):def);}
 
 /* ---------- Rendering ---------- */
@@ -804,12 +815,15 @@ const PF_SHOW={
 };
 /* Werte des offenen Fensters sammeln (für das Neuaufbauen beim Wechsel der Art) */
 function collectEdForm(){const o={};document.querySelectorAll("#edform [data-k]").forEach(el=>{o[el.dataset.k]=el.dataset.bool?el.checked:el.value;});return o;}
+/* vorhandenen Wert immer mit anbieten, auch wenn er nicht in der Auswahlliste steht */
+const withCur=(list,v)=>String(v)===""||list.includes(String(v))?list:list.concat([String(v)]);
 function openEditor(key,id,preset){
   const L=LISTS[key];let rec=id?(S.data[L.coll].find(x=>x.id===id)||{}):Object.assign({},L.def,preset||{});
   /* Aufgaben: ein Feld „Ergebnis“ (antwort); alter Text aus reason wird angezeigt und beim Speichern übernommen */
   if(key==="tasks"&&isAufg(rec)&&!rec.antwort&&rec.reason)rec=Object.assign({},rec,{antwort:rec.reason});
   if(key==="postfach"&&S.pfDraft){rec=Object.assign({},rec,S.pfDraft);S.pfDraft=null;}
   S.modalOpen=true;
+  if(L.coll==="tasks"&&rec.status&&isAufg(rec))rec=Object.assign({},rec,{status:colOf(rec)});
   const ro=!S.canWrite||S.offline;
   const fieldHtml=(k,lab,type,opts)=>{
     const v=rec[k]==null?"":rec[k];const fid="f_"+key+"_"+k;const grp=groupOf(k);const addBtn=!ro&&grp==="person";
@@ -819,7 +833,7 @@ function openEditor(key,id,preset){
       return `<div class="mfield"><span class="mlab">${lab}</span><details class="mdrop"><summary>${sel.length?esc(sel.join(", ")):"– auswählen –"}</summary><div class="mchecks">${all.map(o=>`<label class="chk"><input type="checkbox" class="mchk" data-mk="${k}" value="${esc(o)}" ${sel.includes(o)?"checked":""}>${esc(o)}</label>`).join("")}</div></details><input type="hidden" id="${fid}" data-k="${k}" value="${esc(sel.join(", "))}"></div>`+
         (!ro?`<button type="button" class="btn sm" data-addopt="${fid}" data-group="${grp}" data-multi="1" style="margin:4px 0 8px">+ neue Option</button>`:"");}
     if(type==="dec"){const ds=(S.data.tasks||[]).filter(t=>t.typ==="entscheidung").sort((a,b)=>String(a.title).localeCompare(String(b.title),"de"));return `<label for="${fid}">${lab}<select id="${fid}" data-k="${k}"><option value="">– keine –</option>${ds.map(d=>`<option value="${esc(d.id)}" ${String(v)===d.id?"selected":""}>${esc(shortT(d.title||"(ohne Titel)"))}</option>`).join("")}</select></label>`;}
-    if(type==="select")return `<label for="${fid}">${lab}<select id="${fid}" data-k="${k}">${optsFor(grp,opts).map(o=>`<option ${String(v)===o?"selected":""} value="${esc(o)}">${esc(OPT_LAB[o]||CAP(o)||"–")}</option>`).join("")}</select></label>`+
+    if(type==="select")return `<label for="${fid}">${lab}<select id="${fid}" data-k="${k}">${withCur(optsFor(grp,opts),v).map(o=>`<option ${String(v)===o?"selected":""} value="${esc(o)}">${esc(OPT_LAB[o]||CAP(o)||"–")}</option>`).join("")}</select></label>`+
         (addBtn?`<button type="button" class="btn sm" data-addopt="${fid}" data-group="${grp}" style="margin:4px 0 8px">+ neue Option</button>`:"");
     if(type==="refs")return `<label for="${fid}">${lab}<input id="${fid}" data-k="${k}" data-refs="1" type="text" value="${esc([].concat(v||[]).join(", "))}"></label>`;
     if(type==="bool")return `<label class="chk" for="${fid}"><input type="checkbox" id="${fid}" data-k="${k}" data-bool="1" ${v?"checked":""}>${lab}</label>`;
@@ -1118,6 +1132,7 @@ async function pfAcceptRaw(id,pre){
     if(!p.payload||typeof p.payload!=="object"){alert2("Dieser Eintrag ist unvollständig (Inhalt fehlt).");return;}
     const did=p.docId||nidFor(p.coll,p.payload);
     const now=(S.data[p.coll]||[]).find(x=>x.id===did)||null;
+    if(!p.alt&&now&&pfDiff(p.payload,now)!=="Keine Feldänderung."&&!confirm("Unter der Nummer "+did+" gibt es schon einen Eintrag („"+PF_LAB(now)+"“). OK überschreibt ihn."))return;
     if(p.alt&&now&&pfDiff(p.alt,now)!=="Keine Feldänderung."&&!confirm("Der Eintrag wurde seit dem Vorschlag geändert. Trotzdem übernehmen?"))return;
     if(await saveDirect(p.coll,did,p.payload))await saveDirect("postfach",id,Object.assign({},p,done,{docId:did}));
     return;}
@@ -1137,10 +1152,12 @@ async function pfAcceptRaw(id,pre){
     if(!m){alert2("Diese Art ist unbekannt. Bitte im Eintrag die Zielkategorie wählen.");return;}
     target=m[0];obj=m[1];
   }
-  if(target==="tasks"){if(p.who)obj.who=p.who;if(p.ask)obj.ask=p.ask;if(p.due)obj.due=p.due;if(p.prio)obj.prio=p.prio;}
-  /* Kam der Vorschlag über den Knopf „Postfach“, wird der vorhandene Eintrag aktualisiert statt verdoppelt */
   const old=p.alt&&p.alt.id&&(S.data[target]||[]).find(x=>x.id===p.alt.id);
-  if(old){obj=Object.assign({},old,obj,{title:p.title||old.title||"",note:p.detail||""});}
+  if(target==="tasks"&&!old){if(p.who)obj.who=p.who;if(p.ask)obj.ask=p.ask;if(p.due)obj.due=p.due;if(p.prio)obj.prio=p.prio;}
+  /* Kam der Vorschlag über den Knopf „Postfach“, wird der vorhandene Eintrag aktualisiert statt verdoppelt */
+  if(old){const a=p.alt;obj=Object.assign({},old);
+    [["title",p.title,a.title||a.text],["note",p.detail,a.note],["who",p.who,a.who],["ask",p.ask,a.ask],["due",p.due,a.due],["prio",p.prio,a.prio||"2"]].forEach(([f,neu,vorher])=>{if((neu||"")!==(vorher||""))obj[f]=neu||"";});
+    if(PF_STAT[p.stand]&&p.stand!==(a.status||"offen"))obj.status=PF_STAT[p.stand];}
   const newId=old?old.id:nidFor(target,obj);
   const ok=await saveDirect(target,newId,obj);
   if(ok)await saveDirect("postfach",id,Object.assign({},p,{status:"übernommen",ziel:target+"/"+newId}));
