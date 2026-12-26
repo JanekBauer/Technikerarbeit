@@ -26,7 +26,7 @@ Zu 1.2 und 1.3 liegen schon Vorschläge im Postfach (p-257, p-260).
 | 2.1 | 23.12. | Normales Dreibackenfutter als Kaufteil auf beiden Seiten, auf der Abtriebsseite auf einem verschiebbaren Spannschlitten | Ein Futter spannt alle Durchmesser von 1 bis 6,5 mm. Einen Zangenwechsel will Janek nicht. | |
 | 2.2 | 24.12. | Weiche Klemmung im Futter, keine Schäden am Rohr. Ersetzt die Greifbleche vom 23.12. | „Nein keine schaden am rohr“. Zugleich so wenig Rohr greifen wie möglich, damit viel gemessen wird. | Gefederte Auflagen aus Polyurethan, 16 mm Griff. Je Rohrende bleiben 22 mm ungemessen. |
 | 2.3 | 24.12. | Spannzangen (Branch 1) verworfen | Beim Verwerfen kein Grund genannt. Belegt sind die früheren Vorgaben aus 2.1 und 2.2. | Stahl liegt direkt am Rohr, Haltekraft bei 3 m Edelstahl nur 1,0- bis 1,7-fach (Ziel 1,5-fach), sechs Zangen nötig. Einzelheiten im eigenen Dokument, siehe Abschnitt 5. |
-| 2.4 | 24.12. | 300 U/min fest für alle Rohre von 1 bis 3 m. Eine langsamere Drehzahl bei 3 m entfällt. | nicht belegt | Nötig sind je nach Rohr 10 bis 55 N Zug (Edelstahl Ø 6,5 mm am meisten). |
+| 2.4 | 24.12. | 300 U/min fest für alle Rohre von 1 bis 3 m. Eine langsamere Drehzahl bei 3 m entfällt. | Ergibt sich aus 50 mm/s Vorschub, 10 mm Steigung und der Abtastrate von 16.000 Hz (ergänzt am 26.12.). | Nötig sind je nach Rohr 10 bis 55 N Zug (Edelstahl Ø 6,5 mm am meisten). |
 | 2.5 | 23.12. | Zug am Rohr ist erlaubt | Bedingung: Das Rohr wird dadurch nicht beschädigt. | |
 | 2.6 | 23.12. | Zweiter, synchron laufender Motor auf der Abtriebsseite | Verringert die Torsion im Rohr. | |
 | 2.7 | 23.12. | Motor seitlich versetzt mit Zahnriemen | Der Motor ist dann aus dem Weg. | |
@@ -62,7 +62,7 @@ Zu 1.2 und 1.3 liegen schon Vorschläge im Postfach (p-257, p-260).
 | 2.22 | 23.12. | Klappen statt Schiebetür | Janek hat dem Vorschlag zugestimmt. | Ein 3-m-Rohr passt seitlich durch keine Schiebetür. |
 | 2.23 | 23.12. | Front und Dach als ein L-förmiger Deckel mit Scharnier. Als Variante gewünscht, heute in Main. | Eine offene Tür wäre beim Platzieren des Rohrs im Weg. | |
 | 2.24 | 24.12. | Branch 2 mit komplettem Rahmen und Rolltor. Ersetzt die kleine Abdeckung vom selben Tag. | Für den Fall, dass die Firma die feste Umhausung nicht will. Bei offener Tür soll nichts im Weg sein. | |
-| 2.25 | 24.12. | Blechhauben an Antriebs- und Abtriebsseite aus allen Varianten entfernt | nicht belegt | Riemen und Scheiben liegen innen offen. Der Schutz hängt an der Umhausung und ihrer Zuhaltung. |
+| 2.25 | 24.12. | Blechhauben an Antriebs- und Abtriebsseite aus allen Varianten entfernt | Ästhetische Gründe, und der Motor ist schneller erreichbar (ergänzt am 26.12.). | Riemen und Scheiben liegen innen offen. Der Schutz hängt an der Umhausung und ihrer Zuhaltung. |
 
 ### Vorgehen
 
@@ -92,6 +92,7 @@ Zu 1.2 und 1.3 liegen schon Vorschläge im Postfach (p-257, p-260).
 |---|---|
 | Umhausung: L-Haube (Main) oder Rolltor (Branch 2)? Janek will höchstwahrscheinlich mit Main anfangen, weil es wahrscheinlich weniger kostet. | Janek, Betrieb |
 | Federklemmen am Spannschlitten bestätigen (3.1) | Janek |
+| Kleine Blechhaube nur über dem Riemen? Laut Janek denkbar (26.12.), noch nicht beschlossen. | Janek |
 | Torprofil für das Rolltor kaufen oder selbst bauen? | Janek |
 | Rohrablagen fahren nur 65 mm ein. Reicht das? | Janek |
 | Lagerböcke 16 oder 15 mm dick, 70 mm Längenunterschied in Ordnung? | Janek |
